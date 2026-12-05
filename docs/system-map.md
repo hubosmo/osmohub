@@ -166,7 +166,6 @@ src/components/layout/
     DesktopNav.tsx       → navegação desktop com mega-menu de cursos (estado de hover próprio)
     MobileDrawer.tsx     → gaveta mobile com acordeão de cursos e disciplinas, tema, usuário e logout
     nav-links.ts         → OTHER_NAV, isCursosActive, isPathActive
-  Header.tsx            → header alternativo (legado)
   Sidebar.tsx           → sidebar colapsável desktop
   AdminLayout.tsx       → layout admin (sidebar + conteúdo)
   AdminSidebar.tsx      → menu lateral do admin, recolhível (ícones só; escolha salva em localStorage "osmo-admin-sidebar")

@@ -23,7 +23,7 @@ Referência de experiência: **Kenhub**.
 | Banco de dados | Supabase (PostgreSQL) |
 | ORM | Prisma |
 | Autenticação | Supabase Auth |
-| Vídeo | Mux (streaming adaptativo) |
+| Vídeo | Bunny Stream (embed; YouTube e Vimeo também aceitos) — ver ADR 0009 |
 | Storage | Supabase Storage / Cloudflare R2 |
 | Editor de artigos | Tiptap (editor baseado em blocos) |
 | Estado cliente | Zustand |
@@ -48,8 +48,10 @@ src/
 │   ├── (admin)/            # painel administrativo
 │   │   └── admin/
 │   │       ├── content/    # ContentTree — gestão completa de conteúdo
+│   │       ├── quizzes/    # builder de quizzes
+│   │       ├── modelos-3d/ # biblioteca do Atlas 3D
+│   │       ├── novedades/  # feed de novedades
 │   │       ├── simulaciones/ # (pendente)
-│   │       ├── quizzes/    # (pendente)
 │   │       └── usuarios/   # (pendente)
 │   └── api/
 ├── components/
@@ -161,6 +163,15 @@ lib/actions/
   content-tabelas.ts     → tabelas e linhas
   content-media.ts       → video e artigo
   content-quizzes.ts     → quiz, questões, opções, vínculo com tópico (próximo do limite: dividir ao crescer)
+  content-quiz-imagens.ts → imagens das questões e opções
+  content-modelos3d.ts   → biblioteca de modelos 3D (+ content-modelos3d-pontos.ts para os pontos)
+  content-novedades.ts   → publicar e excluir novedades (admin)
+  content-ultimo-topico.ts → último tópico visto (aluno)
+  progresso.ts           → artigo lido e vídeo assistido (aluno)
+  quiz-tentativas.ts     → tentativas de quiz (aluno; pontuação no servidor)
+  pastas.ts              → Mi plan (aluno)
+  novedades.ts           → marcar novedades como vistas e "Ver más" (aluno)
+  auth.ts, search.ts     → logout e busca
   content-simulacoes.ts  → (criar quando implementar simulações)
 ```
 
@@ -175,6 +186,7 @@ Cada tipo de seção tem seu arquivo em `components/student/`:
 TopicVideoSection.tsx    ✓
 TopicAtlasSection.tsx    ✓
 TopicQuizSection.tsx     ✓
+TopicAtlas3DSection.tsx  ✓
 TopicSimSection.tsx      → criar ao implementar simulação
 ```
 

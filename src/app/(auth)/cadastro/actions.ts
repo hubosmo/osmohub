@@ -1,5 +1,7 @@
 "use server";
 
+import { headers } from "next/headers";
+import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { sincronizarUsuario } from "@/lib/db/users";
 
@@ -13,13 +15,15 @@ export async function signUpAction(
   password: string
 ): Promise<SignUpResult> {
   const supabase = await createClient();
+  // Link do email de confirmação: URL configurada ou, sem ela, a origem da própria requisição (nunca localhost em produção)
+  const origem = env.NEXT_PUBLIC_APP_URL ?? (await headers()).get("origin") ?? "http://localhost:3000";
 
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: name },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
+      emailRedirectTo: `${origem}/auth/callback`,
     },
   });
 

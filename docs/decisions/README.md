@@ -51,7 +51,7 @@ O que passa a valer no código. Riscos e pendências.
 | [0006](0006-tentativas-em-questoes-binarias.md) | Questões com 2 opções têm sempre 1 tentativa | Aceita |
 | [0007](0007-transicao-de-pagina-fade-simples.md) | Transição de página: só fade-in, sem `AnimatePresence` | Aceita |
 | [0008](0008-imagens-do-atlas-preload-decode.md) | Imagens do atlas: preload + decode antes de trocar | Aceita |
-| [0009](0009-hospedagem-de-video.md) | Hospedagem de vídeo além do Vimeo gratuito | Proposta |
+| [0009](0009-hospedagem-de-video.md) | Hospedagem de vídeo além do Vimeo gratuito (Bunny Stream) | Aceita |
 | [0010](0010-modelos-3d.md) | Modelos 3D nos tópicos | Proposta |
 | [0011](0011-autorizacao-admin-em-camadas.md) | Autorização do admin em camadas (middleware, layout, actions) | Aceita |
 | [0012](0012-historico-de-migrations-reiniciado.md) | Histórico de migrations reiniciado com um baseline | Aceita |

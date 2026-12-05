@@ -97,10 +97,9 @@
 
 ## Fase 4 — Player de Vídeo
 
-- [ ] Criar conta Mux e configurar variáveis de ambiente
-- [ ] Componente `VideoPlayer.tsx` com `@mux/mux-player-react`
+- [x] Hospedagem no Bunny Stream: embed, duração e capa automáticas (`lib/video/bunny.ts`). Mux descartado por enquanto (ADR 0009)
 - [x] Embed de YouTube/Vimeo (`TopicVideoSection`, miniatura em `lib/video/thumbnail.ts`). Decisão de hospedagem própria pendente: [ADR 0009](decisions/0009-hospedagem-de-video.md)
-- [ ] Registrar `video_assistido = true` ao atingir 90% do vídeo
+- [x] Registrar `video_assistido = true` ao assistir 80% do vídeo (`VideoAssistidoTracker`, YouTube/Vimeo/Bunny; ADR 0015)
 - [ ] Thumbnail com skeleton durante carregamento
 
 ---

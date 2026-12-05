@@ -41,7 +41,9 @@ Aplicação Next.js 16 (App Router) full-stack com Supabase como backend princip
 
 ## Vídeo
 
-- **Serviço**: Mux
+> **Atualização (2026-11):** o vídeo usa **Bunny Stream** por embed (YouTube e Vimeo também aceitos). Duração e capa vêm da API do Bunny (`lib/video/bunny.ts`) e o progresso do aluno vem do player via `postMessage` (`VideoAssistidoTracker`, ADR 0015). O fluxo Mux abaixo **não foi implementado** e fica só como referência.
+
+- **Serviço (plano original)**: Mux
 - **Fluxo de upload (admin)**:
   1. Admin faz upload no painel → Next.js API route recebe o arquivo
   2. API cria um Mux Upload URL e retorna ao frontend

@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Box, Gamepad2, HelpCircle, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen, Users } from "lucide-react";
+import { ArrowLeft, Box, HelpCircle, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/content", label: "Contenido", icon: LayoutPanelLeft },
-  { href: "/admin/simulaciones", label: "Simulaciones", icon: Gamepad2 },
   { href: "/admin/quizzes", label: "Quizzes", icon: HelpCircle },
   { href: "/admin/modelos-3d", label: "Modelos 3D", icon: Box },
   { href: "/admin/novedades", label: "Novedades", icon: Megaphone },
-  { href: "/admin/usuarios", label: "Usuarios", icon: Users },
+  // "Simulaciones" (/admin/simulaciones) e "Usuarios" (/admin/usuarios) voltam ao menu quando as páginas existirem
 ];
 
 // Menu lateral do admin, recolhível: no modo recolhido mostra só os ícones (o nome vira dica ao passar o mouse).

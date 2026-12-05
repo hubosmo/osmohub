@@ -1,6 +1,6 @@
 # 0009 — Hospedagem de vídeo além do Vimeo gratuito
 
-- **Status:** Proposta
+- **Status:** Aceita (Bunny Stream, 2026-11)
 - **Data:** 2026-10-15
 
 ## Contexto
@@ -12,7 +12,9 @@ Hoje o vídeo do tópico é um embed de YouTube/Vimeo (`toVideoEmbed` em `TopicV
 - Opções de plano gratuito (Dailymotion, Streamable, Vidyard e Wistia gratuitos): limites de vídeos e duração inviabilizam produção.
 
 ## Decisão
-Pendente. Direção atual: desenvolver em modo de teste do Mux (custo zero) e comparar com Cloudflare Stream antes do lançamento.
+**Atualização 2026-11:** adotado o **Bunny Stream** (biblioteca "Osmo Hub", embed por URL `iframe.mediadelivery.net`/`player.mediadelivery.net`). Duração e capa vêm da API do Bunny (`lib/video/bunny.ts`, variáveis `BUNNY_STREAM_API_KEY` e `BUNNY_CDN_HOSTNAME`); o progresso do aluno vem do player via `postMessage` (ADR 0015). YouTube e Vimeo continuam aceitos. As variáveis do Mux em `lib/env.ts` ficam sem uso.
+
+Texto original: Direção atual: desenvolver em modo de teste do Mux (custo zero) e comparar com Cloudflare Stream antes do lançamento.
 
 ## Consequências
 - Estimativas de custo para 250 a 300 alunos (cenário médio): Cloudflare Stream na casa de dezenas de dólares por mês, Mux na casa de uma centena. **São estimativas feitas a partir de preços de lista de memória; confirmar nas tabelas oficiais antes de decidir.**

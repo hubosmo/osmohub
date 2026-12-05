@@ -44,3 +44,9 @@ next-env.d.ts
 
 # eslint cache
 .eslintcache
+
+# ferramentas locais de agentes/IDE
+.agents/
+.claude/
+.windsurf/
+skills-lock.json

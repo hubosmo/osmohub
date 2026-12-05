@@ -151,7 +151,6 @@
       "description": "Layout da área do aluno com sidebar colapsável, header com busca e tema",
       "files": [
         "src/components/layout/Sidebar.tsx",
-        "src/components/layout/Header.tsx",
         "src/components/layout/StudentLayout.tsx",
         "src/components/layout/ThemeToggle.tsx",
         "src/app/(student)/layout.tsx",
