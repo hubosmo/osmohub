@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/db/prisma";
+import type { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
 import { fetchBunnyDuration, parseBunnyUrl } from "@/lib/video/bunny";
@@ -43,18 +44,35 @@ export async function deletarVideoContent(topicoId: string) {
 
 // ─── ARTIGO ────────────────────────────────────────────
 
-export async function salvarArtigo(topicoId: string, content: object) {
+// Devolve o motivo da falha em vez de lançar: em produção o Next esconde a mensagem de erros lançados
+// O conteúdo chega como texto JSON: o objeto do Tiptap pode ter valores que o React não serializa
+// e que viram "referências temporárias" no servidor, quebrando o Prisma
+export async function salvarArtigo(topicoId: string, conteudoJson: string): Promise<{ ok: true } | { ok: false; erro: string }> {
   await requireAdmin();
-  const topico = await prisma.topico.findUnique({
-    where: { id: topicoId },
-    select: { titulo: true },
-  });
-  if (!topico) throw new Error("Tópico no encontrado");
+  let content: Prisma.InputJsonObject;
+  try {
+    const parsed: unknown = JSON.parse(conteudoJson);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ok: false, erro: "Contenido inválido." };
+    content = parsed as Prisma.InputJsonObject;
+  } catch {
+    return { ok: false, erro: "Contenido inválido." };
+  }
+  try {
+    const topico = await prisma.topico.findUnique({
+      where: { id: topicoId },
+      select: { titulo: true },
+    });
+    if (!topico) return { ok: false, erro: "Tema no encontrado." };
 
-  await prisma.artigo.upsert({
-    where: { topico_id: topicoId },
-    update: { content },
-    create: { topico_id: topicoId, titulo: topico.titulo, content },
-  });
+    await prisma.artigo.upsert({
+      where: { topico_id: topicoId },
+      update: { content },
+      create: { topico_id: topicoId, titulo: topico.titulo, content },
+    });
+  } catch (e) {
+    console.error("[salvarArtigo]", topicoId, e);
+    return { ok: false, erro: e instanceof Error ? e.message.slice(0, 200) : "Error desconocido." };
+  }
   revalidate();
+  return { ok: true };
 }

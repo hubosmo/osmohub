@@ -86,9 +86,16 @@ export function AtlasBlocksManager({ topicoId, grupos, imagens, addImagemAction,
     });
   }
 
+  // A ordem vem do estado (arrastar), mas os dados (nome do grupo, legenda…) vêm sempre das props: o `key` do pai só
+  // reinicia o estado quando muda o conjunto de ids, então sem isto um nome editado ou apagado continuaria velho na tela.
+  const blocksActuales = blocks.map((b): Block => {
+    const fresco = b.type === "grupo" ? grupos.find((g) => g.id === b.id) : imagens.find((i) => i.id === b.id);
+    return fresco ? ({ ...b, ...fresco } as Block) : b;
+  });
+
   return (
     <div className="flex flex-col gap-2">
-      {blocks.map((block) => {
+      {blocksActuales.map((block) => {
         const isDragging = draggingId === block.id;
 
         return (

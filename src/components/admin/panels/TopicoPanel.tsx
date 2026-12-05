@@ -240,6 +240,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
         className="mb-4"
       >
         <ArtigoEditor
+          key={data.id}
           topicoId={data.id}
           initialContent={(data.artigo?.content as import("@tiptap/react").JSONContent) ?? null}
         />

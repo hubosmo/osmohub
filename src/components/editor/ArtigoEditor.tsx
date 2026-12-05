@@ -51,10 +51,12 @@ export function ArtigoEditor({ topicoId, initialContent }: Props) {
     if (!json) return;
     startTransition(async () => {
       try {
-        await salvarArtigo(topicoId, json);
-        toast.success("¡Artículo guardado!");
-      } catch {
-        toast.error("Error al guardar el artículo.");
+        const r = await salvarArtigo(topicoId, JSON.stringify(json));
+        if (r.ok) toast.success("¡Artículo guardado!");
+        else toast.error(`No se pudo guardar el artículo: ${r.erro}`);
+      } catch (e) {
+        console.error("[ArtigoEditor] salvar", e);
+        toast.error(`No se pudo guardar el artículo: ${e instanceof Error ? e.message : "error desconocido"}`);
       }
     });
   }
@@ -143,6 +145,7 @@ export function ArtigoEditor({ topicoId, initialContent }: Props) {
         </TGroup>
 
         <button
+          type="button"
           onClick={handleSave}
           disabled={isPending}
           className="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium text-white disabled:opacity-50 transition-opacity"
