@@ -16,7 +16,7 @@ export default async function CursoPage({ params }: PageProps) {
       <CursoDisciplinas
         cursoSlug={curso.slug}
         cursoNome={curso.nome}
-        accentColor={curso.cor_destaque ?? "#00A6FF"}
+        accentColor={curso.cor_destaque ?? "var(--accent)"}
         disciplinas={curso.disciplinas}
       />
     </div>

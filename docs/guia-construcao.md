@@ -344,3 +344,19 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Sino no header (desktop e celular) com ponto azul e página `/novedades`
 - [ ] Aplicar a migration no Supabase (`npm run db:deploy`) e testar no navegador
 - [ ] Fase 2: selo "Nuevo/Actualizado" nas seções e cartões; "Publicar como novedad" dentro do painel de cada seção
+
+## Fase 12 — Oxígeno (segunda marca, ADR 0019)
+- [x] Banco próprio no Supabase: migrations aplicadas, RLS ligado sem acesso público, buckets `capas` e `modelos-3d`
+- [x] Marca por `NEXT_PUBLIC_BRAND` (`lib/brand.ts`): nome, slogan, metadados, favicon e ícones, fundos do login e da abertura
+- [x] Paleta da Oxígeno por `data-brand` em `globals.css` (temas escuro e claro, telas de login)
+- [x] Logo da Oxígeno em contornos SVG (fonte New Era Casual) e arquivos em `public/oxigeno/`
+- [x] Cor por disciplina: a interface usa a `cor_destaque` do curso aberto
+- [x] `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`)
+- [ ] Nomes dos níveis por marca na interface e no admin (Disciplina / UP / Área / Tema)
+- [ ] Campo "situación problema" da UP (texto formatado, em destaque na página da UP)
+- [ ] Botão "Duplicar tema" no admin
+- [ ] Pagamentos (Mercado Pago) e migração dos alunos da Kiwify
+- [x] Recuperação de senha (`/recuperar-senha`, `/redefinir-senha`) e reenvio real do e-mail de confirmação (vale para as duas marcas)
+- [x] Modelos de e-mail da Oxígeno (`supabase/emails/oxigeno/`) e SMTP pelo Resend (`oxigenocurso.com`)
+- [ ] Colar os modelos no Supabase da Oxígeno e testar cada e-mail
+- [ ] Projeto na Vercel, migrar o domínio `oxigenocurso.com` e biblioteca no Bunny da Oxígeno

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { BookOpen, Layers, FolderOpen, FileText, Users } from "lucide-react";
 import { getStatsAdmin } from "@/lib/db/admin";
+import { MARCA } from "@/lib/brand";
 
-export const metadata = { title: "Dashboard Admin | Osmo" };
+export const metadata = { title: "Dashboard Admin" };
 
 export default async function AdminPage() {
   const stats = await getStatsAdmin().catch(() => ({
@@ -24,7 +25,7 @@ export default async function AdminPage() {
           Panel de administración
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          Gestiona el contenido de la plataforma Osmo
+          Gestiona el contenido de la plataforma {MARCA.nome}
         </p>
       </div>
 

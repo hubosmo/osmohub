@@ -93,6 +93,12 @@ export function listarCursos() {
   });
 }
 
+// Só a cor do curso, para o layout que pinta a interface com ela (marca com recursos.corPorCurso)
+export async function getCorDoCurso(slug: string): Promise<string | null> {
+  const curso = await prisma.curso.findUnique({ where: { slug }, select: { cor_destaque: true } });
+  return curso?.cor_destaque ?? null;
+}
+
 export function getCursoPorSlug(slug: string) {
   return prisma.curso.findUnique({
     where: { slug },

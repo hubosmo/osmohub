@@ -15,7 +15,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState, useTransition } from "react";
-import { OsmoLogo } from "@/components/brand/OsmoLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { MARCA } from "@/lib/brand";
 import { logoutAction } from "@/lib/actions/auth";
 
 const NAV_ITEMS = [
@@ -60,14 +61,14 @@ export function Sidebar({ userName = "Estudiante", userEmail, isAdmin, onCollaps
       <div className="flex h-16 items-center border-b border-[--border] px-4" style={{ justifyContent: collapsed ? "center" : "flex-start" }}>
         {collapsed ? (
           <Link href="/dashboard">
-            {/* Ícone mínimo: círculo com letra O na cor brand */}
+            {/* Ícone mínimo: círculo com a inicial da marca na cor de destaque */}
             <span className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-black" style={{ backgroundColor: "var(--accent-subtle)", color: "var(--accent)" }}>
-              O
+              {MARCA.nome[0]}
             </span>
           </Link>
         ) : (
           <Link href="/dashboard">
-            <OsmoLogo width={88} idPrefix="sidebar-full" />
+            <BrandLogo width={88} idPrefix="sidebar-full" />
           </Link>
         )}
       </div>

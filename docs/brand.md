@@ -1,5 +1,7 @@
 # Osmo — Brand & Design System
 
+> O mesmo código também publica a **Oxígeno** (Medicina UNR), com paleta e logo próprios: ver ADR 0019, `lib/brand.ts` e o bloco `:root[data-brand="oxigeno"]` em `globals.css`. Oxígeno: fundo `#0A0E18`, texto branco, destaque `#C31036` (o "O₂" do logo), uma cor por disciplina (campo `cor_destaque` do curso). Logo: New Era Casual Bold, em contornos (`public/oxigeno/`).
+
 ## Identidade
 
 - **Nome**: Osmo

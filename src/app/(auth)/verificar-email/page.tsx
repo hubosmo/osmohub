@@ -7,19 +7,23 @@ import { MailCheck, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
+import { reenviarConfirmacaoAction } from "../cadastro/actions";
 
 function VerificarEmailContent() {
-  const { isDark, dividerColor, textMain, textSub } = useAuthTheme();
+  const { dividerColor, textMain, textSub } = useAuthTheme();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") ?? "";
 
   const [resent, setResent]       = useState(false);
   const [resending, setResending] = useState(false);
+  const [erro, setErro]           = useState("");
 
   async function handleResend() {
+    setErro("");
     setResending(true);
-    await new Promise((r) => setTimeout(r, 1200));
+    const r = await reenviarConfirmacaoAction(email);
     setResending(false);
+    if (r.error) { setErro(r.error); return; }
     setResent(true);
   }
 
@@ -33,9 +37,9 @@ function VerificarEmailContent() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.1 }}
           className="flex items-center justify-center w-20 h-20 lg:w-24 lg:h-24 rounded-full"
-          style={{ backgroundColor: isDark ? "#17263A" : "#E0EFFF" }}
+          style={{ backgroundColor: "var(--auth-destaque-fundo)" }}
         >
-          <MailCheck size={40} color="#00A6FF" strokeWidth={1.5} />
+          <MailCheck size={40} color="var(--accent)" strokeWidth={1.5} />
         </motion.div>
 
         {/* Texto */}
@@ -88,12 +92,15 @@ function VerificarEmailContent() {
               {resending ? "Reenviando..." : "Reenviar correo de verificación"}
             </button>
           )}
+          {erro && (
+            <p className="text-xs" style={{ color: "var(--error)" }}>{erro}</p>
+          )}
 
           <div className="h-px w-full" style={{ backgroundColor: dividerColor }} />
 
           <p className="text-sm" style={{ color: textSub }}>
             ¿Correo incorrecto?{" "}
-            <Link href="/cadastro" className="font-semibold hover:opacity-75" style={{ color: "#00A6FF" }}>
+            <Link href="/cadastro" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
               Vuelve al registro
             </Link>
           </p>

@@ -83,6 +83,22 @@
   --student-bg-url: none;
   --student-bg-overlay: rgba(15, 26, 36, 0.74);
   --capa-overlay: rgba(0, 0, 0, 0.65);
+
+  --logo-texto: #ffffff;
+  --splash-imagem: url("/inicio-movil.webp");
+
+  /* Telas de login/cadastro (paleta própria sobre a imagem de fundo) */
+  --auth-campo: #17263a;
+  --auth-campo-borda: #1e3a5f;
+  --auth-campo-texto: #f1f5f9;
+  --auth-rotulo: #94a3b8;
+  --auth-icone: #475569;
+  --auth-divisor: #1e3a5f;
+  --auth-texto: #ffffff;
+  --auth-texto-sub: #94a3b8;
+  --auth-texto-apagado: #334155;
+  --auth-destaque-fundo: #17263a;
+  --auth-reflexo: rgba(120, 165, 255, 0.06);
 }
 
 /* ── Light theme ─────────────────────────────────── */
@@ -116,6 +132,99 @@
   --student-bg-url: none;
   --student-bg-overlay: rgba(240, 244, 248, 0.78);
   --capa-overlay: rgba(0, 80, 140, 0.72);
+
+  --logo-texto: #263b4c;
+
+  --auth-campo: #ffffff;
+  --auth-campo-borda: #dde4ee;
+  --auth-campo-texto: #1e293b;
+  --auth-rotulo: #64748b;
+  --auth-icone: #94a3b8;
+  --auth-divisor: #cbd5e1;
+  --auth-texto: #263b4c;
+  --auth-texto-sub: #64748b;
+  --auth-texto-apagado: #c8d5e8;
+  --auth-destaque-fundo: #e0efff;
+  --auth-reflexo: rgba(150, 190, 255, 0.22);
+}
+
+/* ── Marca Oxígeno (lib/brand.ts, ADR 0019) ─────────
+   Mesmos tokens, outra paleta. Manual da marca: fundo #0A0E18, branco e vermelho #C31036 no "O₂".
+   A cor de destaque muda por disciplina: ver CorDoCurso.tsx. */
+:root[data-brand="oxigeno"] {
+  --bg-base: #0a0e18;
+  --bg-surface: #111726;
+  --bg-elevated: #1a2236;
+  --bg-subtle: #141b2c;
+  --bg-nav-bar: #1a2236;
+
+  --border: #263049;
+  --border-subtle: #161e30;
+
+  --text-primary: #f5f7fb;
+  --text-secondary: #a3aec2;
+  --text-muted: #657089;
+  --text-inverse: #0a0e18;
+
+  --accent: #c31036;
+  --accent-hover: #a50d2d;
+  --accent-subtle: rgba(195, 16, 54, 0.14);
+
+  --logo-texto: #ffffff;
+  --splash-imagem: url("/oxigeno/fondo-mobile.webp");
+
+  --auth-campo: #111726;
+  --auth-campo-borda: #263049;
+  --auth-campo-texto: #f5f7fb;
+  --auth-rotulo: #a3aec2;
+  --auth-icone: #657089;
+  --auth-divisor: #263049;
+  --auth-texto: #ffffff;
+  --auth-texto-sub: #a3aec2;
+  --auth-texto-apagado: #3a4560;
+  --auth-destaque-fundo: #1a2236;
+  --auth-veu: rgba(10, 14, 24, 0.55);
+
+  --student-bg-url: none;
+  --student-bg-overlay: rgba(10, 14, 24, 0.74);
+  --capa-overlay: rgba(0, 0, 0, 0.65);
+}
+
+:root[data-brand="oxigeno"][data-theme="light"] {
+  --bg-base: #f4f5f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eceef3;
+  --bg-nav-bar: #e6e8ef;
+
+  --border: #d8dce5;
+  --border-subtle: #eceef3;
+
+  --text-primary: #0a0e18;
+  --text-secondary: #3d465a;
+  --text-muted: #7a8399;
+  --text-inverse: #ffffff;
+
+  --accent: #c31036;
+  --accent-hover: #a50d2d;
+  --accent-subtle: rgba(195, 16, 54, 0.08);
+
+  --logo-texto: #0a0e18;
+
+  --auth-campo: #ffffff;
+  --auth-campo-borda: #d8dce5;
+  --auth-campo-texto: #0a0e18;
+  --auth-rotulo: #3d465a;
+  --auth-icone: #7a8399;
+  --auth-divisor: #d8dce5;
+  --auth-texto: #0a0e18;
+  --auth-texto-sub: #3d465a;
+  --auth-texto-apagado: #a3aec2;
+  --auth-destaque-fundo: #f9e7eb;
+  --auth-veu: rgba(255, 255, 255, 0.45);
+
+  --student-bg-overlay: rgba(244, 245, 248, 0.78);
+  --capa-overlay: rgba(10, 14, 24, 0.7);
 }
 
 /* ── Base ────────────────────────────────────────── */
@@ -132,13 +241,11 @@ body {
   (senha visível após clicar no olho).
 */
 /*
-  Pontos maiores sem aumentar a altura do campo:
-  - font-size 1.5rem faz os bullets ficarem grandes
-  - line-height 1 + padding ajustado mantém a altura igual aos outros campos (≈44px)
-  - ::placeholder reverte para tamanho normal do texto de dica
+  AuthInput aumenta a fonte do campo de senha oculta (1.25rem) só para os pontos ficarem visíveis.
+  O texto de dica (placeholder) volta ao tamanho e espaçamento dos outros campos.
 */
-/* placeholder: remove letter-spacing dos asteriscos no modo máscara */
 input.auth-password-input::placeholder {
+  font-size: 0.875rem;
   font-weight: normal;
   letter-spacing: normal;
 }
@@ -407,7 +514,7 @@ html[data-splash="visto"] .osmo-splash {
 /* Imagem de fundo só no celular: no desktop o fundo escuro liso continua, e a imagem nem é baixada */
 .osmo-splash-imagem {
   display: none;
-  background-image: url("/inicio-movil.webp");
+  background-image: var(--splash-imagem);
   background-size: cover;
   background-position: center;
 }
@@ -415,4 +522,37 @@ html[data-splash="visto"] .osmo-splash {
   .osmo-splash-imagem {
     display: block;
   }
+}
+
+/* ── Reflexo das telas de login/cadastro (AuthReflexo.tsx) ──
+   Faixa de luz azulada, inclinada como o reflexo das capas de curso, com as pontas esfumadas (máscara).
+   Dois pontos: origem (fora da tela, no alto à esquerda) e fim (canto inferior direito, onde fica parada).
+   "ida" desce da origem ao fim; "volta" sobe do fim à origem. Ambas param no ponto final (fill both). */
+.auth-reflexo {
+  position: absolute;
+  top: -40%;
+  left: 0;
+  width: 26%;
+  height: 180%;
+  background: linear-gradient(to right, transparent 0%, var(--auth-reflexo) 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 45%, black 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 45%, black 60%, transparent 100%);
+  transform: translate(-150%, -30%) skewX(-20deg);
+}
+.auth-reflexo-ida {
+  animation: auth-reflexo-ida 2.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+}
+.auth-reflexo-volta {
+  animation: auth-reflexo-volta 2s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
+}
+@keyframes auth-reflexo-ida {
+  from { transform: translate(-150%, -30%) skewX(-20deg); }
+  to { transform: translate(310%, 12%) skewX(-20deg); }
+}
+@keyframes auth-reflexo-volta {
+  from { transform: translate(310%, 12%) skewX(-20deg); }
+  to { transform: translate(-150%, -30%) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-reflexo { display: none; }
 }

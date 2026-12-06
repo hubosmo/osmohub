@@ -1,9 +1,12 @@
 "use client";
 
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { OsmoLogo } from "@/components/brand/OsmoLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { MARCA } from "@/lib/brand";
 import { OrbitalDecor } from "@/components/brand/OrbitalDecor";
 import { useAuthTheme } from "./useAuthTheme";
+import { AuthReflexo } from "./AuthReflexo";
+import { LinhaAtomo, OxigenoOndas } from "@/components/brand/OxigenoDecor";
 
 interface AuthShellProps {
   // Prefixo dos ids do SVG do logo; precisa ser único por página
@@ -17,8 +20,16 @@ interface AuthShellProps {
 export function AuthShell({ logoId, animatedLogo = false, alignContent = "center", children }: AuthShellProps) {
   const { isDark, dividerColor, textSub, textFaded } = useAuthTheme();
 
-  const bgDesktop = isDark ? "url('/login-escuro.png')"        : "url('/login-claro.png')";
-  const bgMobile  = isDark ? "url('/login-escuro-mobile.png')" : "url('/login-claro-mobile.png')";
+  // Fundos da marca (lib/brand.ts). Sem fundo para o tema claro, fica só a cor de fundo do tema
+  const { login } = MARCA;
+  const imagem = (url: string | null) => (url ? `url('${url}')` : "none");
+  const bgDesktop = imagem(isDark ? login.fundoEscuro : login.fundoClaro);
+  const bgMobile  = imagem(isDark ? login.fundoEscuroMobile : login.fundoClaroMobile);
+  // Véu translúcido sobre o fundo: na tela inteira ou só atrás do formulário, conforme a marca
+  // Osmo: véu só atrás do formulário + escurecimento radial atrás do logo (metade esquerda).
+  // Tela inteira (Oxígeno): uma camada só, uniforme, na cor --auth-veu da marca (sem a emenda no meio da tela).
+  const veu = { backdropFilter: "blur(2px)", backgroundColor: isDark ? "rgba(0,10,30,0.35)" : "rgba(255,255,255,0.30)" };
+  const veuInteiro = { backdropFilter: "blur(2px)", backgroundColor: "var(--auth-veu)" };
 
   return (
     <div className="relative flex min-h-screen overflow-hidden">
@@ -32,14 +43,23 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
       }} />
       {/* Desktop */}
       <div className="absolute inset-0 hidden lg:block" style={{ backgroundImage: bgDesktop, backgroundSize: "cover", backgroundPosition: "center" }} />
+      {login.veuTelaInteira && <div className="absolute inset-0 pointer-events-none" style={veuInteiro} />}
+
+      {/* ── REFLEXO: faixa de luz em diagonal; desce ao abrir e alterna de posição a cada troca de tela ── */}
+      <AuthReflexo />
 
       {/* ── DECORAÇÕES DE CANTO ── */}
-      <div className="absolute -top-20 -right-20 pointer-events-none">
-        <OrbitalDecor size={340} opacity={0.13} />
-      </div>
-      <div className="absolute -bottom-24 -left-24 pointer-events-none">
-        <OrbitalDecor size={400} opacity={0.10} />
-      </div>
+      {login.decoracao === "oxigeno" && <OxigenoOndas />}
+      {login.decoracao === "orbital" && (
+        <>
+          <div className="absolute -top-20 -right-20 pointer-events-none">
+            <OrbitalDecor size={340} opacity={0.13} />
+          </div>
+          <div className="absolute -bottom-24 -left-24 pointer-events-none">
+            <OrbitalDecor size={400} opacity={0.10} />
+          </div>
+        </>
+      )}
 
       {/* ── TOGGLE DE TEMA ── */}
       <div className="absolute top-4 right-4 z-10">
@@ -48,43 +68,45 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
 
       {/* ── PAINEL ESQUERDO: LOGO (desktop) ── */}
       <div className="relative hidden lg:flex lg:w-1/2 flex-col items-center justify-center px-16 gap-5">
-        {/* Gradient overlay para destacar o logo */}
-        <div
+        {/* Gradient overlay para destacar o logo (só com o véu na metade; no véu inteiro ele criaria a emenda) */}
+        {!login.veuTelaInteira && <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background: isDark
               ? "radial-gradient(ellipse 110% 85% at 50% 55%, rgba(0,10,35,0.82) 0%, rgba(0,10,35,0.55) 55%, transparent 85%)"
               : "radial-gradient(ellipse 110% 85% at 50% 55%, rgba(230,240,255,0.85) 0%, rgba(230,240,255,0.55) 55%, transparent 85%)",
           }}
-        />
+        />}
         <div className="relative z-10 flex flex-col items-center gap-5">
-          <OsmoLogo width={400} idPrefix={`${logoId}-left`} animated={animatedLogo} />
+          <BrandLogo width={400} idPrefix={`${logoId}-left`} animated={animatedLogo} />
+          {login.decoracao === "oxigeno" && <LinhaAtomo atraso={animatedLogo ? 1.9 : 0.2} />}
           <p
             className="tracking-[0.35em] text-xs font-semibold uppercase"
             style={{ color: textSub }}
           >
-            Ciencias que Conectan
+            {MARCA.slogan}
           </p>
         </div>
       </div>
 
       {/* ── DIVISOR CENTRAL ── */}
       <div
-        className="hidden lg:block w-px flex-shrink-0 my-16"
+        className="relative hidden lg:block w-px flex-shrink-0 my-16"
         style={{
           background: `linear-gradient(to bottom, transparent, ${dividerColor} 20%, ${dividerColor} 80%, transparent)`,
         }}
       />
 
-      {/* ── PAINEL DIREITO ── */}
+      {/* ── PAINEL DIREITO ── (relative: precisa ficar acima do véu e do reflexo, que são absolute) */}
       <div
-        className="flex w-full lg:w-1/2 flex-col items-center px-6 overflow-y-auto"
-        style={{ backdropFilter: "blur(2px)", backgroundColor: isDark ? "rgba(0,10,30,0.35)" : "rgba(255,255,255,0.30)" }}
+        className="relative flex w-full lg:w-1/2 flex-col items-center px-6 overflow-y-auto"
+        style={login.veuTelaInteira ? undefined : veu}
       >
 
         {/* Logo mobile — pt-16 garante espaço acima do ThemeToggle (top-4 ≈ 52px) */}
-        <div className="lg:hidden w-full flex justify-center pt-16 pb-5">
-          <OsmoLogo width={160} idPrefix={`${logoId}-mobile`} animated={animatedLogo} />
+        <div className="lg:hidden w-full flex flex-col items-center gap-2 pt-16 pb-5">
+          <BrandLogo width={160} idPrefix={`${logoId}-mobile`} animated={animatedLogo} />
+          {login.decoracao === "oxigeno" && <LinhaAtomo largura={240} atraso={animatedLogo ? 1.9 : 0.2} />}
         </div>
 
         {/* Conteúdo — flex-1 ocupa o espaço disponível e centraliza verticalmente */}
@@ -97,7 +119,7 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
           className="tracking-[0.08em] lg:tracking-[0.25em] text-[10px] lg:text-xs font-semibold uppercase pb-6 pt-2 text-center whitespace-nowrap"
           style={{ color: textFaded }}
         >
-          Aprender &nbsp;·&nbsp; Explorar &nbsp;·&nbsp; Evolucionar
+          {login.rodape}
         </p>
       </div>
     </div>

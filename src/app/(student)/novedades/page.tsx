@@ -2,8 +2,9 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getPaginaNovedades } from "@/lib/db/novedades";
 import { NOVEDADES_POR_PAGINA } from "@/lib/novedades";
 import { NovedadesLista } from "@/components/student/novedades/NovedadesLista";
+import { MARCA } from "@/lib/brand";
 
-export const metadata = { title: "Novedades · Osmo" };
+export const metadata = { title: "Novedades" };
 
 export default async function NovedadesPage() {
   const user = await getSessionUser();
@@ -12,7 +13,7 @@ export default async function NovedadesPage() {
   return (
     <div className="mx-auto max-w-2xl py-4">
       <h1 className="mb-1 text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Novedades</h1>
-      <p className="mb-6 text-sm" style={{ color: "var(--text-muted)" }}>Lo último que agregamos y mejoramos en Osmo.</p>
+      <p className="mb-6 text-sm" style={{ color: "var(--text-muted)" }}>Lo último que agregamos y mejoramos en {MARCA.nome}.</p>
       <NovedadesLista inicial={items} total={total} />
     </div>
   );

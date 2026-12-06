@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=\"--max-http-header-size=80000\" next dev",
+    "dev:oxigeno": "node scripts/dev-marca.mjs oxigeno",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint src scripts --cache --max-warnings 0",

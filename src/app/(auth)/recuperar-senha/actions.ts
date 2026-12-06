@@ -1,0 +1,30 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { origemDoSite } from "@/lib/auth/origem";
+
+interface Resultado {
+  error?: string;
+}
+
+// Envia o e-mail com o link para criar uma senha nova. O link passa pelo /auth/callback (troca o código
+// por uma sessão) e cai em /redefinir-senha. Não diz se o e-mail tem conta: a resposta é a mesma nos dois casos.
+export async function solicitarRecuperacaoAction(email: string): Promise<Resultado> {
+  const limpo = email.trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(limpo)) return { error: "Ingresa un correo electrónico válido." };
+
+  const supabase = await createClient();
+  const origem = await origemDoSite();
+  const { error } = await supabase.auth.resetPasswordForEmail(limpo, {
+    redirectTo: `${origem}/auth/callback?next=/redefinir-senha`,
+  });
+
+  if (error) {
+    if (error.status === 429 || /rate limit|security purposes/i.test(error.message)) {
+      return { error: "Ya enviamos un enlace hace poco. Espera un minuto antes de pedir otro." };
+    }
+    console.error("[solicitarRecuperacaoAction]", error.message);
+    return { error: "No pudimos enviar el correo. Intenta nuevamente en unos minutos." };
+  }
+  return {};
+}

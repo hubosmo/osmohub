@@ -125,7 +125,8 @@
       ],
       "themes": [
         "dark (default)",
-        "light"
+        "light",
+        "marca: data-brand=osmo|oxigeno"
       ],
       "css_tokens": [
         "--bg-base",
@@ -143,7 +144,10 @@
         "--accent-subtle",
         "--success",
         "--warning",
-        "--error"
+        "--error",
+        "--logo-texto",
+        "--splash-imagem",
+        "--auth-*"
       ]
     },
     "layout.student": {
@@ -252,7 +256,11 @@
         "src/components/auth/AuthShell.tsx",
         "src/components/auth/AuthInput.tsx",
         "src/components/auth/AuthGoogleOption.tsx",
-        "src/components/auth/useAuthTheme.ts"
+        "src/components/auth/useAuthTheme.ts",
+        "src/app/(auth)/recuperar-senha/page.tsx",
+        "src/app/(auth)/recuperar-senha/RecuperarSenhaForm.tsx",
+        "src/app/(auth)/redefinir-senha/page.tsx",
+        "src/components/auth/AuthReflexo.tsx"
       ],
       "depends_on": [
         "layout.auth",
@@ -273,7 +281,10 @@
       "files": [
         "src/lib/actions/auth.ts",
         "src/app/(auth)/login/actions.ts",
-        "src/app/(auth)/cadastro/actions.ts"
+        "src/app/(auth)/cadastro/actions.ts",
+        "src/app/(auth)/recuperar-senha/actions.ts",
+        "src/app/(auth)/redefinir-senha/actions.ts",
+        "src/lib/auth/origem.ts"
       ],
       "depends_on": [
         "foundation.supabase",
@@ -1027,6 +1038,33 @@
         "ALL"
       ],
       "notes": "check = tamanho de arquivo + autorização das actions + acesso a dados só em lib/ + cores hex + mapa de módulos + typecheck + lint (zero avisos). db-guard bloqueia db:migrate contra banco remoto."
+    },
+    "foundation.brand": {
+      "status": "in_progress",
+      "description": "Marcas Osmo e Oxígeno no mesmo código: config da marca, logo, ícones, paleta por data-brand e cor por disciplina (ADR 0019)",
+      "files": [
+        "src/lib/brand.ts",
+        "src/components/brand/BrandLogo.tsx",
+        "src/components/brand/OxigenoLogo.tsx",
+        "src/components/brand/oxigeno-contornos.ts",
+        "src/components/brand/IconeDaMarca.tsx",
+        "src/components/student/CorDoCurso.tsx",
+        "src/app/(student)/cursos/[curso]/layout.tsx",
+        "scripts/dev-marca.mjs",
+        "src/components/brand/OxigenoDecor.tsx"
+      ],
+      "depends_on": [
+        "foundation.env",
+        "layout.root",
+        "lib.db.cursos"
+      ],
+      "used_by": [
+        "layout.root",
+        "layout.student",
+        "layout.admin",
+        "layout.auth"
+      ],
+      "notes": "Pendente: MARCA.niveis nos textos da interface/admin, situación problema da UP, Duplicar tema, pagamentos, deploy da Oxígeno."
     }
   },
   "database": {

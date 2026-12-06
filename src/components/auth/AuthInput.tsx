@@ -31,16 +31,17 @@ export function AuthInput({
 
   const isPassword = type === "password";
   const inputType  = isPassword && !showPassword ? "password" : isPassword ? "text" : type;
-  const inputBg    = isDark ? "#17263A" : "#FFFFFF";
-  const textColor  = isDark ? "#F1F5F9" : "#1E293B";
-  const borderDefault = isDark ? "#1E3A5F" : "#DDE4EE";
+  // Cores das telas de login: tokens --auth-* em globals.css (por marca e tema)
+  const inputBg    = "var(--auth-campo)";
+  const textColor  = "var(--auth-campo-texto)";
+  const borderDefault = "var(--auth-campo-borda)";
 
   return (
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
         className="text-xs font-semibold uppercase tracking-wider"
-        style={{ color: isDark ? "#94A3B8" : "#64748B" }}
+        style={{ color: "var(--auth-rotulo)" }}
       >
         {label}
       </label>
@@ -48,7 +49,7 @@ export function AuthInput({
         <Icon
           size={16}
           className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ color: isDark ? "#475569" : "#94A3B8" }}
+          style={{ color: "var(--auth-icone)" }}
         />
         <input
           id={id}
@@ -57,7 +58,7 @@ export function AuthInput({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-lg pl-10 py-3 outline-none transition-colors"
+          className={`w-full rounded-lg pl-10 py-3 outline-none transition-colors${isPassword ? " auth-password-input" : ""}`}
           style={{
             paddingRight: isPassword ? "2.75rem" : "1.25rem",
             backgroundColor: inputBg,
@@ -74,8 +75,8 @@ export function AuthInput({
             height: "calc(2.75rem + 3px)",
           }}
           onFocus={(e) => {
-            e.currentTarget.style.borderColor = "#00A6FF";
-            e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,166,255,0.12)";
+            e.currentTarget.style.borderColor = "var(--accent)";
+            e.currentTarget.style.boxShadow = "0 0 0 3px var(--accent-subtle)";
           }}
           onBlur={(e) => {
             e.currentTarget.style.borderColor = borderDefault;
@@ -88,7 +89,7 @@ export function AuthInput({
             onClick={() => setShowPassword((v) => !v)}
             className="absolute right-4 top-1/2 -translate-y-1/2 p-0.5 transition-opacity hover:opacity-70"
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            style={{ color: isDark ? "#475569" : "#94A3B8" }}
+            style={{ color: "var(--auth-icone)" }}
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>

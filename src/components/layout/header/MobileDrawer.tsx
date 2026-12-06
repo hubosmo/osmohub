@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { X, ChevronDown, ChevronRight, LayoutDashboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "../ThemeToggle";
-import { OsmoLogo } from "@/components/brand/OsmoLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { logoutAction } from "@/lib/actions/auth";
 import type { NavCurso } from "@/types/nav";
 import { OVERLAY, SMOOTH, ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
@@ -50,7 +50,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
             style={{ borderColor: "var(--border)" }}
           >
             <Link href="/dashboard" onClick={onClose}>
-              <OsmoLogo width={110} idPrefix="header-mobile" animated />
+              <BrandLogo width={110} idPrefix="header-mobile" animated />
             </Link>
             <button onClick={onClose} style={{ color: "var(--text-muted)" }}>
               <X className="h-5 w-5" />

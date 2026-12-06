@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Box, HelpCircle, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
+import { MARCA } from "@/lib/brand";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -27,8 +28,8 @@ export function AdminSidebar() {
       style={{ width: recogido ? "4rem" : "15rem" }}
     >
       <div className={`flex h-16 items-center border-b border-border ${recogido ? "justify-center px-0" : "px-6"}`}>
-        <Link href="/admin" className="text-xl font-bold text-accent-brand" title="Osmo Admin">
-          {recogido ? "O" : <>Osmo <span className="text-xs text-text-muted font-normal ml-1">Admin</span></>}
+        <Link href="/admin" className="text-xl font-bold text-accent-brand" title={`${MARCA.nome} Admin`}>
+          {recogido ? MARCA.nome[0] : <>{MARCA.nome} <span className="text-xs text-text-muted font-normal ml-1">Admin</span></>}
         </Link>
       </div>
 

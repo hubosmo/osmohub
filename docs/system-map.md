@@ -48,9 +48,12 @@
 ├── /login
 ├── /cadastro
 ├── /verificar-email
+├── /recuperar-senha                     ← pede o link de nova senha (e-mail via Supabase Auth)
+├── /redefinir-senha                     ← cria a senha nova (chega pelo link: /auth/callback?next=/redefinir-senha)
 │
 ├── /cursos                              ← lista todos os cursos
 │   └── /[curso]                         ← disciplinas do curso
+│       │                                  (layout.tsx: cor do curso em toda a interface, se a marca usa cor por curso)
 │       └── /[disciplina]                ← áreas da disciplina
 │           └── /[area]                  ← tópicos da área
 │               └── /[topico]            ← página unificada do tópico
@@ -181,7 +184,7 @@ src/components/
                  + LoadingButton (botão de ação primário/secundário com estado de loading)
                  + Modal (fundo, animação, clique fora, Escape e role=dialog; usado pelos 4 modais)
   auth/        → AuthShell (fundo, painéis, logo e rodapé das 3 telas de auth), AuthInput, AuthGoogleOption (divisor "o" + botão Google), useAuthTheme (paleta própria das telas de auth)
-  brand/       → OsmoLogo, OrbitalDecor, GoogleIcon, SplashScreen
+  brand/       → BrandLogo (logo da marca ativa), OsmoLogo, OxigenoLogo (+ oxigeno-contornos.ts, gerado), IconeDaMarca (ícones gerados), OrbitalDecor, GoogleIcon, SplashScreen
   providers/   → ThemeProvider, UserProvider, QueryProvider
   simulations/ → vazia (pendente)
 ```
@@ -272,6 +275,7 @@ src/hooks/useImagePreload.ts    → pré-carrega uma lista de URLs de imagem
 src/hooks/useStoredValue.ts     → useLocalStorageValue / useSessionStorageValue: valor persistido no navegador, sem setState em efeito (ADR 0013)
 src/hooks/useIsClient.ts        → false no servidor/hidratação, true depois
 src/lib/image-preload.ts        → preloadImage(src): carrega e decodifica
+src/lib/brand.ts               → MARCA / MARCA_ID: nome, slogan, cores de metadados, fundos do login, nomes dos níveis e recursos por marca (ADR 0019)
 src/lib/progresso.ts           → PONTUACAO_APROVACAO, FRACAO_VIDEO_ASSISTIDO, partesDoTopico e calcularStatusTopico (regra pura do status do tópico)
 src/lib/video/provedor.ts      → provedorDoVideo (youtube | vimeo | bunny | null): quais vídeos entram no progresso
 src/lib/quiz-scoring.ts        → avaliarTentativa: pontuação a partir do gabarito (função pura)
@@ -288,6 +292,7 @@ scripts/check-admin-actions.mjs → falha se uma server action de admin não com
 scripts/check-db-access.mjs     → falha se um arquivo fora de src/lib/ importar o Prisma (queries ficam em lib/db/)
 scripts/check-colors.mjs        → falha se um arquivo ganhar literal hex (catraca com color-baseline.json)
 scripts/check-module-map.mjs    → falha se um módulo não planejado de module-map.json citar arquivo que não existe
+scripts/dev-marca.mjs           → `npm run dev:oxigeno`: servidor local com .env.oxigeno.local, porta 3001, build em .next/oxigeno
 scripts/db-guard.mjs            → bloqueia `npm run db:migrate` se DATABASE_URL não for banco local (ADR 0012)
 ```
 Comandos: `npm run check:size`, `npm run check:auth`, `npm run check:db`, `npm run check:colors`, `npm run check:docs`, `npm run typecheck`, `npm run lint` e `npm run check` (todos). O lint usa cache (`.eslintcache`): a primeira execução leva alguns minutos neste disco, as seguintes são rápidas.
@@ -393,6 +398,7 @@ layout.admin → admin.content → [panels] → [server actions] → [lib/db]
 | `MUX_WEBHOOK_SECRET` | Verificação de webhook Mux |
 | `BUNNY_STREAM_API_KEY` | Chave da biblioteca Bunny Stream (só servidor): lê a duração do vídeo ao salvar |
 | `BUNNY_CDN_HOSTNAME` | Domínio de entrega da biblioteca Bunny (ex.: vz-xxxx.b-cdn.net): monta a URL da capa |
+| `NEXT_PUBLIC_BRAND` | Marca do deploy: `osmo` (padrão) ou `oxigeno` (`lib/brand.ts`, ADR 0019) |
 
 ---
 
@@ -445,3 +451,20 @@ opcoes               → opções de uma questão (texto, imagem_url, correta)
 - Admin: `/admin/novedades` (formulário: tipo, etiqueta, título, resumo, tema; lista com excluir). Actions em `lib/actions/content-novedades.ts` (admin); `lib/actions/novedades.ts` → `marcarNovedadesVistasAction` (aluno).
 - Regras puras (tipos, rótulos, âncora da seção, formato de data) em `lib/novedades.ts`; consultas em `lib/db/novedades.ts`.
 - Tabelas: `novedades`, `novedades_vistas` (última abertura do sino por aluno).
+
+## Marcas: Osmo e Oxígeno (ADR 0019)
+
+- Um código, dois deploys. `NEXT_PUBLIC_BRAND` escolhe a marca; `lib/brand.ts` tem o que muda (textos, metadados, login, níveis, recursos).
+- Cores: `<html data-brand>` + blocos `:root[data-brand="oxigeno"]` em `globals.css` (mesmos tokens, incluindo `--auth-*` das telas de login, `--logo-texto` e `--splash-imagem`).
+- Logo: `BrandLogo` → `OsmoLogo` | `OxigenoLogo`. Ícones: `IconeDaMarca` em `apple-icon.tsx` e `/icons/pwa-*`; favicon via `metadata.icons`.
+- Cor por disciplina (Oxígeno): `app/(student)/cursos/[curso]/layout.tsx` + `student/CorDoCurso.tsx` trocam `--accent` pela `cor_destaque` do curso (`getCorDoCurso` em `lib/db/cursos.ts`).
+- Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).
+- Banco da Oxígeno: projeto Supabase próprio, mesmas migrations. Migration nova precisa ser aplicada nos dois.
+
+## Recuperação de senha e e-mails de autenticação
+
+- `/recuperar-senha` → `solicitarRecuperacaoAction` (`resetPasswordForEmail`, não revela se o e-mail tem conta). O link do e-mail passa por `/auth/callback?next=/redefinir-senha`; link vencido volta para `/recuperar-senha?erro=enlace`.
+- `/redefinir-senha` → `redefinirSenhaAction` (`updateUser` com a sessão aberta pelo link; nunca id do cliente).
+- `/verificar-email` → "Reenviar" chama `reenviarConfirmacaoAction` (`auth.resend`).
+- Endereço dos links: `lib/auth/origem.ts` (`NEXT_PUBLIC_APP_URL` ou a origem da requisição).
+- Modelos HTML dos e-mails (confirmação, nova senha, troca de e-mail, convite, link mágico): `supabase/emails/<marca>/`, gerados por `supabase/emails/gerar.py`, colados à mão em Supabase → Authentication → Emails → Templates. Oxígeno envia por SMTP do Resend (`no-reply@oxigenocurso.com`); o logo do e-mail é PNG no bucket `capas` (`marca/logo-email.png`).

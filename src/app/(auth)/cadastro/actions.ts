@@ -1,7 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
-import { env } from "@/lib/env";
+import { origemDoSite } from "@/lib/auth/origem";
 import { createClient } from "@/lib/supabase/server";
 import { sincronizarUsuario } from "@/lib/db/users";
 
@@ -15,8 +14,7 @@ export async function signUpAction(
   password: string
 ): Promise<SignUpResult> {
   const supabase = await createClient();
-  // Link do email de confirmação: URL configurada ou, sem ela, a origem da própria requisição (nunca localhost em produção)
-  const origem = env.NEXT_PUBLIC_APP_URL ?? (await headers()).get("origin") ?? "http://localhost:3000";
+  const origem = await origemDoSite();
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -46,5 +44,26 @@ export async function signUpAction(
     });
   }
 
+  return {};
+}
+
+// Reenvia o e-mail de confirmação do cadastro (tela "Revisa tu correo")
+export async function reenviarConfirmacaoAction(email: string): Promise<SignUpResult> {
+  const limpo = email.trim().toLowerCase();
+  if (!limpo) return { error: "No encontramos el correo. Vuelve al registro." };
+  const supabase = await createClient();
+  const origem = await origemDoSite();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: limpo,
+    options: { emailRedirectTo: `${origem}/auth/callback` },
+  });
+  if (error) {
+    if (error.status === 429 || /rate limit|security purposes/i.test(error.message)) {
+      return { error: "Ya reenviamos el correo hace poco. Espera un minuto e intenta de nuevo." };
+    }
+    console.error("[reenviarConfirmacaoAction]", error.message);
+    return { error: "No pudimos reenviar el correo. Intenta nuevamente en unos minutos." };
+  }
   return {};
 }

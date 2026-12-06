@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TopLoader } from "@/components/layout/TopLoader";
 import { SplashScreen } from "@/components/brand/SplashScreen";
 import { SCRIPT_SPLASH_JA_VISTO } from "@/lib/splash";
+import { MARCA } from "@/lib/brand";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -15,7 +16,7 @@ const montserrat = Montserrat({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#00A6FF",
+  themeColor: MARCA.corPrincipal,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -23,15 +24,16 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Osmo — Ciencias que Conectan",
-    template: "%s | Osmo",
+    default: `${MARCA.nome} — ${MARCA.slogan}`,
+    template: `%s | ${MARCA.nome}`,
   },
-  description: "Plataforma educativa de ciencias con videos, artículos interactivos y simulaciones.",
+  description: MARCA.descricao,
   manifest: "/manifest.webmanifest",
+  icons: { icon: MARCA.favicon },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Osmo",
+    title: MARCA.nome,
   },
 };
 
@@ -41,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-419" suppressHydrationWarning>
+    <html lang="es-419" data-brand={MARCA.id} suppressHydrationWarning>
       <body className={montserrat.variable}>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_SPLASH_JA_VISTO }} />
         <TopLoader />

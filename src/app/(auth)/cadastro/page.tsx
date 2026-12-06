@@ -107,15 +107,15 @@ export default function CadastroPage() {
               type="checkbox"
               checked={acceptTerms}
               onChange={(e) => setAcceptTerms(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded accent-[#00A6FF] cursor-pointer flex-shrink-0"
+              className="mt-0.5 w-4 h-4 rounded accent-[var(--accent)] cursor-pointer flex-shrink-0"
             />
             <span className="text-sm leading-snug" style={{ color: textSub }}>
               Acepto los{" "}
-              <Link href="/terminos" className="font-semibold hover:opacity-75" style={{ color: "#00A6FF" }}>
+              <Link href="/terminos" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
                 términos y condiciones
               </Link>{" "}
               y la{" "}
-              <Link href="/privacidad" className="font-semibold hover:opacity-75" style={{ color: "#00A6FF" }}>
+              <Link href="/privacidad" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
                 política de privacidad
               </Link>
               .
@@ -132,7 +132,7 @@ export default function CadastroPage() {
             type="submit"
             disabled={passwordMismatch || !acceptTerms || loading}
             className="w-full rounded-lg py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ backgroundColor: "#00A6FF" }}
+            style={{ backgroundColor: "var(--accent)" }}
           >
             {loading ? "Creando cuenta..." : "Crear cuenta →"}
           </button>
@@ -141,7 +141,7 @@ export default function CadastroPage() {
 
           <p className="text-center text-sm" style={{ color: textSub }}>
             ¿Ya tienes una cuenta?{" "}
-            <Link href="/login" className="font-semibold hover:opacity-75" style={{ color: "#00A6FF" }}>
+            <Link href="/login" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
               Iniciar sesión
             </Link>
           </p>

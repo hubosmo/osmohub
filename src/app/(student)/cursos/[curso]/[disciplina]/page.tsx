@@ -18,7 +18,7 @@ export default async function DisciplinaPage({ params }: PageProps) {
         disciplinaSlug={disciplinaSlug}
         cursoNome={disciplina.curso.nome}
         disciplinaNome={disciplina.nome}
-        accentColor={disciplina.cor_destaque ?? "#00A6FF"}
+        accentColor={disciplina.cor_destaque ?? "var(--accent)"}
         areas={disciplina.areas}
       />
     </div>

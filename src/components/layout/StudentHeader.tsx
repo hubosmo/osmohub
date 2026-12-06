@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { OsmoLogo } from "@/components/brand/OsmoLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import type { NavCurso } from "@/types/nav";
 import { HeaderUtilityBar } from "./header/HeaderUtilityBar";
 import { DesktopNav } from "./header/DesktopNav";
@@ -44,7 +44,7 @@ export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, nav
 
           {/* Logo */}
           <Link href="/dashboard" className="shrink-0">
-            <OsmoLogo width={148} idPrefix="header-full" animated />
+            <BrandLogo width={148} idPrefix="header-full" animated />
           </Link>
 
           <DesktopNav cursos={cursos} />

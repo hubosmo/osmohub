@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
+import { MARCA } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Osmo — Ciencias que Conectan",
-    short_name: "Osmo",
-    description: "Plataforma educativa de ciencias con videos, artículos interactivos y simulaciones.",
+    name: `${MARCA.nome} — ${MARCA.slogan}`,
+    short_name: MARCA.nome,
+    description: MARCA.descricao,
     start_url: "/login",
     display: "standalone",
     // "any": o aluno gira o celular para ver o vídeo em tela cheia na horizontal ("portrait" travava a rotação no app instalado)
     orientation: "any",
-    background_color: "#0F1117",
-    theme_color: "#00A6FF",
+    background_color: MARCA.corFundo,
+    theme_color: MARCA.corPrincipal,
     icons: [
       {
         src: "/icons/pwa-192",
@@ -25,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
       {
-        src: "/icons/icon.svg",
+        src: MARCA.id === "oxigeno" ? "/oxigeno/icon.svg" : "/icons/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
         purpose: "any",

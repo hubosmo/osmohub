@@ -74,7 +74,7 @@ export default function LoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded accent-[#00A6FF] cursor-pointer"
+                className="w-4 h-4 rounded accent-[var(--accent)] cursor-pointer"
               />
               <span className="text-sm" style={{ color: textSub }}>
                 Mantenerme conectado
@@ -83,7 +83,7 @@ export default function LoginPage() {
             <Link
               href="/recuperar-senha"
               className="text-sm font-medium transition-opacity hover:opacity-75"
-              style={{ color: "#00A6FF" }}
+              style={{ color: "var(--accent)" }}
             >
               ¿Olvidaste tu contraseña?
             </Link>
@@ -106,7 +106,7 @@ export default function LoginPage() {
             <Link
               href="/cadastro"
               className="font-semibold hover:opacity-75 transition-opacity"
-              style={{ color: "#00A6FF" }}
+              style={{ color: "var(--accent)" }}
             >
               Regístrate gratis
             </Link>

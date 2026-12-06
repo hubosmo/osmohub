@@ -20,6 +20,8 @@ const envSchema = z.object({
   BUNNY_CDN_HOSTNAME: z.string().min(1).optional(),
 
   // App
+  // Marca publicada por este deploy (lib/brand.ts, ADR 0019). Sem ela: Osmo
+  NEXT_PUBLIC_BRAND: z.enum(["osmo", "oxigeno"]).default("osmo"),
   NEXT_PUBLIC_APP_URL: z.string().url().optional(),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 });

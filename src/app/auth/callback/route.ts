@@ -16,5 +16,9 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Link de redefinição de senha vencido ou já usado: volta para pedir outro, com o aviso
+  if (next === "/redefinir-senha") {
+    return NextResponse.redirect(`${origin}/recuperar-senha?erro=enlace`);
+  }
   return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
 }

@@ -14,7 +14,7 @@ import { DisciplinaPanel } from "@/components/admin/panels/DisciplinaPanel";
 import { AreaPanel } from "@/components/admin/panels/AreaPanel";
 import { TopicoPanel } from "@/components/admin/panels/TopicoPanel";
 
-export const metadata = { title: "Contenido | Admin Osmo" };
+export const metadata = { title: "Contenido | Admin" };
 
 export default async function ContentPage({
   searchParams,
