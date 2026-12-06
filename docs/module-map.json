@@ -606,6 +606,8 @@
         "src/components/admin/DuracaoInput.tsx",
         "src/components/admin/AdminNavGuard.tsx",
         "src/components/admin/AdminSaveForm.tsx",
+        "src/components/admin/AdminSaveButton.tsx",
+        "src/stores/admin-salvando.ts",
         "src/components/editor/MiniEditor.tsx",
         "src/components/admin/CollapsibleCard.tsx",
         "src/components/ui/ConfirmModal.tsx"

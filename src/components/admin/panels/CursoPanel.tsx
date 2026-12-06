@@ -2,6 +2,7 @@ import { BookOpen } from "lucide-react";
 import { atualizarCursoContent, deletarCursoContent, uploadCapaCurso } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { nomeDoNivel } from "@/lib/brand";
 
 type CursoData = {
@@ -84,11 +85,7 @@ export function CursoPanel({ data }: { data: CursoData }) {
                 Eliminar
               </button>
             </form>
-            <button type="submit" form="form-curso-panel"
-              className="px-5 py-2 rounded-lg text-sm font-medium text-white"
-              style={{ backgroundColor: "var(--accent)" }}>
-              Guardar
-            </button>
+            <AdminSaveButton formId="form-curso-panel" />
           </div>
         </div>
       </div>

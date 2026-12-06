@@ -11,11 +11,12 @@ export default async function AdminPage() {
   }));
 
   const cards = [
-    { label: nomeDoNivel("curso", { plural: true }), value: stats.cursos, icon: BookOpen, href: "/admin/cursos", color: "#00A6FF" },
-    { label: nomeDoNivel("disciplina", { plural: true }), value: stats.disciplinas, icon: Layers, href: "/admin/cursos", color: "#6C63FF" },
-    { label: nomeDoNivel("area", { plural: true }), value: stats.areas, icon: FolderOpen, href: "/admin/cursos", color: "#22C55E" },
-    { label: nomeDoNivel("topico", { plural: true }), value: stats.topicos, icon: FileText, href: "/admin/cursos", color: "#F59E0B" },
-    { label: "Usuarios", value: stats.usuarios, icon: Users, href: "/admin/usuarios", color: "#EC4899" },
+    { label: nomeDoNivel("curso", { plural: true }), value: stats.cursos, icon: BookOpen, href: "/admin/content", color: "#00A6FF" },
+    { label: nomeDoNivel("disciplina", { plural: true }), value: stats.disciplinas, icon: Layers, href: "/admin/content", color: "#6C63FF" },
+    { label: nomeDoNivel("area", { plural: true }), value: stats.areas, icon: FolderOpen, href: "/admin/content", color: "#22C55E" },
+    { label: nomeDoNivel("topico", { plural: true }), value: stats.topicos, icon: FileText, href: "/admin/content", color: "#F59E0B" },
+    // Sem link até a página de usuários existir
+    { label: "Usuarios", value: stats.usuarios, icon: Users, href: null, color: "#EC4899" },
   ];
 
   return (
@@ -30,25 +31,29 @@ export default async function AdminPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 mb-8">
-        {cards.map(({ label, value, icon: Icon, href, color }) => (
-          <Link
-            key={label}
-            href={href}
-            className="flex flex-col gap-3 rounded-xl p-5 transition-shadow hover:shadow-md"
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              border: "1px solid var(--border)",
-            }}
-          >
-            <div className="h-9 w-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: color + "22" }}>
-              <Icon className="h-5 w-5" style={{ color }} />
+        {cards.map(({ label, value, icon: Icon, href, color }) => {
+          const conteudo = (
+            <>
+              <div className="h-9 w-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: color + "22" }}>
+                <Icon className="h-5 w-5" style={{ color }} />
+              </div>
+              <div>
+                <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{value}</p>
+                <p className="text-xs" style={{ color: "var(--text-muted)" }}>{label}</p>
+              </div>
+            </>
+          );
+          const estilo = { backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)" };
+          return href ? (
+            <Link key={label} href={href} className="flex flex-col gap-3 rounded-xl p-5 transition-shadow hover:shadow-md" style={estilo}>
+              {conteudo}
+            </Link>
+          ) : (
+            <div key={label} className="flex flex-col gap-3 rounded-xl p-5" style={estilo}>
+              {conteudo}
             </div>
-            <div>
-              <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{value}</p>
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>{label}</p>
-            </div>
-          </Link>
-        ))}
+          );
+        })}
       </div>
 
       <div
@@ -60,7 +65,7 @@ export default async function AdminPage() {
         </h2>
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/admin/cursos"
+            href="/admin/content"
             className="px-4 py-2 rounded-lg text-sm font-medium text-white"
             style={{ backgroundColor: "var(--accent)" }}
           >

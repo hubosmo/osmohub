@@ -2,6 +2,7 @@ import { Layers } from "lucide-react";
 import { atualizarDisciplinaContent, deletarDisciplinaContent, uploadCapaDisciplina } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { nomeDoNivel } from "@/lib/brand";
 
 type DisciplinaData = {
@@ -87,11 +88,7 @@ export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
                 Eliminar
               </button>
             </form>
-            <button type="submit" form="form-disc-panel"
-              className="px-5 py-2 rounded-lg text-sm font-medium text-white"
-              style={{ backgroundColor: "var(--accent)" }}>
-              Guardar
-            </button>
+            <AdminSaveButton formId="form-disc-panel" />
           </div>
         </div>
       </div>

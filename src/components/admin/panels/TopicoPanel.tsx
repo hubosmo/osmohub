@@ -1,6 +1,7 @@
 import { Play, Image as ImageIcon, FileText, Gamepad2, BookOpen, HelpCircle, Box } from "lucide-react";
 import { DuracaoInput } from "@/components/admin/DuracaoInput";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { SectionToggle } from "@/components/admin/SectionToggle";
 import { CollapsibleCard } from "@/components/admin/CollapsibleCard";
 import { ArtigoEditor } from "@/components/editor/ArtigoEditor";
@@ -121,11 +122,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
                   Eliminar
                 </button>
               </form>
-              <button type="submit" form="form-topico-panel"
-                className="px-5 py-2 rounded-lg text-sm font-medium text-white"
-                style={{ backgroundColor: "var(--accent)" }}>
-                Guardar
-              </button>
+              <AdminSaveButton formId="form-topico-panel" />
             </div>
           </div>
         </CollapsibleCard>

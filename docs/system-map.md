@@ -233,7 +233,8 @@ src/components/student/
 ```
 src/components/admin/
   AdminNavGuard.tsx         → bloqueia navegação com mudanças não salvas
-  AdminSaveForm.tsx         → form wrapper com submit automático
+  AdminSaveForm.tsx         → form wrapper com submit automático (avisa `stores/admin-salvando` enquanto salva)
+  AdminSaveButton.tsx       → botão "Guardar" dos painéis, fora do form (`form=`): mostra "Guardando…" enquanto o form salva
   AtlasActions.tsx          → ações de atlas (adicionar imagem, etc.)
   AtlasBlocksManager.tsx    → gerencia grupos e imagens do atlas
   CollapsibleCard.tsx       → card recolhível usado nos painéis

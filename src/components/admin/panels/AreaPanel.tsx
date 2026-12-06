@@ -1,6 +1,7 @@
 import { FolderOpen } from "lucide-react";
 import { atualizarAreaContent, deletarAreaContent, uploadCapaArea } from "@/lib/actions/content-structure";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { CapaUploadSection } from "@/components/admin/panels/CapaUploadSection";
 import { nomeDoNivel } from "@/lib/brand";
 
@@ -69,11 +70,7 @@ export function AreaPanel({ data }: { data: AreaData }) {
                 Eliminar
               </button>
             </form>
-            <button type="submit" form="form-area-panel"
-              className="px-5 py-2 rounded-lg text-sm font-medium text-white"
-              style={{ backgroundColor: "var(--accent)" }}>
-              Guardar
-            </button>
+            <AdminSaveButton formId="form-area-panel" />
           </div>
         </div>
       </div>
