@@ -107,10 +107,10 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
 
                 {/* Reflexo que varre a capa no hover */}
                 <div
-                  className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] transition-transform duration-700 ease-in-out group-hover:translate-x-[200%]"
+                  className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] transition-transform duration-1000 ease-in-out group-hover:translate-x-[200%]"
                   style={{
                     background:
-                      "linear-gradient(to right, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%)",
+                      "linear-gradient(to right, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%)",
                     width: "60%",
                   }}
                 />
