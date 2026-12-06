@@ -342,7 +342,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Modelos `Novedad`, `NovedadVista` e migration `20261111180000_novedades` (gerada, ainda não aplicada no Supabase)
 - [x] Admin: `/admin/novedades` (publicar e excluir)
 - [x] Sino no header (desktop e celular) com ponto azul e página `/novedades`
-- [ ] Aplicar a migration no Supabase (`npm run db:deploy`) e testar no navegador
+- [x] Migration no Supabase da Osmo: as tabelas já existiam idênticas; registrada com `migrate resolve --applied` (2026-12-06)
 - [ ] Fase 2: selo "Nuevo/Actualizado" nas seções e cartões; "Publicar como novedad" dentro do painel de cada seção
 
 ## Fase 12 — Oxígeno (segunda marca, ADR 0019)
@@ -351,6 +351,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Paleta da Oxígeno por `data-brand` em `globals.css` (temas escuro e claro, telas de login)
 - [x] Logo da Oxígeno em contornos SVG (fonte New Era Casual) e arquivos em `public/oxigeno/`
 - [x] Cor por disciplina: a interface usa a `cor_destaque` do curso aberto
+- [x] Cor por UP e por área (ex. Anatomía Normal): a mais específica vale dentro dela e nos temas (coluna `areas.cor_destaque`)
 - [x] `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`) e `npm run db:deploy:oxigeno` / `db:status:oxigeno`
 - [x] Guia de operação das duas marcas: [docs/oxigeno.md](oxigeno.md)
 - [x] Nomes dos níveis por marca na interface e no admin (`nomeDoNivel` / `novoNivel` em `lib/brand.ts`): Osmo Curso / Materia / Unidad / Tópico, Oxígeno Disciplina / UP / Área / Tema

@@ -1,8 +1,9 @@
 import { BookOpen } from "lucide-react";
-import { atualizarCursoContent, deletarCursoContent, uploadCapaCurso } from "@/lib/actions/content-structure";
+import { atualizarCursoContent, uploadCapaCurso } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
+import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { nomeDoNivel } from "@/lib/brand";
 
 type CursoData = {
@@ -19,7 +20,6 @@ type CursoData = {
 
 export function CursoPanel({ data }: { data: CursoData }) {
   const saveAction = atualizarCursoContent.bind(null, data.id);
-  const deleteAction = deletarCursoContent.bind(null, data.id);
 
   return (
     <div className="max-w-xl">
@@ -79,12 +79,7 @@ export function CursoPanel({ data }: { data: CursoData }) {
             <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Publicado</span>
           </label>
           <div className="flex gap-2">
-            <form action={deleteAction}>
-              <button type="submit" className="px-4 py-2 rounded-lg text-xs font-medium"
-                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--error)", border: "1px solid var(--error)" }}>
-                Eliminar
-              </button>
-            </form>
+            <ExcluirConteudoButton nivel="curso" id={data.id} />
             <AdminSaveButton formId="form-curso-panel" />
           </div>
         </div>

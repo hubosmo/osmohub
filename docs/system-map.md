@@ -234,6 +234,7 @@ src/components/student/
 src/components/admin/
   AdminNavGuard.tsx         → bloqueia navegação com mudanças não salvas
   AdminSaveForm.tsx         → form wrapper com submit automático (avisa `stores/admin-salvando` enquanto salva)
+  ExcluirConteudoButton.tsx → "Eliminar" dos painéis: modal com o que vai junto e confirmação pelo nome (ADR 0020)
   AdminSaveButton.tsx       → botão "Guardar" dos painéis, fora do form (`form=`): mostra "Guardando…" enquanto o form salva
   AtlasActions.tsx          → ações de atlas (adicionar imagem, etc.)
   AtlasBlocksManager.tsx    → gerencia grupos e imagens do atlas
@@ -307,7 +308,8 @@ src/lib/actions/
   auth.ts                    → login, cadastro, logout, getUser
   search.ts                  → busca de conteúdo
   content-ultimo-topico.ts   → salvarUltimoTopico (usado pelo LastTopicTracker)
-  content-structure.ts       → CRUD: curso, disciplina, área, tópico, capas, reordenar
+  content-structure.ts       → CRUD: curso, disciplina, área, tópico, capas, reordenar (sem excluir)
+  content-exclusao.ts        → resumoExclusaoAction, excluirConteudoAction: apaga o item e tudo abaixo (ADR 0020)
   content-atlas.ts           → imagens standalone + grupos de imagens
   content-tabelas.ts         → tabelas e linhas
   content-media.ts           → vídeo e artigo (upsert, deletar, salvar)
@@ -333,6 +335,7 @@ src/lib/db/
                   getAreaPorSlug, getTopicoPorSlug (hierarquia completa)
   admin.ts      → queries admin (listagem, contagens, árvore completa)
   modelos3d.ts  → listarModelos3d, getModelo3dAdmin (Atlas 3D)
+  exclusao-conteudo.ts → resumoExclusao, excluirConteudo: exclusão em cascata numa transação (ADR 0020)
   quizzes.ts    → listarQuizzes, getQuizAdmin, getQuizzesDoTopico, getQuizParaSessao, listarImagensDisponiveis
   progresso.ts  → getProgressoTopico, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
   tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor e total do aluno por quiz)
@@ -460,7 +463,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Um código, dois deploys. `NEXT_PUBLIC_BRAND` escolhe a marca; `lib/brand.ts` tem o que muda (textos, metadados, login, níveis, recursos).
 - Cores: `<html data-brand>` + blocos `:root[data-brand="oxigeno"]` em `globals.css` (mesmos tokens, incluindo `--auth-*` das telas de login, `--logo-texto` e `--splash-imagem`).
 - Logo: `BrandLogo` → `OsmoLogo` | `OxigenoLogo`. Ícones: `IconeDaMarca` em `apple-icon.tsx` e `/icons/pwa-*`; favicon via `metadata.icons`.
-- Cor por disciplina (Oxígeno): `app/(student)/cursos/[curso]/layout.tsx` + `student/CorDoCurso.tsx` trocam `--accent` pela `cor_destaque` do curso (`getCorDoCurso` em `lib/db/cursos.ts`).
+- Cor por nível (Oxígeno): os layouts de `cursos/[curso]`, `[disciplina]` e `[area]` renderizam `student/CorDoCurso.tsx` com a `cor_destaque` do próprio nível (`getCorDoCurso`, `getCorDaDisciplina`, `getCorDaArea` em `lib/db/cursos.ts`). O `<style>` mais interno ganha: vale a cor mais específica (área > UP > disciplina), inclusive nos temas da área. Nível sem cor herda a de cima.
 - Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).
 - Nomes dos níveis: `nomeDoNivel(nivel, { plural | quantidade, minusculo })` e `novoNivel(nivel)` ("Nuevo curso" / "Nueva UP"), de `lib/brand.ts`. Osmo: Curso / Materia / Unidad / Tópico; Oxígeno: Disciplina / UP / Área / Tema. Na área do aluno o tópico é sempre "tema" (texto fixo).
 - Banco da Oxígeno: projeto Supabase próprio, mesmas migrations. Migration nova precisa ser aplicada nos dois.

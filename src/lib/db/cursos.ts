@@ -99,6 +99,24 @@ export async function getCorDoCurso(slug: string): Promise<string | null> {
   return curso?.cor_destaque ?? null;
 }
 
+// Cor própria da disciplina (UP na Oxígeno); null = herda a do curso
+export async function getCorDaDisciplina(cursoSlug: string, disciplinaSlug: string): Promise<string | null> {
+  const d = await prisma.disciplina.findFirst({
+    where: { slug: disciplinaSlug, curso: { slug: cursoSlug } },
+    select: { cor_destaque: true },
+  });
+  return d?.cor_destaque ?? null;
+}
+
+// Cor própria da área (ex. Anatomía Normal); null = herda a da disciplina / curso
+export async function getCorDaArea(cursoSlug: string, disciplinaSlug: string, areaSlug: string): Promise<string | null> {
+  const a = await prisma.area.findFirst({
+    where: { slug: areaSlug, disciplina: { slug: disciplinaSlug, curso: { slug: cursoSlug } } },
+    select: { cor_destaque: true },
+  });
+  return a?.cor_destaque ?? null;
+}
+
 export function getCursoPorSlug(slug: string) {
   return prisma.curso.findUnique({
     where: { slug },

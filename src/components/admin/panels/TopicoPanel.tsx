@@ -2,6 +2,7 @@ import { Play, Image as ImageIcon, FileText, Gamepad2, BookOpen, HelpCircle, Box
 import { DuracaoInput } from "@/components/admin/DuracaoInput";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
+import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { SectionToggle } from "@/components/admin/SectionToggle";
 import { CollapsibleCard } from "@/components/admin/CollapsibleCard";
 import { ArtigoEditor } from "@/components/editor/ArtigoEditor";
@@ -10,7 +11,7 @@ import { TabelasCard } from "@/components/admin/TabelasCard";
 import { AtlasBlocksManager } from "@/components/admin/AtlasBlocksManager";
 import { QuizLinker } from "@/components/admin/QuizLinker";
 import { Modelo3DLinker } from "@/components/admin/Modelo3DLinker";
-import { atualizarTopicoContent, deletarTopicoContent } from "@/lib/actions/content-structure";
+import { atualizarTopicoContent } from "@/lib/actions/content-structure";
 import { upsertVideoContent, deletarVideoContent } from "@/lib/actions/content-media";
 import { adicionarImagemContent, criarGrupoImagens } from "@/lib/actions/content-atlas";
 import { nomeDoNivel } from "@/lib/brand";
@@ -43,7 +44,6 @@ type TopicoData = {
 
 export function TopicoPanel({ data }: { data: TopicoData }) {
   const saveAction = atualizarTopicoContent.bind(null, data.id);
-  const deleteAction = deletarTopicoContent.bind(null, data.id, data.area.id);
   const saveVideoAction = upsertVideoContent.bind(null, data.id);
   const removeVideoAction = deletarVideoContent.bind(null, data.id);
   const addImagemAction = adicionarImagemContent.bind(null, data.id);
@@ -116,12 +116,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
               <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Publicado</span>
             </label>
             <div className="flex gap-2">
-              <form action={deleteAction}>
-                <button type="submit" className="px-4 py-2 rounded-lg text-xs font-medium"
-                  style={{ backgroundColor: "var(--bg-elevated)", color: "var(--error)", border: "1px solid var(--error)" }}>
-                  Eliminar
-                </button>
-              </form>
+              <ExcluirConteudoButton nivel="topico" id={data.id} />
               <AdminSaveButton formId="form-topico-panel" />
             </div>
           </div>

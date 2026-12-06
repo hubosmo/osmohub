@@ -70,6 +70,9 @@ model Area {
   slug          String
   nome          String
   descricao     String?
+  capa_url      String?
+  capa_url_light String?
+  cor_destaque  String?    // hex; na Oxígeno pinta a interface dentro da área (migration 20261206180000)
   ordem         Int        @default(0)
   publicado     Boolean    @default(false)
   criado_em     DateTime   @default(now())

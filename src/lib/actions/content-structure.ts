@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth/admin";
+import { corValida } from "@/lib/brand";
 
 function toSlug(str: string) {
   return str
@@ -72,12 +73,6 @@ export async function atualizarCursoContent(id: string, formData: FormData) {
   revalidate();
 }
 
-export async function deletarCursoContent(id: string) {
-  await requireAdmin();
-  await prisma.curso.delete({ where: { id } });
-  redirect("/admin/content");
-}
-
 // ─── DISCIPLINAS ───────────────────────────────────────
 
 export async function criarDisciplinaContent(cursoId: string, formData: FormData) {
@@ -108,12 +103,6 @@ export async function atualizarDisciplinaContent(id: string, formData: FormData)
   revalidate();
 }
 
-export async function deletarDisciplinaContent(id: string, cursoId: string) {
-  await requireAdmin();
-  await prisma.disciplina.delete({ where: { id } });
-  redirect(`/admin/content?curso=${cursoId}`);
-}
-
 // ─── AREAS ─────────────────────────────────────────────
 
 export async function criarAreaContent(disciplinaId: string, formData: FormData) {
@@ -136,16 +125,12 @@ export async function atualizarAreaContent(id: string, formData: FormData) {
       nome,
       slug: toSlug(nome),
       descricao: s(formData.get("descricao")) || null,
+      // Só guarda hex válido (#RRGGBB); vazio ou inválido = sem cor própria (usa a da UP / disciplina)
+      cor_destaque: corValida(s(formData.get("cor_destaque"))),
       publicado: formData.get("publicado") === "on",
     },
   });
   revalidate();
-}
-
-export async function deletarAreaContent(id: string, disciplinaId: string) {
-  await requireAdmin();
-  await prisma.area.delete({ where: { id } });
-  redirect(`/admin/content?disciplina=${disciplinaId}`);
 }
 
 // ─── TÓPICOS ───────────────────────────────────────────
@@ -193,12 +178,6 @@ export async function toggleTopicoSection(
   await requireAdmin();
   await prisma.topico.update({ where: { id }, data: { [section]: ativo } });
   revalidate();
-}
-
-export async function deletarTopicoContent(id: string, areaId: string) {
-  await requireAdmin();
-  await prisma.topico.delete({ where: { id } });
-  redirect(`/admin/content?area=${areaId}`);
 }
 
 // ─── CAPAS (CURSO / DISCIPLINA / AREA) ─────────────────

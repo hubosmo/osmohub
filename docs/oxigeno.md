@@ -64,7 +64,7 @@ Os arquivos `.env*` ficam fora do Git. As chaves da Oxígeno foram coladas num c
 - Arquivos em `public/oxigeno/`: logos SVG, ícone, fundos do login (escuro e claro, computador e celular; o sistema usa os `.webp`, os `.png` são a fonte).
 - Logo em contornos (`src/components/brand/oxigeno-contornos.ts`, gerado da fonte New Era Casual Bold), animado em `OxigenoLogo`.
 - Login: ondas no canto e linha com átomo de oxigênio (`OxigenoDecor.tsx`), véu na tela inteira.
-- Cor por disciplina: a `cor_destaque` do curso substitui `--accent` dentro de `/cursos/[curso]`.
+- Cor por nível: a `cor_destaque` da disciplina, da UP e da área substitui `--accent`; vale a mais específica (área > UP > disciplina), inclusive dentro dos temas.
 
 ## Pendências da Oxígeno
 

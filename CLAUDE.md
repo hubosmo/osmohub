@@ -171,6 +171,7 @@ const isMobile = useIsMobile(640);     // breakpoint customizado
 ```
 lib/actions/
   content-structure.ts   → CRUD curso / disciplina / area / topico / capas
+  content-exclusao.ts    → excluir curso / disciplina / area / topico em cascata (ADR 0020)
   content-atlas.ts       → imagens standalone e grupos de imagens
   content-tabelas.ts     → tabelas e linhas
   content-media.ts       → video e artigo

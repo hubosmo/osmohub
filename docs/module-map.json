@@ -942,6 +942,9 @@
       "description": "Server Actions divididas por domínio",
       "files": [
         "src/lib/actions/content-structure.ts",
+        "src/lib/actions/content-exclusao.ts",
+        "src/lib/db/exclusao-conteudo.ts",
+        "src/components/admin/ExcluirConteudoButton.tsx",
         "src/lib/actions/content-atlas.ts",
         "src/lib/actions/content-tabelas.ts",
         "src/lib/actions/content-media.ts",

@@ -86,6 +86,8 @@ model Area {
   descricao      String?
   capa_url       String?
   capa_url_light String?
+  // Cor da área: na Oxígeno pinta a interface dentro dela (Anatomía Normal, Química Biológica...)
+  cor_destaque   String?
   ordem          Int      @default(0)
   publicado      Boolean  @default(false)
   criado_em      DateTime @default(now())

@@ -1,8 +1,9 @@
 import { Layers } from "lucide-react";
-import { atualizarDisciplinaContent, deletarDisciplinaContent, uploadCapaDisciplina } from "@/lib/actions/content-structure";
+import { atualizarDisciplinaContent, uploadCapaDisciplina } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
+import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { nomeDoNivel } from "@/lib/brand";
 
 type DisciplinaData = {
@@ -20,7 +21,6 @@ type DisciplinaData = {
 
 export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
   const saveAction = atualizarDisciplinaContent.bind(null, data.id);
-  const deleteAction = deletarDisciplinaContent.bind(null, data.id, data.curso.id);
 
   return (
     <div className="max-w-xl">
@@ -82,12 +82,7 @@ export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
             <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Publicado</span>
           </label>
           <div className="flex gap-2">
-            <form action={deleteAction}>
-              <button type="submit" className="px-4 py-2 rounded-lg text-xs font-medium"
-                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--error)", border: "1px solid var(--error)" }}>
-                Eliminar
-              </button>
-            </form>
+            <ExcluirConteudoButton nivel="disciplina" id={data.id} />
             <AdminSaveButton formId="form-disc-panel" />
           </div>
         </div>

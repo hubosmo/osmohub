@@ -22,7 +22,7 @@ export default async function AreaPage({ params }: PageProps) {
         cursoNome={disciplina.curso.nome}
         disciplinaNome={disciplina.nome}
         areaNome={area.nome}
-        accentColor={disciplina.cor_destaque ?? "var(--accent)"}
+        accentColor={area.cor_destaque ?? disciplina.cor_destaque ?? "var(--accent)"}
         areaDescricao={area.descricao ?? null}
         capaUrl={area.capa_url ?? null}
         capaUrlLight={area.capa_url_light ?? null}

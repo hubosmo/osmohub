@@ -1,7 +1,8 @@
 import { FolderOpen } from "lucide-react";
-import { atualizarAreaContent, deletarAreaContent, uploadCapaArea } from "@/lib/actions/content-structure";
+import { atualizarAreaContent, uploadCapaArea } from "@/lib/actions/content-structure";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
+import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { CapaUploadSection } from "@/components/admin/panels/CapaUploadSection";
 import { nomeDoNivel } from "@/lib/brand";
 
@@ -11,6 +12,7 @@ type AreaData = {
   descricao: string | null;
   capa_url: string | null;
   capa_url_light: string | null;
+  cor_destaque: string | null;
   publicado: boolean;
   topicos: { id: string }[];
   disciplina: { id: string; nome: string; curso: { id: string; nome: string } };
@@ -18,7 +20,6 @@ type AreaData = {
 
 export function AreaPanel({ data }: { data: AreaData }) {
   const saveAction = atualizarAreaContent.bind(null, data.id);
-  const deleteAction = deletarAreaContent.bind(null, data.id, data.disciplina.id);
 
   return (
     <div className="max-w-xl">
@@ -54,6 +55,12 @@ export function AreaPanel({ data }: { data: AreaData }) {
                 className="w-full h-9 px-3 rounded-lg text-sm outline-none"
                 style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
             </div>
+            <div>
+              <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Color (hex)</label>
+              <input name="cor_destaque" defaultValue={data.cor_destaque ?? ""} placeholder="#RRGGBB"
+                className="w-full h-9 px-3 rounded-lg text-sm outline-none"
+                style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
+            </div>
           </div>
         </AdminSaveForm>
 
@@ -64,12 +71,7 @@ export function AreaPanel({ data }: { data: AreaData }) {
             <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Publicado</span>
           </label>
           <div className="flex gap-2">
-            <form action={deleteAction}>
-              <button type="submit" className="px-4 py-2 rounded-lg text-xs font-medium"
-                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--error)", border: "1px solid var(--error)" }}>
-                Eliminar
-              </button>
-            </form>
+            <ExcluirConteudoButton nivel="area" id={data.id} />
             <AdminSaveButton formId="form-area-panel" />
           </div>
         </div>
