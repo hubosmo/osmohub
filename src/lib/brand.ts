@@ -88,8 +88,8 @@ const MARCAS: Record<MarcaId, Marca> = {
     corPrincipal: "#C31036",
     corFundo: "#0A0E18",
     favicon: [{ url: "/oxigeno/icon.svg", type: "image/svg+xml" }],
-    // Máquina de escrever + "o" + "2" levam ~1,8 s
-    aberturaMs: 2300,
+    // Máquina de escrever + "o" + "2" (~1,8 s) e a linha do átomo, que termina em ~3,1 s
+    aberturaMs: 3100,
     login: {
       fundoEscuro: "/oxigeno/fondo-pc.webp",
       fundoEscuroMobile: "/oxigeno/fondo-mobile.webp",

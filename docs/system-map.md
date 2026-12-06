@@ -248,7 +248,7 @@ src/components/admin/
   TabelasCard.tsx           → editor de tabela com colunas e linhas
   panels/
     AreaPanel.tsx           → painel de edição de área
-    CapaUploadSection.tsx   → upload de capa (curso/disciplina/área)
+    CapaUploadSection.tsx   → upload de capa (curso/disciplina/área): comprime no navegador (`COMPRESSAO_CAPA`: WebP, lado maior 1920 px) e salva a URL com `?v=` para não ficar presa no cache
     CursoPanel.tsx          → painel de edição de curso
     DisciplinaPanel.tsx     → painel de edição de disciplina
     EmptyPanel.tsx          → estado vazio quando nada está selecionado
@@ -453,6 +453,8 @@ opcoes               → opções de uma questão (texto, imagem_url, correta)
 - Tabelas: `novedades`, `novedades_vistas` (última abertura do sino por aluno).
 
 ## Marcas: Osmo e Oxígeno (ADR 0019)
+
+Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](oxigeno.md).
 
 - Um código, dois deploys. `NEXT_PUBLIC_BRAND` escolhe a marca; `lib/brand.ts` tem o que muda (textos, metadados, login, níveis, recursos).
 - Cores: `<html data-brand>` + blocos `:root[data-brand="oxigeno"]` em `globals.css` (mesmos tokens, incluindo `--auth-*` das telas de login, `--logo-texto` e `--splash-imagem`).

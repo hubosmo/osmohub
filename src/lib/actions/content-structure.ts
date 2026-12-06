@@ -203,6 +203,9 @@ export async function deletarTopicoContent(id: string, areaId: string) {
 
 // ─── CAPAS (CURSO / DISCIPLINA / AREA) ─────────────────
 
+// Formatos aceitos para capa (os mesmos do bucket `capas`) e a extensão de cada um
+const EXTENSAO_CAPA: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" };
+
 async function uploadCapa(
   bucket: string,
   basePath: string,
@@ -211,21 +214,28 @@ async function uploadCapa(
 ) {
   const file = formData.get("capa") as File | null;
   if (!file || file.size === 0) return;
+  const ext = EXTENSAO_CAPA[file.type];
+  if (!ext) throw new Error("Formato de imagen no admitido (usa JPG, PNG o WebP)");
 
   const variant = String(formData.get("variant") ?? "dark") === "light" ? "light" : "dark";
   const field: "capa_url" | "capa_url_light" = variant === "light" ? "capa_url_light" : "capa_url";
-  const fullPath = `${basePath}-${variant}.jpg`;
+  const fullPath = `${basePath}-${variant}.${ext}`;
   const bytes = await file.arrayBuffer();
 
   const supabase = createAdminClient();
   const { error } = await supabase.storage
     .from(bucket)
-    .upload(fullPath, bytes, { contentType: "image/jpeg", upsert: true });
+    .upload(fullPath, bytes, { contentType: file.type, upsert: true });
 
   if (error) throw new Error(`Storage upload failed: ${error.message}`);
 
+  // A capa anterior pode estar em outra extensão (ex.: .jpg de antes do WebP): apaga para não deixar arquivo órfão
+  const outras = Object.values(EXTENSAO_CAPA).filter((e) => e !== ext).map((e) => `${basePath}-${variant}.${e}`);
+  await supabase.storage.from(bucket).remove(outras);
+
+  // `?v=` muda a cada envio: o mesmo caminho com conteúdo novo não fica preso no cache do navegador e do CDN
   const { data } = supabase.storage.from(bucket).getPublicUrl(fullPath);
-  await saveFn(data.publicUrl, field);
+  await saveFn(`${data.publicUrl}?v=${Date.now()}`, field);
   revalidate();
 }
 

@@ -351,12 +351,15 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Paleta da Oxígeno por `data-brand` em `globals.css` (temas escuro e claro, telas de login)
 - [x] Logo da Oxígeno em contornos SVG (fonte New Era Casual) e arquivos em `public/oxigeno/`
 - [x] Cor por disciplina: a interface usa a `cor_destaque` do curso aberto
-- [x] `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`)
+- [x] `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`) e `npm run db:deploy:oxigeno` / `db:status:oxigeno`
+- [x] Guia de operação das duas marcas: [docs/oxigeno.md](oxigeno.md)
 - [ ] Nomes dos níveis por marca na interface e no admin (Disciplina / UP / Área / Tema)
 - [ ] Campo "situación problema" da UP (texto formatado, em destaque na página da UP)
 - [ ] Botão "Duplicar tema" no admin
 - [ ] Pagamentos (Mercado Pago) e migração dos alunos da Kiwify
 - [x] Recuperação de senha (`/recuperar-senha`, `/redefinir-senha`) e reenvio real do e-mail de confirmação (vale para as duas marcas)
 - [x] Modelos de e-mail da Oxígeno (`supabase/emails/oxigeno/`) e SMTP pelo Resend (`oxigenocurso.com`)
-- [ ] Colar os modelos no Supabase da Oxígeno e testar cada e-mail
-- [ ] Projeto na Vercel, migrar o domínio `oxigenocurso.com` e biblioteca no Bunny da Oxígeno
+- [x] Colar os modelos no Supabase da Oxígeno
+- [ ] Testar cada e-mail (confirmação, nova senha, troca de e-mail)
+- [x] Projeto na Vercel (https://oxigeno-black.vercel.app) e PWA com nome, ícone e cores da Oxígeno
+- [ ] Migrar o domínio `oxigenocurso.com` e biblioteca no Bunny da Oxígeno

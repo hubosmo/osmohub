@@ -1,0 +1,71 @@
+# Osmo e Oxígeno — guia de operação
+
+O mesmo repositório publica duas plataformas. A decisão e o porquê estão no [ADR 0019](decisions/0019-duas-marcas-mesmo-codigo.md); este guia é o lado prático: o que cada uma tem, como rodar, como publicar e o que fazer a cada mudança.
+
+| | Osmo | Oxígeno |
+|---|---|---|
+| Público | Ciências da saúde (Argentina), várias carreiras | Curso preparatório para Medicina UNR (antes na Kiwify) |
+| `NEXT_PUBLIC_BRAND` | `osmo` (padrão, pode ficar sem definir) | `oxigeno` |
+| Supabase | projeto da Osmo (`gezuui…`, `ca-central-1`) | projeto próprio (`trpvvzyccqboexayeejv`, `us-east-1`) |
+| Vercel | projeto atual (deploy do `master`) | projeto `oxigeno` (conta própria, mesmo repositório): https://oxigeno-black.vercel.app |
+| Domínio | — | `oxigenocurso.com` (hoje aponta para a plataforma antiga) |
+| E-mail | SMTP padrão do Supabase | Resend, `no-reply@oxigenocurso.com` |
+| Vídeo | biblioteca Bunny da Osmo | biblioteca Bunny própria, a criar |
+| Local | `npm run dev` → porta 3000, `.env` / `.env.local` | `npm run dev:oxigeno` → porta 3001, `.env.oxigeno.local` |
+
+Os dados nunca se misturam: alunos, conteúdo, arquivos e vídeos de cada marca ficam no banco, no Storage e no Bunny dela. O que é compartilhado é só o código.
+
+## Regras do dia a dia
+
+- **Toda mudança no código vale para as duas** no mesmo push. Não existe cópia de componente por marca.
+- **O que muda de uma marca para a outra fica em `src/lib/brand.ts`** (nome, textos, fundos do login, nomes dos níveis, recursos ligados). Componentes leem `MARCA`; nunca escrever "Osmo" ou "Oxígeno" direto no código.
+- **Cores por CSS:** blocos `:root[data-brand="oxigeno"]` em `globals.css` redefinem os mesmos tokens. Nenhum componente escolhe cor pela marca.
+- **Algo só para uma marca** entra como campo ou recurso em `lib/brand.ts` (ex.: `recursos.corPorCurso`), e o componente consulta esse campo.
+- **Nomes dos níveis:** na Oxígeno, Curso = Disciplina, Disciplina = UP, Área = Área, Tema = Tema (`MARCA.niveis`).
+
+## Mudou o schema (migration nova)
+
+A migration tem que ir para **os dois bancos**, sempre com aprovação (ADR 0012):
+
+1. Gerar contra o banco local: `npm run db:migrate`.
+2. Osmo: `npm run db:deploy` (usa `.env`).
+3. Oxígeno: `npm run db:status:oxigeno` para ver o que falta, depois `npm run db:deploy:oxigeno` (usa `.env.oxigeno.local`).
+
+Nunca `db push` nem `migrate dev` em nenhum dos dois Supabase. Uma tabela nova precisa de RLS ligado e sem acesso de `anon`/`authenticated` nos dois (ADR 0011).
+
+## Variáveis de ambiente por deploy
+
+As mesmas de `src/lib/env.ts`, com os valores de cada marca:
+
+- `NEXT_PUBLIC_BRAND` (`oxigeno` só no projeto da Oxígeno)
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `DATABASE_URL` (pooler, porta 6543, `pgbouncer=true`) e `DIRECT_URL` (porta 5432)
+- `NEXT_PUBLIC_APP_URL` (endereço público do site: é para onde apontam os links dos e-mails)
+- `BUNNY_STREAM_API_KEY`, `BUNNY_CDN_HOSTNAME` (da biblioteca da marca)
+
+Os arquivos `.env*` ficam fora do Git. As chaves da Oxígeno foram coladas num chat durante a configuração: **trocar (rotacionar) antes do lançamento**.
+
+## Publicar a Oxígeno
+
+1. [x] **Vercel:** projeto criado (2026-12-06) importando o mesmo repositório, com as variáveis acima. Endereço provisório: https://oxigeno-black.vercel.app. Cada push no `master` publica as duas marcas.
+2. **Supabase da Oxígeno → Authentication → URL Configuration:** Site URL = endereço público (hoje `https://oxigeno-black.vercel.app`, depois `https://oxigenocurso.com`); Redirect URLs com `<endereço>/**` e `http://localhost:3001/**`. Ao trocar de endereço, mudar também `NEXT_PUBLIC_APP_URL` na Vercel e fazer Redeploy.
+3. **Domínio `oxigenocurso.com`:** apontar para a Vercel **preservando os registros DNS do Resend** (MX/TXT de `send` e o DKIM `resend._domainkey`), senão os e-mails param.
+4. **Bunny:** criar a biblioteca da Oxígeno e configurar as variáveis.
+5. **Alunos da Kiwify:** convidar pelo Supabase (modelo "Invite user" já pronto).
+
+## E-mails de autenticação
+
+- Modelos em `supabase/emails/<marca>/`, gerados por `python supabase/emails/gerar.py`. Para mudar texto ou cores, editar o gerador e gerar de novo; depois colar cada arquivo em Supabase → Authentication → Emails → Templates (tabela de arquivo e assunto no `README.md` da pasta).
+- O logo do e-mail é `public/oxigeno/logo-email.png`, publicado no bucket `capas` em `marca/logo-email.png`. Para trocar, subir por cima no mesmo caminho (os modelos não mudam).
+- SMTP da Oxígeno: `smtp.resend.com`, porta 465, usuário `resend`, senha = chave "Sending access" do Resend (colada só no Supabase).
+
+## Identidade da Oxígeno
+
+- Arquivos em `public/oxigeno/`: logos SVG, ícone, fundos do login (escuro e claro, computador e celular; o sistema usa os `.webp`, os `.png` são a fonte).
+- Logo em contornos (`src/components/brand/oxigeno-contornos.ts`, gerado da fonte New Era Casual Bold), animado em `OxigenoLogo`.
+- Login: ondas no canto e linha com átomo de oxigênio (`OxigenoDecor.tsx`), véu na tela inteira.
+- Cor por disciplina: a `cor_destaque` do curso substitui `--accent` dentro de `/cursos/[curso]`.
+
+## Pendências da Oxígeno
+
+Ver a Fase 12 do [guia de construção](guia-construcao.md): nomes dos níveis na interface e no admin, campo "situación problema" da UP, botão "Duplicar tema", pagamentos (Mercado Pago) e a publicação acima.

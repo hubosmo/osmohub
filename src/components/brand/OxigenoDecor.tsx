@@ -116,8 +116,9 @@ export function LinhaAtomo({ largura = 360, atraso = 1.9 }: { largura?: number; 
             r={c.raio}
             fill="none"
             style={{ stroke: "var(--accent)" }}
-            strokeOpacity="0.55"
-            strokeWidth="1.3"
+            strokeOpacity="0.6"
+            // Em tamanhos menores (celular) a órbita engrossa um pouco para não sumir; em 360 fica 1.3
+            strokeWidth={1.3 * Math.max(1, 300 / largura)}
             initial={reduzir ? false : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
             transition={{ delay: atraso + 0.15 + i * 0.15, duration: 0.6, ease: "easeInOut" }}

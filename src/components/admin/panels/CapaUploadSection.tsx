@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { ImagePlus, X, Moon, Sun } from "lucide-react";
+import { COMPRESSAO_CAPA, comprimirImagem } from "@/lib/comprimir-imagem";
 
 type Variant = "dark" | "light";
 
@@ -13,31 +14,6 @@ type Props = {
   aspectRatio?: string;
 };
 
-async function compressImage(file: File): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const objUrl = URL.createObjectURL(file);
-    img.onload = () => {
-      const MAX_W = 1080;
-      const ratio = Math.min(1, MAX_W / img.width);
-      const w = Math.round(img.width * ratio);
-      const h = Math.round(img.height * ratio);
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(objUrl);
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error("compression failed"))),
-        "image/jpeg",
-        0.8
-      );
-    };
-    img.onerror = reject;
-    img.src = objUrl;
-  });
-}
-
 export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadAction, aspectRatio = "9/16" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Variant>("dark");
@@ -45,7 +21,7 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
   const [pendingLight, setPendingLight] = useState<string | null>(null);
   const [uploadedDark, setUploadedDark] = useState<string | null>(null);
   const [uploadedLight, setUploadedLight] = useState<string | null>(null);
-  const [compressedFile, setCompressedFile] = useState<Blob | null>(null);
+  const [compressedFile, setCompressedFile] = useState<File | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const currentPending = activeTab === "dark" ? pendingDark : pendingLight;
@@ -57,7 +33,8 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const compressed = await compressImage(file);
+    // Compressão compartilhada (WebP, orientação da foto, fundo transparente, mantém o original se já for menor)
+    const { arquivo: compressed } = await comprimirImagem(file, COMPRESSAO_CAPA);
     const previewUrl = URL.createObjectURL(compressed);
     setCompressedFile(compressed);
     if (activeTab === "dark") setPendingDark(previewUrl);
@@ -76,7 +53,7 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
     if (!compressedFile) return;
     const pendingUrl = activeTab === "dark" ? pendingDark : pendingLight;
     const formData = new FormData();
-    formData.append("capa", compressedFile, "capa.jpg");
+    formData.append("capa", compressedFile, compressedFile.name);
     formData.append("variant", activeTab);
     startTransition(async () => {
       await uploadAction(entityId, formData);

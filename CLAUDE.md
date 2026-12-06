@@ -14,6 +14,17 @@ Referência de experiência: **Kenhub**.
 
 ---
 
+## Duas marcas: Osmo e Oxígeno
+
+O mesmo código publica **duas plataformas**: a Osmo e a **Oxígeno** (curso preparatório para Medicina UNR). Cada uma tem seu deploy na Vercel, seu Supabase (banco, login, Storage) e sua biblioteca Bunny; a marca vem de `NEXT_PUBLIC_BRAND` (`osmo` | `oxigeno`). Ver [ADR 0019](docs/decisions/0019-duas-marcas-mesmo-codigo.md) e o guia [docs/oxigeno.md](docs/oxigeno.md).
+
+- Toda mudança vale para as duas. Nunca escrever "Osmo" ou "Oxígeno" direto num componente: ler `MARCA` de `lib/brand.ts`
+- O que muda por marca (textos, imagens, nomes dos níveis, recursos ligados) entra em `lib/brand.ts`; cores, em `:root[data-brand="..."]` no `globals.css`
+- Migration nova vai para **os dois bancos** (`npm run db:deploy` e `npm run db:deploy:oxigeno`), com aprovação
+- Rodar a Oxígeno local: `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`)
+
+---
+
 ## Stack Técnica
 
 | Camada | Tecnologia |
@@ -102,6 +113,7 @@ A plataforma suporta tema **escuro** e **claro**. Ver `docs/brand.md` para palet
 
 - [Mapa do Sistema](docs/system-map.md) ← **ler primeiro: rotas reais, fluxos, componentes, arquivos**
 - [Guia de Construção](docs/guia-construcao.md) ← checklist de fases (o que está done/pendente)
+- [Osmo e Oxígeno](docs/oxigeno.md) ← as duas marcas: o que cada uma tem, migrations nos dois bancos, publicar, e-mails
 - [Mapa de Módulos](docs/module-map.json) ← dependências detalhadas por módulo
 - [Design System — regras de uso](docs/design-system.md) ← **ler antes de criar qualquer UI** (raio, motion, loading, modais)
 - [Decisões (ADRs)](docs/decisions/README.md) ← **o que já foi decidido e por quê; não refazer**

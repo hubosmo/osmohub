@@ -21,6 +21,9 @@ export type ResultadoCompressao = {
 // Imagens do atlas e dos questionários: o aluno amplia com a lupa (2,8×), então fica mais alta que as capas
 export const COMPRESSAO_ATLAS: OpcoesCompressao = { ladoMax: 1600, tipo: "image/webp", qualidade: 0.82 };
 
+// Capas de cursos, disciplinas e áreas: cobre o 1080×1920 recomendado (9×16) sem ampliar
+export const COMPRESSAO_CAPA: OpcoesCompressao = { ladoMax: 1920, tipo: "image/webp", qualidade: 0.82 };
+
 // Formatos que passam pelo canvas. GIF (pode ser animado) e SVG (vetorial) seguem intactos.
 const COMPRIMIVEIS = ["image/jpeg", "image/png", "image/webp"];
 
