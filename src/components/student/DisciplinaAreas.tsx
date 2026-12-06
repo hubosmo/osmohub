@@ -37,6 +37,8 @@ type Props = {
   disciplinaNome: string;
   accentColor: string;
   areas: Area[];
+  // Bloco em destaque entre o cabeçalho e as áreas (Oxígeno: a situación problema da UP)
+  destaque?: React.ReactNode;
 };
 
 export function DisciplinaAreas({
@@ -46,6 +48,7 @@ export function DisciplinaAreas({
   disciplinaNome,
   accentColor,
   areas,
+  destaque,
 }: Props) {
   const [selectedAreaId, setSelectedAreaId] = useState<string>(areas[0]?.id ?? "");
   const [search, setSearch] = useState("");
@@ -130,6 +133,8 @@ export function DisciplinaAreas({
           )}
         </div>
       </div>
+
+      {destaque && <div className="max-w-5xl mx-auto px-4 lg:px-8 pt-6">{destaque}</div>}
 
       {/* Layout 2 colunas */}
       <div className="flex max-w-5xl mx-auto px-4 lg:px-8 overflow-hidden">
@@ -219,8 +224,9 @@ export function DisciplinaAreas({
             </div>
           )}
 
-          {/* Card de destaque da unidade selecionada */}
-          {!search && selectedArea && firstTopico && (
+          {/* Card de destaque da unidade selecionada (com capa). Aparece mesmo sem temas publicados: aí mostra
+              "Próximamente" no lugar do botão */}
+          {!search && selectedArea && (
             <div
               className="rounded-2xl overflow-hidden mb-6 flex flex-row"
               style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
@@ -292,18 +298,24 @@ export function DisciplinaAreas({
                       0/{selectedArea.topicos.length}
                     </span>
                   </div>
-                  <Link
-                    href={`${basePath}/${selectedArea.slug}/${firstTopico.slug}`}
-                    className="shrink-0 rounded-lg font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
-                    style={{
-                      backgroundColor: accentColor,
-                      color: "#fff",
-                      fontSize: isMobile ? "11px" : "13px",
-                      padding: isMobile ? "5px 10px" : "6px 16px",
-                    }}
-                  >
-                    {isMobile ? "Comenzar" : "Comenzar curso"}
-                  </Link>
+                  {firstTopico ? (
+                    <Link
+                      href={`${basePath}/${selectedArea.slug}/${firstTopico.slug}`}
+                      className="shrink-0 rounded-lg font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
+                      style={{
+                        backgroundColor: accentColor,
+                        color: "#fff",
+                        fontSize: isMobile ? "11px" : "13px",
+                        padding: isMobile ? "5px 10px" : "6px 16px",
+                      }}
+                    >
+                      {isMobile ? "Comenzar" : "Comenzar curso"}
+                    </Link>
+                  ) : (
+                    <span className="shrink-0 whitespace-nowrap" style={{ color: "var(--text-muted)", fontSize: isMobile ? "11px" : "12px" }}>
+                      Próximamente
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

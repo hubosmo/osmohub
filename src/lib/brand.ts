@@ -51,6 +51,9 @@ export interface Marca {
   recursos: {
     // A cor de destaque de toda a interface muda para a cor do curso aberto (na Oxígeno, cada disciplina tem a sua)
     corPorCurso: boolean;
+    // A descrição da disciplina (UP) é a "situación problema" da UNR: texto formatado no admin e cartão em
+    // destaque na página da UP
+    situacaoProblema: boolean;
   };
 }
 
@@ -83,7 +86,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Unidad", plural: "Unidades", feminino: true },
       topico: { singular: "Tópico", plural: "Tópicos", feminino: false },
     },
-    recursos: { corPorCurso: false },
+    recursos: { corPorCurso: false, situacaoProblema: false },
   },
   oxigeno: {
     id: "oxigeno",
@@ -111,7 +114,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Área", plural: "Áreas", feminino: true },
       topico: { singular: "Tema", plural: "Temas", feminino: false },
     },
-    recursos: { corPorCurso: true },
+    recursos: { corPorCurso: true, situacaoProblema: true },
   },
 };
 

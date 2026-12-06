@@ -68,4 +68,4 @@ Os arquivos `.env*` ficam fora do Git. As chaves da Oxígeno foram coladas num c
 
 ## Pendências da Oxígeno
 
-Ver a Fase 12 do [guia de construção](guia-construcao.md): nomes dos níveis na interface e no admin, campo "situación problema" da UP, botão "Duplicar tema", pagamentos (Mercado Pago) e a publicação acima.
+Ver a Fase 12 do [guia de construção](guia-construcao.md): botão "Duplicar tema", pagamentos (Mercado Pago) e a publicação acima.

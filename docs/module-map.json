@@ -346,6 +346,7 @@
         "src/components/student/TodosCursos.tsx",
         "src/components/student/CursoDisciplinas.tsx",
         "src/components/student/DisciplinaAreas.tsx",
+        "src/components/student/SituacionProblema.tsx",
         "src/components/student/AreaTopicos.tsx"
       ],
       "depends_on": [

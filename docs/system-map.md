@@ -466,6 +466,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Cor por nível (Oxígeno): os layouts de `cursos/[curso]`, `[disciplina]` e `[area]` renderizam `student/CorDoCurso.tsx` com a `cor_destaque` do próprio nível (`getCorDoCurso`, `getCorDaDisciplina`, `getCorDaArea` em `lib/db/cursos.ts`). O `<style>` mais interno ganha: vale a cor mais específica (área > UP > disciplina), inclusive nos temas da área. Nível sem cor herda a de cima.
 - Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).
 - Nomes dos níveis: `nomeDoNivel(nivel, { plural | quantidade, minusculo })` e `novoNivel(nivel)` ("Nuevo curso" / "Nueva UP"), de `lib/brand.ts`. Osmo: Curso / Materia / Unidad / Tópico; Oxígeno: Disciplina / UP / Área / Tema. Na área do aluno o tópico é sempre "tema" (texto fixo).
+- Situación problema (Oxígeno, `recursos.situacaoProblema`): a `descricao` da disciplina (UP) é salva como HTML pelo `MiniEditor` no `DisciplinaPanel` e aparece no topo da página da UP (`student/SituacionProblema.tsx`, via prop `destaque` do `DisciplinaAreas`). Prévias e busca usam `textoSemHtml` (`lib/utils.ts`).
 - Banco da Oxígeno: projeto Supabase próprio, mesmas migrations. Migration nova precisa ser aplicada nos dois.
 
 ## Recuperação de senha e e-mails de autenticação

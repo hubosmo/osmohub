@@ -4,7 +4,8 @@ import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
-import { nomeDoNivel } from "@/lib/brand";
+import { MARCA, nomeDoNivel } from "@/lib/brand";
+import { MiniEditor } from "@/components/editor/MiniEditor";
 
 type DisciplinaData = {
   id: string;
@@ -60,12 +61,15 @@ export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Descripción</label>
-              <input name="descricao" defaultValue={data.descricao ?? ""}
-                className="w-full h-9 px-3 rounded-lg text-sm outline-none"
-                style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
-            </div>
+            {/* Oxígeno: a descrição é a situación problema, com editor de texto logo abaixo */}
+            {!MARCA.recursos.situacaoProblema && (
+              <div>
+                <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Descripción</label>
+                <input name="descricao" defaultValue={data.descricao ?? ""}
+                  className="w-full h-9 px-3 rounded-lg text-sm outline-none"
+                  style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
+              </div>
+            )}
             <div>
               <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Color (hex)</label>
               <input name="cor_destaque" defaultValue={data.cor_destaque ?? ""} placeholder="#6C63FF"
@@ -73,6 +77,16 @@ export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
                 style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
             </div>
           </div>
+          {MARCA.recursos.situacaoProblema && (
+            <div>
+              <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Situación problema</label>
+              {/* key: ao trocar de UP no admin, o editor recomeça com o texto da nova */}
+              <MiniEditor key={data.id} name="descricao" defaultValue={data.descricao} placeholder="Caso o situación que guía el estudio de esta UP..." minRows={6} />
+              <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                Aparece destacada al inicio de la {nomeDoNivel("disciplina")}, antes de las áreas.
+              </p>
+            </div>
+          )}
         </AdminSaveForm>
 
         <div className="flex items-center justify-between mt-4 pt-4" style={{ borderTop: "1px solid var(--border)" }}>

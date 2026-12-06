@@ -355,7 +355,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`) e `npm run db:deploy:oxigeno` / `db:status:oxigeno`
 - [x] Guia de operação das duas marcas: [docs/oxigeno.md](oxigeno.md)
 - [x] Nomes dos níveis por marca na interface e no admin (`nomeDoNivel` / `novoNivel` em `lib/brand.ts`): Osmo Curso / Materia / Unidad / Tópico, Oxígeno Disciplina / UP / Área / Tema
-- [ ] Campo "situación problema" da UP (texto formatado, em destaque na página da UP)
+- [x] Situación problema da UP: usa a descrição da UP (sem migration). Admin com editor de texto (`MiniEditor`), cartão recolhível no topo da página da UP (`SituacionProblema`), prévia sem formatação no cartão da lista. Recurso `situacaoProblema` em `lib/brand.ts` (só Oxígeno)
 - [ ] Botão "Duplicar tema" no admin
 - [ ] Pagamentos (Mercado Pago) e migração dos alunos da Kiwify
 - [x] Recuperação de senha (`/recuperar-senha`, `/redefinir-senha`) e reenvio real do e-mail de confirmação (vale para as duas marcas)

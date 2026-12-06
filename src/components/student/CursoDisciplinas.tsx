@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, ChevronRight, BookOpen } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
 import { nomeDoNivel } from "@/lib/brand";
+import { textoSemHtml } from "@/lib/utils";
 
 type Disciplina = {
   id: string;
@@ -32,7 +33,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
     ? disciplinas.filter(
         (d) =>
           d.nome.toLowerCase().includes(search.toLowerCase()) ||
-          d.descricao?.toLowerCase().includes(search.toLowerCase())
+          (d.descricao ? textoSemHtml(d.descricao) : "").toLowerCase().includes(search.toLowerCase())
       )
     : disciplinas;
 
@@ -148,7 +149,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
                           className="text-xs leading-relaxed line-clamp-2"
                           style={{ color: "var(--text-muted)" }}
                         >
-                          {disciplina.descricao}
+                          {textoSemHtml(disciplina.descricao)}
                         </p>
                       )}
                     </div>
