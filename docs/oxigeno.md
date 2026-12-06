@@ -21,7 +21,7 @@ Os dados nunca se misturam: alunos, conteúdo, arquivos e vídeos de cada marca 
 - **O que muda de uma marca para a outra fica em `src/lib/brand.ts`** (nome, textos, fundos do login, nomes dos níveis, recursos ligados). Componentes leem `MARCA`; nunca escrever "Osmo" ou "Oxígeno" direto no código.
 - **Cores por CSS:** blocos `:root[data-brand="oxigeno"]` em `globals.css` redefinem os mesmos tokens. Nenhum componente escolhe cor pela marca.
 - **Algo só para uma marca** entra como campo ou recurso em `lib/brand.ts` (ex.: `recursos.corPorCurso`), e o componente consulta esse campo.
-- **Nomes dos níveis:** na Oxígeno, Curso = Disciplina, Disciplina = UP, Área = Área, Tema = Tema (`MARCA.niveis`).
+- **Nomes dos níveis:** na Oxígeno, Curso = Disciplina, Disciplina = UP, Área = Área, Tema = Tema (`MARCA.niveis`). Em texto novo, nunca escrever "curso", "materia", "unidad" ou "tópico": usar `nomeDoNivel()` / `novoNivel()` de `lib/brand.ts`.
 
 ## Mudou o schema (migration nova)
 

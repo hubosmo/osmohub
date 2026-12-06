@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { NavCurso } from "@/types/nav";
 import { DROPDOWN, DROPDOWN_ORIGIN, FAST } from "@/lib/motion";
 import { OTHER_NAV, isCursosActive, isPathActive } from "./nav-links";
+import { nomeDoNivel } from "@/lib/brand";
 
 export function DesktopNav({ cursos }: { cursos: NavCurso[] }) {
   const pathname = usePathname();
@@ -48,7 +49,7 @@ export function DesktopNav({ cursos }: { cursos: NavCurso[] }) {
               backgroundColor: cursosActive || megaOpen ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
             }}
           >
-            CURSOS
+            {nomeDoNivel("curso", { plural: true }).toUpperCase()}
             <ChevronDown className="h-3 w-3 shrink-0 opacity-60" />
           </Link>
 
@@ -136,7 +137,7 @@ export function DesktopNav({ cursos }: { cursos: NavCurso[] }) {
             backgroundColor: cursosActive ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
           }}
         >
-          CURSOS
+          {nomeDoNivel("curso", { plural: true }).toUpperCase()}
         </Link>
       )}
 

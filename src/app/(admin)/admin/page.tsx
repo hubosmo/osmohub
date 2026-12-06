@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Layers, FolderOpen, FileText, Users } from "lucide-react";
 import { getStatsAdmin } from "@/lib/db/admin";
-import { MARCA } from "@/lib/brand";
+import { MARCA, nomeDoNivel, novoNivel } from "@/lib/brand";
 
 export const metadata = { title: "Dashboard Admin" };
 
@@ -11,10 +11,10 @@ export default async function AdminPage() {
   }));
 
   const cards = [
-    { label: "Cursos", value: stats.cursos, icon: BookOpen, href: "/admin/cursos", color: "#00A6FF" },
-    { label: "Materias", value: stats.disciplinas, icon: Layers, href: "/admin/cursos", color: "#6C63FF" },
-    { label: "Unidades", value: stats.areas, icon: FolderOpen, href: "/admin/cursos", color: "#22C55E" },
-    { label: "Tópicos", value: stats.topicos, icon: FileText, href: "/admin/cursos", color: "#F59E0B" },
+    { label: nomeDoNivel("curso", { plural: true }), value: stats.cursos, icon: BookOpen, href: "/admin/cursos", color: "#00A6FF" },
+    { label: nomeDoNivel("disciplina", { plural: true }), value: stats.disciplinas, icon: Layers, href: "/admin/cursos", color: "#6C63FF" },
+    { label: nomeDoNivel("area", { plural: true }), value: stats.areas, icon: FolderOpen, href: "/admin/cursos", color: "#22C55E" },
+    { label: nomeDoNivel("topico", { plural: true }), value: stats.topicos, icon: FileText, href: "/admin/cursos", color: "#F59E0B" },
     { label: "Usuarios", value: stats.usuarios, icon: Users, href: "/admin/usuarios", color: "#EC4899" },
   ];
 
@@ -64,7 +64,7 @@ export default async function AdminPage() {
             className="px-4 py-2 rounded-lg text-sm font-medium text-white"
             style={{ backgroundColor: "var(--accent)" }}
           >
-            + Nuevo curso
+            + {novoNivel("curso")}
           </Link>
           <Link
             href="/cursos"

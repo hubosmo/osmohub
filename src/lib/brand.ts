@@ -12,6 +12,8 @@ export type MarcaId = "osmo" | "oxigeno";
 interface NomeDoNivel {
   singular: string;
   plural: string;
+  // Gênero em espanhol: "Nuevo curso", "Nueva UP"
+  feminino: boolean;
 }
 
 export interface Marca {
@@ -37,7 +39,9 @@ export interface Marca {
     // Véu translúcido com desfoque: só atrás do formulário (metade direita) ou na tela inteira
     veuTelaInteira: boolean;
   };
-  // Nomes dos níveis do conteúdo, na ordem: curso → disciplina → área → tema
+  // Nomes dos níveis do conteúdo, na ordem: curso → disciplina → área → tópico (nomes das tabelas).
+  // Usar nomeDoNivel() / novoNivel() em vez de escrever "curso", "materia" etc. nos textos.
+  // Exceção: na área do aluno o tópico é sempre "tema" nas duas marcas, então esses textos ficam fixos.
   niveis: {
     curso: NomeDoNivel;
     disciplina: NomeDoNivel;
@@ -72,11 +76,12 @@ const MARCAS: Record<MarcaId, Marca> = {
       decoracao: "orbital",
       veuTelaInteira: false,
     },
+    // Os termos que a Osmo já usava na interface
     niveis: {
-      curso: { singular: "Curso", plural: "Cursos" },
-      disciplina: { singular: "Disciplina", plural: "Disciplinas" },
-      area: { singular: "Área", plural: "Áreas" },
-      topico: { singular: "Tema", plural: "Temas" },
+      curso: { singular: "Curso", plural: "Cursos", feminino: false },
+      disciplina: { singular: "Materia", plural: "Materias", feminino: true },
+      area: { singular: "Unidad", plural: "Unidades", feminino: true },
+      topico: { singular: "Tópico", plural: "Tópicos", feminino: false },
     },
     recursos: { corPorCurso: false },
   },
@@ -99,11 +104,12 @@ const MARCAS: Record<MarcaId, Marca> = {
       decoracao: "oxigeno",
       veuTelaInteira: true,
     },
+    // Estrutura da Medicina UNR: Disciplina → UP (Unidad Problema) → Área → Tema
     niveis: {
-      curso: { singular: "Disciplina", plural: "Disciplinas" },
-      disciplina: { singular: "UP", plural: "UPs" },
-      area: { singular: "Área", plural: "Áreas" },
-      topico: { singular: "Tema", plural: "Temas" },
+      curso: { singular: "Disciplina", plural: "Disciplinas", feminino: true },
+      disciplina: { singular: "UP", plural: "UPs", feminino: true },
+      area: { singular: "Área", plural: "Áreas", feminino: true },
+      topico: { singular: "Tema", plural: "Temas", feminino: false },
     },
     recursos: { corPorCurso: true },
   },
@@ -116,4 +122,25 @@ export const MARCA: Marca = MARCAS[MARCA_ID];
 // Cor vinda do banco (cor_destaque) só entra em CSS se for um hex válido
 export function corValida(cor: string | null | undefined): string | null {
   return cor && /^#[0-9a-fA-F]{6}$/.test(cor) ? cor : null;
+}
+
+export type Nivel = keyof Marca["niveis"];
+
+// Nome do nível na marca ativa. `minusculo` é para o meio da frase e preserva siglas ("UP", "UPs").
+// `quantidade` escolhe singular (1) ou plural; sem ela, `plural` decide.
+export function nomeDoNivel(
+  nivel: Nivel,
+  { plural = false, quantidade, minusculo = false }: { plural?: boolean; quantidade?: number; minusculo?: boolean } = {},
+): string {
+  const n = MARCA.niveis[nivel];
+  const usarPlural = quantidade !== undefined ? quantidade !== 1 : plural;
+  const nome = usarPlural ? n.plural : n.singular;
+  // Sigla = começa com duas maiúsculas ("UP", "UPs"): fica como está
+  const sigla = /^[A-ZÁÉÍÓÚÑ]{2}/.test(nome);
+  return minusculo && !sigla ? nome.toLowerCase() : nome;
+}
+
+// "Nuevo curso", "Nueva UP", "Nuevo tema"
+export function novoNivel(nivel: Nivel): string {
+  return `${MARCA.niveis[nivel].feminino ? "Nueva" : "Nuevo"} ${nomeDoNivel(nivel, { minusculo: true })}`;
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, ChevronRight, BookOpen } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
+import { nomeDoNivel } from "@/lib/brand";
 
 type Disciplina = {
   id: string;
@@ -50,7 +51,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
         <div className="flex items-center justify-between gap-4 h-full px-4 lg:px-8 max-w-5xl mx-auto">
           <nav className="flex items-center gap-1.5 text-sm" style={{ color: "var(--text-muted)" }}>
             <Link href="/cursos" className="breadcrumb-link">
-              Cursos
+              {nomeDoNivel("curso", { plural: true })}
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{cursoNome}</span>
@@ -90,7 +91,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <BookOpen className="h-10 w-10 mb-3 opacity-25" style={{ color: "var(--text-muted)" }} />
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              {search ? `Sin resultados para "${search}"` : "Sin materias disponibles."}
+              {search ? `Sin resultados para "${search}"` : `Sin ${nomeDoNivel("disciplina", { plural: true, minusculo: true })} disponibles.`}
             </p>
           </div>
         ) : (
@@ -153,7 +154,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
                     </div>
                     <p className="text-[11px] mt-2" style={{ color: "var(--text-muted)", opacity: 0.7 }}>
                       {disciplina._count.areas}{" "}
-                      {disciplina._count.areas === 1 ? "unidad" : "unidades"}
+                      {nomeDoNivel("area", { quantidade: disciplina._count.areas, minusculo: true })}
                     </p>
                   </div>
                 </Link>

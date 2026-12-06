@@ -12,6 +12,7 @@ import { Modelo3DLinker } from "@/components/admin/Modelo3DLinker";
 import { atualizarTopicoContent, deletarTopicoContent } from "@/lib/actions/content-structure";
 import { upsertVideoContent, deletarVideoContent } from "@/lib/actions/content-media";
 import { adicionarImagemContent, criarGrupoImagens } from "@/lib/actions/content-atlas";
+import { nomeDoNivel } from "@/lib/brand";
 
 type QuizResumido = { id: string; titulo: string; _count: { questoes: number } };
 
@@ -55,7 +56,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
       <div className="flex items-start gap-3 mb-6">
         <div className="flex-1 min-w-0">
           <p className="text-xs mb-0.5" style={{ color: "var(--text-muted)" }}>
-            Tópico · <span style={{ color: "var(--accent)" }}>{data.area.nome}</span>
+            {nomeDoNivel("topico")} · <span style={{ color: "var(--accent)" }}>{data.area.nome}</span>
           </p>
           <h2 className="text-lg font-bold leading-tight" style={{ color: "var(--text-primary)" }}>{data.titulo}</h2>
         </div>

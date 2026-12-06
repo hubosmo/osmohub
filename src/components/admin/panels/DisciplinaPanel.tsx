@@ -2,6 +2,7 @@ import { Layers } from "lucide-react";
 import { atualizarDisciplinaContent, deletarDisciplinaContent, uploadCapaDisciplina } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { nomeDoNivel } from "@/lib/brand";
 
 type DisciplinaData = {
   id: string;
@@ -31,13 +32,13 @@ export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
         </div>
         <div>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            Materia · <span style={{ color: "var(--accent)" }}>{data.curso.nome}</span>
+            {nomeDoNivel("disciplina")} · <span style={{ color: "var(--accent)" }}>{data.curso.nome}</span>
           </p>
           <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{data.nome}</h2>
         </div>
         <span className="ml-auto text-xs px-2.5 py-1 rounded-full"
           style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", border: "1px solid var(--border)" }}>
-          {data.areas.length} {data.areas.length === 1 ? "unidad" : "unidades"}
+          {data.areas.length} {nomeDoNivel("area", { quantidade: data.areas.length, minusculo: true })}
         </span>
       </div>
 

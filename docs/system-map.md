@@ -461,6 +461,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Logo: `BrandLogo` → `OsmoLogo` | `OxigenoLogo`. Ícones: `IconeDaMarca` em `apple-icon.tsx` e `/icons/pwa-*`; favicon via `metadata.icons`.
 - Cor por disciplina (Oxígeno): `app/(student)/cursos/[curso]/layout.tsx` + `student/CorDoCurso.tsx` trocam `--accent` pela `cor_destaque` do curso (`getCorDoCurso` em `lib/db/cursos.ts`).
 - Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).
+- Nomes dos níveis: `nomeDoNivel(nivel, { plural | quantidade, minusculo })` e `novoNivel(nivel)` ("Nuevo curso" / "Nueva UP"), de `lib/brand.ts`. Osmo: Curso / Materia / Unidad / Tópico; Oxígeno: Disciplina / UP / Área / Tema. Na área do aluno o tópico é sempre "tema" (texto fixo).
 - Banco da Oxígeno: projeto Supabase próprio, mesmas migrations. Migration nova precisa ser aplicada nos dois.
 
 ## Recuperação de senha e e-mails de autenticação

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { nomeDoNivel } from "@/lib/brand";
 
 interface TopicBreadcrumbProps {
   cursoSlug: string;
@@ -22,7 +23,7 @@ export function TopicBreadcrumb({
       <div className="flex items-center h-full px-4 lg:px-8 max-w-5xl mx-auto overflow-hidden">
         <nav className="flex items-center gap-1.5 text-xs min-w-0" style={{ color: "var(--text-muted)" }}>
           {/* Desktop: full breadcrumb */}
-          <Link href="/cursos" className="breadcrumb-link shrink-0 hidden sm:inline">Cursos</Link>
+          <Link href="/cursos" className="breadcrumb-link shrink-0 hidden sm:inline">{nomeDoNivel("curso", { plural: true })}</Link>
           <ChevronRight className="h-3 w-3 shrink-0 hidden sm:inline" />
           <Link href={`/cursos/${cursoSlug}`} className="breadcrumb-link truncate max-w-[100px] hidden sm:inline">
             {cursoNome}

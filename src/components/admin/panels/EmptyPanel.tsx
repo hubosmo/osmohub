@@ -1,4 +1,10 @@
 import { MousePointerClick } from "lucide-react";
+import { nomeDoNivel } from "@/lib/brand";
+
+// "curso, materia, unidad o tópico" (Osmo) / "disciplina, UP, área o tema" (Oxígeno)
+const [CURSO, DISCIPLINA, AREA, TOPICO] = (["curso", "disciplina", "area", "topico"] as const).map((n) =>
+  nomeDoNivel(n, { minusculo: true }),
+);
 
 export function EmptyPanel() {
   return (
@@ -13,7 +19,7 @@ export function EmptyPanel() {
         Selecciona un elemento del árbol
       </p>
       <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-        Haz clic en un curso, materia, unidad o tópico para editarlo
+        Haz clic en {CURSO}, {DISCIPLINA}, {AREA} o {TOPICO} para editarlo
       </p>
     </div>
   );

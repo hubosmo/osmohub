@@ -353,7 +353,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Cor por disciplina: a interface usa a `cor_destaque` do curso aberto
 - [x] `npm run dev:oxigeno` (porta 3001, `.env.oxigeno.local`) e `npm run db:deploy:oxigeno` / `db:status:oxigeno`
 - [x] Guia de operação das duas marcas: [docs/oxigeno.md](oxigeno.md)
-- [ ] Nomes dos níveis por marca na interface e no admin (Disciplina / UP / Área / Tema)
+- [x] Nomes dos níveis por marca na interface e no admin (`nomeDoNivel` / `novoNivel` em `lib/brand.ts`): Osmo Curso / Materia / Unidad / Tópico, Oxígeno Disciplina / UP / Área / Tema
 - [ ] Campo "situación problema" da UP (texto formatado, em destaque na página da UP)
 - [ ] Botão "Duplicar tema" no admin
 - [ ] Pagamentos (Mercado Pago) e migração dos alunos da Kiwify

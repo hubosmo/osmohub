@@ -16,12 +16,12 @@ import {
 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { MARCA } from "@/lib/brand";
+import { MARCA, nomeDoNivel } from "@/lib/brand";
 import { logoutAction } from "@/lib/actions/auth";
 
 const NAV_ITEMS = [
   { href: "/dashboard",         label: "Inicio",          icon: LayoutDashboard },
-  { href: "/cursos",            label: "Cursos",           icon: BookOpen },
+  { href: "/cursos",            label: nomeDoNivel("curso", { plural: true }), icon: BookOpen },
   { href: "/simulaciones",      label: "Simulaciones",    icon: Gamepad2 },
   { href: "/plan-de-estudios",  label: "Plan de Estudios",icon: BookMarked },
   { href: "/biblioteca",        label: "Biblioteca",      icon: Library },

@@ -11,6 +11,7 @@ import { logoutAction } from "@/lib/actions/auth";
 import type { NavCurso } from "@/types/nav";
 import { OVERLAY, SMOOTH, ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
 import { OTHER_NAV, isCursosActive, isPathActive } from "./nav-links";
+import { nomeDoNivel } from "@/lib/brand";
 
 interface MobileDrawerProps {
   open: boolean;
@@ -75,7 +76,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                   letterSpacing: "0.1em",
                 }}
               >
-                CURSOS
+                {nomeDoNivel("curso", { plural: true }).toUpperCase()}
                 <ChevronDown
                   className="h-4 w-4 shrink-0 transition-transform duration-200"
                   style={{ transform: mobileCoursesOpen ? "rotate(180deg)" : "rotate(0deg)" }}

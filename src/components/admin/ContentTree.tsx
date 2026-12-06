@@ -37,6 +37,7 @@ import {
   FileText,
   GripVertical,
 } from "lucide-react";
+import { novoNivel } from "@/lib/brand";
 import {
   criarCursoContent,
   criarDisciplinaContent,
@@ -351,7 +352,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                       onToggle={() => toggle(curso.id)}
                       onSelect={() => select("curso", curso.id)}
                       onAdd={() => startCreate("disciplina", curso.id)}
-                      addTitle="Nueva materia"
+                      addTitle={novoNivel("disciplina")}
                     />
 
                     {expanded.has(curso.id) && (
@@ -373,7 +374,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                                   onToggle={() => toggle(disc.id)}
                                   onSelect={() => select("disciplina", disc.id)}
                                   onAdd={() => startCreate("area", disc.id)}
-                                  addTitle="Nueva unidad"
+                                  addTitle={novoNivel("area")}
                                 />
 
                                 {expanded.has(disc.id) && (
@@ -395,7 +396,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                                               onToggle={() => toggle(area.id)}
                                               onSelect={() => select("area", area.id)}
                                               onAdd={() => startCreate("topico", area.id)}
-                                              addTitle="Nuevo tópico"
+                                              addTitle={novoNivel("topico")}
                                             />
 
                                             {expanded.has(area.id) && (
@@ -422,7 +423,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                                                   <InlineForm
                                                     action={criarTopicoContent.bind(null, area.id)}
                                                     onCancel={() => setCreating(null)}
-                                                    placeholder="Nuevo tópico..."
+                                                    placeholder={`${novoNivel("topico")}...`}
                                                     fieldName="titulo"
                                                     indent={68}
                                                   />
@@ -438,7 +439,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                                       <InlineForm
                                         action={criarAreaContent.bind(null, disc.id)}
                                         onCancel={() => setCreating(null)}
-                                        placeholder="Nueva unidad..."
+                                        placeholder={`${novoNivel("area")}...`}
                                         indent={52}
                                       />
                                     )}
@@ -453,7 +454,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                           <InlineForm
                             action={criarDisciplinaContent.bind(null, curso.id)}
                             onCancel={() => setCreating(null)}
-                            placeholder="Nueva materia..."
+                            placeholder={`${novoNivel("disciplina")}...`}
                             indent={36}
                           />
                         )}
@@ -471,7 +472,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
           <InlineForm
             action={criarCursoContent}
             onCancel={() => setCreating(null)}
-            placeholder="Nuevo curso..."
+            placeholder={`${novoNivel("curso")}...`}
             indent={20}
           />
         ) : (
@@ -482,7 +483,7 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
             style={{ paddingLeft: 16, paddingTop: 6, paddingBottom: 6, color: "var(--text-muted)" }}
           >
             <Plus className="h-3.5 w-3.5" />
-            Nuevo curso
+            {novoNivel("curso")}
           </button>
         )}
       </div>

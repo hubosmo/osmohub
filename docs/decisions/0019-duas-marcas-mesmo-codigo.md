@@ -23,4 +23,5 @@ Alternativas: (a) copiar o repositório; (b) uma plataforma única com várias m
 - Toda melhoria vale para as duas marcas no mesmo push. Algo só de uma marca entra como campo ou recurso em `lib/brand.ts`, nunca como cópia de componente.
 - **Migrations valem para os dois bancos:** aplicar em cada projeto Supabase (com aprovação, ADR 0012). O banco da Oxígeno foi criado em 2026-12-05 com todas as migrations, RLS ligado e sem acesso de `anon`/`authenticated` (ADR 0011), e os buckets `capas` e `modelos-3d`.
 - Local: `npm run dev:oxigeno` lê `.env.oxigeno.local` (fora do Git) e sobe na porta 3001, com build em `.next/oxigeno`, ao lado da Osmo na 3000.
-- Pendente: usar `MARCA.niveis` nos textos da interface e do admin; campo "situación problema" da UP; botão "Duplicar tema"; pagamentos (Mercado Pago); projeto na Vercel e configuração de Auth da Oxígeno.
+- Nomes dos níveis aplicados (2026-12-06) com `nomeDoNivel` / `novoNivel`; os da Osmo são os termos que a interface já usava (Curso / Materia / Unidad / Tópico).
+- Pendente: campo "situación problema" da UP; botão "Duplicar tema"; pagamentos (Mercado Pago); projeto na Vercel e configuração de Auth da Oxígeno.

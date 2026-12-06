@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
+import { nomeDoNivel } from "@/lib/brand";
 
 type Curso = {
   id: string;
@@ -50,7 +51,7 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
 
       <div className="dc-header flex items-center justify-between mb-5">
         <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>
-          Cursos disponibles
+          {nomeDoNivel("curso", { plural: true })} disponibles
         </h2>
         <Link
           href="/cursos"
@@ -123,7 +124,7 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
                 >
                   <p className="text-white/70 text-xs">
                     {curso._count.disciplinas}{" "}
-                    {curso._count.disciplinas === 1 ? "materia" : "materias"}
+                    {nomeDoNivel("disciplina", { quantidade: curso._count.disciplinas, minusculo: true })}
                   </p>
                 </div>
               </div>

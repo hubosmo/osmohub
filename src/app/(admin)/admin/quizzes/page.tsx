@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Plus, HelpCircle, BookOpen, Link2 } from "lucide-react";
 import { listarQuizzes } from "@/lib/db/quizzes";
 import { criarQuiz } from "@/lib/actions/content-quizzes";
+import { nomeDoNivel } from "@/lib/brand";
 
 export default async function QuizzesAdminPage() {
   const quizzes = await listarQuizzes();
@@ -16,7 +17,7 @@ export default async function QuizzesAdminPage() {
             Cuestionarios
           </h1>
           <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-            Crea y gestiona cuestionarios independientes, luego vincúlalos a tópicos.
+            Crea y gestiona cuestionarios independientes, luego vincúlalos a {nomeDoNivel("topico", { plural: true, minusculo: true })}.
           </p>
         </div>
         <form action={async (fd) => {
@@ -79,7 +80,7 @@ export default async function QuizzesAdminPage() {
                   </span>
                   <span className="flex items-center gap-1 text-xs" style={{ color: "var(--text-muted)" }}>
                     <Link2 className="h-3 w-3" />
-                    {q._count.topicos} tópico{q._count.topicos !== 1 ? "s" : ""}
+                    {q._count.topicos} {nomeDoNivel("topico", { quantidade: q._count.topicos, minusculo: true })}
                   </span>
                 </div>
               </div>

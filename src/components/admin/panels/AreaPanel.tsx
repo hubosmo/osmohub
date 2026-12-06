@@ -2,6 +2,7 @@ import { FolderOpen } from "lucide-react";
 import { atualizarAreaContent, deletarAreaContent, uploadCapaArea } from "@/lib/actions/content-structure";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { CapaUploadSection } from "@/components/admin/panels/CapaUploadSection";
+import { nomeDoNivel } from "@/lib/brand";
 
 type AreaData = {
   id: string;
@@ -27,13 +28,13 @@ export function AreaPanel({ data }: { data: AreaData }) {
         </div>
         <div>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            Unidad · <span style={{ color: "var(--accent)" }}>{data.disciplina.nome}</span>
+            {nomeDoNivel("area")} · <span style={{ color: "var(--accent)" }}>{data.disciplina.nome}</span>
           </p>
           <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{data.nome}</h2>
         </div>
         <span className="ml-auto text-xs px-2.5 py-1 rounded-full"
           style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", border: "1px solid var(--border)" }}>
-          {data.topicos.length} {data.topicos.length === 1 ? "tópico" : "tópicos"}
+          {data.topicos.length} {nomeDoNivel("topico", { quantidade: data.topicos.length, minusculo: true })}
         </span>
       </div>
 

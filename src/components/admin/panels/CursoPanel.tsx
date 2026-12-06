@@ -2,6 +2,7 @@ import { BookOpen } from "lucide-react";
 import { atualizarCursoContent, deletarCursoContent, uploadCapaCurso } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { nomeDoNivel } from "@/lib/brand";
 
 type CursoData = {
   id: string;
@@ -29,12 +30,12 @@ export function CursoPanel({ data }: { data: CursoData }) {
             : <BookOpen className="h-5 w-5" style={{ color: data.cor_destaque ?? "var(--accent)" }} />}
         </div>
         <div>
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>Curso</p>
+          <p className="text-xs" style={{ color: "var(--text-muted)" }}>{nomeDoNivel("curso")}</p>
           <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{data.nome}</h2>
         </div>
         <span className="ml-auto text-xs px-2.5 py-1 rounded-full"
           style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", border: "1px solid var(--border)" }}>
-          {data.disciplinas.length} {data.disciplinas.length === 1 ? "materia" : "materias"}
+          {data.disciplinas.length} {nomeDoNivel("disciplina", { quantidade: data.disciplinas.length, minusculo: true })}
         </span>
       </div>
 

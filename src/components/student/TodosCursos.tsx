@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Search, GraduationCap } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
+import { MARCA, nomeDoNivel } from "@/lib/brand";
 
 type Curso = {
   id: string;
@@ -41,7 +42,7 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
       >
         <div className="flex items-center justify-between gap-4 h-full px-4 lg:px-8 max-w-5xl mx-auto">
           <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-            Cursos
+            {nomeDoNivel("curso", { plural: true })}
           </p>
           <div className="relative w-52">
             <input
@@ -72,10 +73,10 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
           <div className="flex flex-col items-center justify-center py-32 gap-3 text-center">
             <GraduationCap className="h-12 w-12 opacity-20" style={{ color: "var(--text-muted)" }} />
             <p className="font-semibold" style={{ color: "var(--text-primary)" }}>
-              Sin cursos disponibles
+              Sin {nomeDoNivel("curso", { plural: true, minusculo: true })} disponibles
             </p>
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              Los cursos se agregarán próximamente.
+              {MARCA.niveis.curso.feminino ? "Las" : "Los"} {nomeDoNivel("curso", { plural: true, minusculo: true })} se agregarán próximamente.
             </p>
           </div>
         ) : filtered.length === 0 ? (
@@ -155,7 +156,7 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
                   >
                     <p className="text-white/70 text-xs">
                       {curso._count.disciplinas}{" "}
-                      {curso._count.disciplinas === 1 ? "materia" : "materias"}
+                      {nomeDoNivel("disciplina", { quantidade: curso._count.disciplinas, minusculo: true })}
                     </p>
                   </div>
                 </div>

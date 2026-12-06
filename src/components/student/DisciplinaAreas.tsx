@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { EstudiarBtn } from "./EstudiarBtn";
 import Link from "next/link";
+import { nomeDoNivel } from "@/lib/brand";
 import {
   Search, ChevronRight, ChevronLeft, BookOpen, PlayCircle,
   FileText, Clock, Circle,
@@ -106,7 +107,7 @@ export function DisciplinaAreas({
           ) : (
             <>
               <nav className="flex items-center gap-1.5 text-sm flex-1 min-w-0 overflow-hidden" style={{ color: "var(--text-muted)" }}>
-                <Link href="/cursos" className="breadcrumb-link shrink-0">Cursos</Link>
+                <Link href="/cursos" className="breadcrumb-link shrink-0">{nomeDoNivel("curso", { plural: true })}</Link>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" />
                 <Link href={`/cursos/${cursoSlug}`} className="breadcrumb-link truncate max-w-[120px]">{cursoNome}</Link>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" />
