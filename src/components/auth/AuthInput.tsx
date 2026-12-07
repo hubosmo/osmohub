@@ -3,6 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 interface AuthInputProps {
   id: string;
@@ -28,8 +29,12 @@ export function AuthInput({
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const [showPassword, setShowPassword] = useState(false);
+  const isMobile = useIsMobile();
 
   const isPassword = type === "password";
+  // Pontos maiores só no computador, onde o navegador desenha a bolinha pequena demais. No celular o próprio
+  // sistema já desenha pontos grandes: com a fonte maior eles ficavam bem maiores que as letras do e-mail
+  const pontosGrandes = isPassword && !showPassword && !isMobile;
   const inputType  = isPassword && !showPassword ? "password" : isPassword ? "text" : type;
   // Cores das telas de login: tokens --auth-* em globals.css (por marca e tema)
   const inputBg    = "var(--auth-campo)";
@@ -67,9 +72,9 @@ export function AuthInput({
             colorScheme: isDark ? "dark" : "light",
             // Lido pelo CSS do autofill (globals.css): cobre o fundo azul-claro que o Chrome aplica ao sugerir/preencher
             ...({ "--auth-input-bg": inputBg } as React.CSSProperties),
-            // Senha oculta: fonte maior só para os pontos ficarem visíveis; a altura do campo não muda (lineHeight fixo)
-            fontSize: isPassword && !showPassword ? "1.25rem" : "0.875rem",
-            letterSpacing: isPassword && !showPassword ? "0.1em" : undefined,
+            // Senha oculta no computador: fonte maior só para os pontos ficarem visíveis; a altura do campo não muda (lineHeight fixo)
+            fontSize: pontosGrandes ? "1.25rem" : "0.875rem",
+            letterSpacing: pontosGrandes ? "0.1em" : undefined,
             lineHeight: "1.25rem",
             // Altura fixa (linha 1.25rem + padding 2×0.75rem + borda 2×1.5px): a fonte maior dos pontos não pode crescer o campo
             height: "calc(2.75rem + 3px)",
