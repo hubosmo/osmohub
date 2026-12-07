@@ -160,7 +160,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                   key={href}
                   href={href}
                   onClick={onClose}
-                  className="px-3 py-2.5 text-sm font-bold tracking-widest rounded-lg transition-colors"
+                  className="px-3 py-2.5 text-xs font-bold tracking-[0.1em] rounded-lg transition-colors"
                   style={{
                     color: active ? "var(--accent)" : "var(--text-secondary)",
                     backgroundColor: active ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",

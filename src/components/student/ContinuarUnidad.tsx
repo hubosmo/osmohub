@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useIsClient } from "@/hooks/useIsClient";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import type { LastTopicData } from "./LastTopicTracker";
 
@@ -13,6 +14,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
   const [rawLocal] = useLocalStorageValue("osmo_last_topic");
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const isMobile = useIsMobile();
 
   // Só usa localStorage se o servidor não trouxe dados
   const topic = useMemo<LastTopicData | null>(() => {
@@ -65,8 +67,9 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
       className="rounded-xl border overflow-hidden flex"
       style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", minHeight: 96 }}
     >
-      {/* Imagem — ocupa toda a altura à esquerda */}
-      <div className="shrink-0 w-20 sm:w-32" style={{ backgroundColor: "var(--bg-elevated)" }}>
+      {/* Imagem — ocupa toda a altura à esquerda. As capas de área são quadradas: no celular a caixa tem a
+          largura da altura mínima do card (96px), para a capa aparecer inteira em vez de cortada nas laterais */}
+      <div className="shrink-0" style={{ width: isMobile ? 96 : 128, backgroundColor: "var(--bg-elevated)" }}>
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" className="h-full w-full object-cover" />
