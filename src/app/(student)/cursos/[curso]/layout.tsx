@@ -11,10 +11,10 @@ interface LayoutProps {
 export default async function CursoLayout({ children, params }: LayoutProps) {
   if (!MARCA.recursos.corPorCurso) return children;
   const { curso } = await params;
-  const cor = await getCorDoCurso(curso).catch(() => null);
+  const destaque = await getCorDoCurso(curso).catch(() => null);
   return (
     <>
-      <CorDoCurso cor={cor} />
+      <CorDoCurso cor={destaque?.cor ?? null} nome={destaque?.nome} />
       {children}
     </>
   );

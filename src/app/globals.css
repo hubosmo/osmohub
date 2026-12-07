@@ -556,3 +556,6 @@ html[data-splash="visto"] .osmo-splash {
 @media (prefers-reduced-motion: reduce) {
   .auth-reflexo { display: none; }
 }
+
+/* Nome do nível embaixo do "o₂" do logo da Oxígeno (OxigenoLogo + CorDoCurso) */
+.logo-nivel::after { content: var(--marca-nivel, ""); }

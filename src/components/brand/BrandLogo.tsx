@@ -11,6 +11,8 @@ interface BrandLogoProps {
   color?: string;
   accentColor?: string;
   animated?: boolean;
+  // Só a Oxígeno usa: nome do nível aberto embaixo do "o₂" (ver OxigenoLogo)
+  mostrarNivel?: boolean;
   // Só a Osmo usa: prefixo dos ids do SVG, único por página
   idPrefix?: string;
 }
@@ -19,8 +21,8 @@ interface BrandLogoProps {
 export function BrandLogo(props: BrandLogoProps) {
   if (MARCA_ID === "oxigeno") {
     // O desenho da Oxígeno ocupa mais a caixa que o da Osmo; 90% da largura deixa o mesmo peso visual
-    const { width = 160, className, color, accentColor, animated } = props;
-    return <OxigenoLogo width={Math.round(width * 0.9)} className={className} color={color} accentColor={accentColor} animated={animated} />;
+    const { width = 160, className, color, accentColor, animated, mostrarNivel } = props;
+    return <OxigenoLogo width={Math.round(width * 0.9)} className={className} color={color} accentColor={accentColor} animated={animated} mostrarNivel={mostrarNivel} />;
   }
   return <OsmoLogo {...props} />;
 }

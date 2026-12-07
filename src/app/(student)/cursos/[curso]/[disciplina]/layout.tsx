@@ -12,10 +12,10 @@ interface LayoutProps {
 export default async function DisciplinaLayout({ children, params }: LayoutProps) {
   if (!MARCA.recursos.corPorCurso) return children;
   const { curso, disciplina } = await params;
-  const cor = await getCorDaDisciplina(curso, disciplina).catch(() => null);
+  const destaque = await getCorDaDisciplina(curso, disciplina).catch(() => null);
   return (
     <>
-      <CorDoCurso cor={cor} />
+      <CorDoCurso cor={destaque?.cor ?? null} nome={destaque?.nome} />
       {children}
     </>
   );

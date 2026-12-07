@@ -44,7 +44,7 @@ export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, nav
 
           {/* Logo */}
           <Link href="/dashboard" className="shrink-0">
-            <BrandLogo width={148} idPrefix="header-full" animated />
+            <BrandLogo width={148} idPrefix="header-full" animated mostrarNivel />
           </Link>
 
           <DesktopNav cursos={cursos} />

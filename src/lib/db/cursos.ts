@@ -93,28 +93,34 @@ export function listarCursos() {
   });
 }
 
-// Só a cor do curso, para o layout que pinta a interface com ela (marca com recursos.corPorCurso)
-export async function getCorDoCurso(slug: string): Promise<string | null> {
-  const curso = await prisma.curso.findUnique({ where: { slug }, select: { cor_destaque: true } });
-  return curso?.cor_destaque ?? null;
+// Cor e nome de um nível, para o layout que pinta a interface com a cor (marca com recursos.corPorCurso).
+// O nome vai junto porque o logo escreve, embaixo do "o₂", o nome do nível que deu a cor.
+export interface DestaqueDoNivel {
+  cor: string | null;
+  nome: string;
 }
 
-// Cor própria da disciplina (UP na Oxígeno); null = herda a do curso
-export async function getCorDaDisciplina(cursoSlug: string, disciplinaSlug: string): Promise<string | null> {
+export async function getCorDoCurso(slug: string): Promise<DestaqueDoNivel | null> {
+  const c = await prisma.curso.findUnique({ where: { slug }, select: { cor_destaque: true, nome: true } });
+  return c ? { cor: c.cor_destaque, nome: c.nome } : null;
+}
+
+// Cor própria da disciplina (UP na Oxígeno); cor null = herda a do curso
+export async function getCorDaDisciplina(cursoSlug: string, disciplinaSlug: string): Promise<DestaqueDoNivel | null> {
   const d = await prisma.disciplina.findFirst({
     where: { slug: disciplinaSlug, curso: { slug: cursoSlug } },
-    select: { cor_destaque: true },
+    select: { cor_destaque: true, nome: true },
   });
-  return d?.cor_destaque ?? null;
+  return d ? { cor: d.cor_destaque, nome: d.nome } : null;
 }
 
-// Cor própria da área (ex. Anatomía Normal); null = herda a da disciplina / curso
-export async function getCorDaArea(cursoSlug: string, disciplinaSlug: string, areaSlug: string): Promise<string | null> {
+// Cor própria da área (ex. Anatomía Normal); cor null = herda a da disciplina / curso
+export async function getCorDaArea(cursoSlug: string, disciplinaSlug: string, areaSlug: string): Promise<DestaqueDoNivel | null> {
   const a = await prisma.area.findFirst({
     where: { slug: areaSlug, disciplina: { slug: disciplinaSlug, curso: { slug: cursoSlug } } },
-    select: { cor_destaque: true },
+    select: { cor_destaque: true, nome: true },
   });
-  return a?.cor_destaque ?? null;
+  return a ? { cor: a.cor_destaque, nome: a.nome } : null;
 }
 
 export function getCursoPorSlug(slug: string) {

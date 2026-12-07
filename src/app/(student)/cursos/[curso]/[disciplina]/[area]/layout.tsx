@@ -12,10 +12,10 @@ interface LayoutProps {
 export default async function AreaLayout({ children, params }: LayoutProps) {
   if (!MARCA.recursos.corPorCurso) return children;
   const { curso, disciplina, area } = await params;
-  const cor = await getCorDaArea(curso, disciplina, area).catch(() => null);
+  const destaque = await getCorDaArea(curso, disciplina, area).catch(() => null);
   return (
     <>
-      <CorDoCurso cor={cor} />
+      <CorDoCurso cor={destaque?.cor ?? null} nome={destaque?.nome} />
       {children}
     </>
   );
