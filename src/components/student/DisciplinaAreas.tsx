@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { CardDestaqueArea } from "./CardDestaqueArea";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { EstudiarBtn } from "./EstudiarBtn";
 import Link from "next/link";
@@ -227,98 +228,15 @@ export function DisciplinaAreas({
           {/* Card de destaque da unidade selecionada (com capa). Aparece mesmo sem temas publicados: aí mostra
               "Próximamente" no lugar do botão */}
           {!search && selectedArea && (
-            <div
-              className="rounded-2xl overflow-hidden mb-6 flex flex-row"
-              style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
-            >
-              {/* Imagem — quadrada no mobile, altura livre no desktop */}
-              <div
-                className="shrink-0 overflow-hidden border-r"
-                style={{
-                  borderColor: "var(--border)",
-                  width: isMobile ? 88 : 144,
-                  aspectRatio: isMobile ? "1/1" : undefined,
-                  backgroundColor: `color-mix(in srgb, ${accentColor} 12%, var(--bg-elevated))`,
-                }}
-              >
-                {capaDisplay ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
-                  <img src={capaDisplay} alt={selectedArea.nome} className="w-full h-full object-cover object-top" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <BookOpen className="h-8 w-8 opacity-40" style={{ color: accentColor }} />
-                  </div>
-                )}
-              </div>
-
-              {/* Conteúdo */}
-              <div
-                className="flex-1 min-w-0 flex flex-col justify-between"
-                style={{ padding: isMobile ? "10px 12px" : "20px" }}
-              >
-                <div>
-                  <p
-                    className="font-bold mb-1"
-                    style={{
-                      color: accentColor,
-                      fontSize: isMobile ? "13px" : "15px",
-                      lineHeight: 1.3,
-                      display: "-webkit-box",
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: "vertical" as const,
-                      overflow: "hidden",
-                    }}
-                  >
-                    {selectedArea.nome}
-                  </p>
-                  {selectedArea.descricao && (
-                    <p
-                      className="line-clamp-2"
-                      style={{
-                        color: "var(--text-secondary)",
-                        fontSize: isMobile ? "11px" : "13px",
-                        lineHeight: 1.5,
-                        display: isMobile ? "-webkit-box" : undefined,
-                        WebkitLineClamp: isMobile ? 2 : undefined,
-                        WebkitBoxOrient: isMobile ? "vertical" as const : undefined,
-                        overflow: isMobile ? "hidden" : undefined,
-                      }}
-                    >
-                      {selectedArea.descricao}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 mt-2">
-                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                    <div className="flex-1 rounded-full" style={{ height: 3, backgroundColor: "var(--bg-elevated)" }}>
-                      <div className="h-full w-0 rounded-full" style={{ backgroundColor: accentColor }} />
-                    </div>
-                    <span className="shrink-0 tabular-nums" style={{ color: "var(--text-muted)", fontSize: "10px" }}>
-                      0/{selectedArea.topicos.length}
-                    </span>
-                  </div>
-                  {firstTopico ? (
-                    <Link
-                      href={`${basePath}/${selectedArea.slug}/${firstTopico.slug}`}
-                      className="shrink-0 rounded-lg font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
-                      style={{
-                        backgroundColor: accentColor,
-                        color: "#fff",
-                        fontSize: isMobile ? "11px" : "13px",
-                        padding: isMobile ? "5px 10px" : "6px 16px",
-                      }}
-                    >
-                      {isMobile ? "Comenzar" : "Comenzar curso"}
-                    </Link>
-                  ) : (
-                    <span className="shrink-0 whitespace-nowrap" style={{ color: "var(--text-muted)", fontSize: isMobile ? "11px" : "12px" }}>
-                      Próximamente
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
+            <CardDestaqueArea
+              titulo={selectedArea.nome}
+              descricao={selectedArea.descricao}
+              capa={capaDisplay}
+              capaAlt={selectedArea.nome}
+              totalTemas={selectedArea.topicos.length}
+              href={firstTopico ? `${basePath}/${selectedArea.slug}/${firstTopico.slug}` : null}
+              accentColor={accentColor}
+            />
           )}
 
           {/* Lista de tópicos da unidade selecionada */}

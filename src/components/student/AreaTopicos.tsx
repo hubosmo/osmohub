@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { CardDestaqueArea } from "./CardDestaqueArea";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { EstudiarBtn } from "./EstudiarBtn";
 import Link from "next/link";
@@ -183,52 +184,15 @@ export function AreaTopicos({
 
           {/* Card de destaque */}
           {!search && firstTopico && (
-            <div
-              className="rounded-2xl overflow-hidden mb-8 flex flex-col sm:flex-row"
-              style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
-            >
-              {/* Imagem — só exibe se existir */}
-              {capaDisplay && (
-                <div
-                  className="w-full sm:w-36 shrink-0 aspect-[4/3] sm:aspect-auto border-b sm:border-b-0 sm:border-r overflow-hidden"
-                  style={{ borderColor: "var(--border)" }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner */}
-                  <img src={capaDisplay} alt={areaNome} className="w-full h-full object-cover object-top" />
-                </div>
-              )}
-
-              {/* Conteúdo */}
-              <div className="flex-1 min-w-0 flex flex-col justify-between gap-3 p-4 sm:p-5">
-                <div>
-                  <p className="font-bold text-sm sm:text-base mb-1" style={{ color: "var(--text-primary)" }}>
-                    {firstTopico.titulo}
-                  </p>
-                  {(areaDescricao || firstTopico.descricao_curta) && (
-                    <p className="text-xs sm:text-sm line-clamp-2" style={{ color: "var(--text-secondary)" }}>
-                      {areaDescricao ?? firstTopico.descricao_curta}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <div className="flex items-center gap-2 flex-1 min-w-[100px]">
-                    <div className="flex-1 rounded-full h-1.5" style={{ backgroundColor: "var(--bg-elevated)" }}>
-                      <div className="h-full w-0 rounded-full" style={{ backgroundColor: accentColor }} />
-                    </div>
-                    <span className="text-xs whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
-                      0 / {topicos.length}
-                    </span>
-                  </div>
-                  <Link
-                    href={`${basePath}/${firstTopico.slug}`}
-                    className="shrink-0 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: accentColor, color: "#fff" }}
-                  >
-                    Comenzar curso
-                  </Link>
-                </div>
-              </div>
-            </div>
+            <CardDestaqueArea
+              titulo={firstTopico.titulo}
+              descricao={areaDescricao ?? firstTopico.descricao_curta}
+              capa={capaDisplay ?? null}
+              capaAlt={areaNome}
+              totalTemas={topicos.length}
+              href={`${basePath}/${firstTopico.slug}`}
+              accentColor={accentColor}
+            />
           )}
 
           {/* Lista de tópicos */}
@@ -249,7 +213,7 @@ export function AreaTopicos({
                 <Link
                   key={topico.id}
                   href={`${basePath}/${topico.slug}`}
-                  className="group flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl transition-colors hover:bg-[var(--bg-elevated)] no-underline"
+                  className="group flex items-center gap-3 px-4 py-3.5 rounded-xl transition-colors hover:bg-[var(--bg-elevated)] no-underline"
                   style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
                 >
                   {/* Ícone de progresso */}

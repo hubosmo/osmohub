@@ -4,13 +4,18 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { RichOrPlain } from "@/components/student/RichOrPlain";
 import { textoSemHtml } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 // Cartão "Situación problema" no topo da página da UP (Oxígeno). O texto vem da descrição da UP (HTML do editor).
 // Texto longo começa recolhido, para não empurrar as áreas para baixo, e abre com "Leer completa".
-const LIMITE_RECOLHIDO = 320; // caracteres de texto puro a partir dos quais o cartão começa recolhido
+// Caracteres de texto puro a partir dos quais o cartão começa recolhido. No celular a coluna é estreita e o
+// texto ocupa a tela inteira bem antes, então recolhe mais cedo
+const LIMITE_RECOLHIDO = 320;
+const LIMITE_RECOLHIDO_MOBILE = 140;
 
 export function SituacionProblema({ texto }: { texto: string }) {
-  const longo = textoSemHtml(texto).length > LIMITE_RECOLHIDO;
+  const isMobile = useIsMobile();
+  const longo = textoSemHtml(texto).length > (isMobile ? LIMITE_RECOLHIDO_MOBILE : LIMITE_RECOLHIDO);
   const [aberto, setAberto] = useState(false);
   const recolhido = longo && !aberto;
 
