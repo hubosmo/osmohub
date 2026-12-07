@@ -33,9 +33,9 @@ export default async function PlanDeEstudiosPage() {
       )}
 
       <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
-        {raiz.map((p) => (
+        {raiz.map((p, i) => (
           <PastaCard
-            key={p.id} variante="alta" href={`/plan-de-estudios/${p.id}`}
+            key={p.id} ordem={i} variante="alta" href={`/plan-de-estudios/${p.id}`}
             nome={p.nome} descricao={p.descricao} subpastas={p._count.filhas} temas={p._count.itens}
             menu={<PastaAcoes variante="menu" pastaId={p.id} nome={p.nome} descricao={p.descricao} niveis={{ atual: p.niveis_max, minimo: nivelMaisFundoDaArvore(todas, p.id) }} />}
           />

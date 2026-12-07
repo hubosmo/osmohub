@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ThemeAwareCapa } from "@/components/student/ThemeAwareCapa";
 import { CapaPastaPadrao } from "./CapaPastaPadrao";
+import { CapaReflexo } from "@/components/student/CapaReflexo";
 
 interface PastaCardProps {
   href: string;
@@ -13,6 +14,8 @@ interface PastaCardProps {
   variante: "alta" | "horizontal";
   // Menu de opções (editar/eliminar), posicionado sobre o canto do card sem ficar dentro do link
   menu?: ReactNode;
+  // Posição na lista: no celular o reflexo passa um card depois do outro
+  ordem?: number;
 }
 
 function contagem(subpastas: number, temas: number) {
@@ -32,7 +35,7 @@ function ComMenu({ menu, children }: { menu?: ReactNode; children: ReactNode }) 
   );
 }
 
-export function PastaCard({ href, nome, descricao, subpastas, temas, variante, menu }: PastaCardProps) {
+export function PastaCard({ href, nome, descricao, subpastas, temas, variante, menu, ordem = 0 }: PastaCardProps) {
   if (variante === "alta") {
     return (
       <ComMenu menu={menu}>
@@ -47,11 +50,8 @@ export function PastaCard({ href, nome, descricao, subpastas, temas, variante, m
           alt=""
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
-        {/* Reflexo que varre a capa no hover (igual ao das capas de curso) */}
-        <div
-          className="pointer-events-none absolute inset-y-0 left-0 -translate-x-full skew-x-[-20deg] transition-transform duration-700 ease-in-out group-hover:translate-x-[200%]"
-          style={{ background: "linear-gradient(to right, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%)", width: "60%" }}
-        />
+        {/* Reflexo: hover no computador, automático no celular (igual ao das capas de curso) */}
+        <CapaReflexo ordem={ordem} />
         {/* Escurecimento do rodapé: mesma cor das capas de curso, por tema */}
         <div
           className="absolute inset-x-0 bottom-0 px-4 pb-4 pt-16"

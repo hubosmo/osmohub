@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
+import { CapaReflexo } from "./CapaReflexo";
 import { nomeDoNivel } from "@/lib/brand";
 
 type Curso = {
@@ -63,7 +64,7 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
       </div>
 
       <div className="dc-list">
-        {cursos.map((curso) => {
+        {cursos.map((curso, i) => {
           const hasCapa = !!(curso.capa_url || curso.capa_url_light);
           return (
             <Link
@@ -105,15 +106,8 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
                   </div>
                 )}
 
-                {/* Reflexo que varre a capa no hover */}
-                <div
-                  className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] transition-transform duration-1000 ease-in-out group-hover:translate-x-[200%]"
-                  style={{
-                    background:
-                      "linear-gradient(to right, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%)",
-                    width: "60%",
-                  }}
-                />
+                {/* Reflexo: hover no computador, automático no celular */}
+                <CapaReflexo ordem={i} />
 
                 {/* Contagem de materias no rodapé */}
                 <div

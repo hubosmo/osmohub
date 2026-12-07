@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Search, GraduationCap } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
+import { CapaReflexo } from "./CapaReflexo";
 import { MARCA, nomeDoNivel } from "@/lib/brand";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 type Curso = {
   id: string;
@@ -20,6 +22,7 @@ type Curso = {
 
 export function TodosCursos({ cursos }: { cursos: Curso[] }) {
   const [search, setSearch] = useState("");
+  const isMobile = useIsMobile();
 
   const filtered = search.trim()
     ? cursos.filter(
@@ -94,10 +97,11 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
           </div>
         ) : (
           <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}
+            className={isMobile ? "grid gap-3" : "grid gap-5"}
+            // Celular: duas por linha (uma só ocupava a tela inteira)
+            style={{ gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fill, minmax(200px, 1fr))" }}
           >
-            {filtered.map((curso) => (
+            {filtered.map((curso, i) => (
               <Link
                 key={curso.id}
                 href={`/cursos/${curso.slug}`}
@@ -137,15 +141,8 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
                     </div>
                   )}
 
-                  {/* Reflexo no hover */}
-                  <div
-                    className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] transition-transform duration-1000 ease-in-out group-hover:translate-x-[200%]"
-                    style={{
-                      background:
-                        "linear-gradient(to right, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%)",
-                      width: "60%",
-                    }}
-                  />
+                  {/* Reflexo: hover no computador, automático no celular */}
+                  <CapaReflexo ordem={i} />
 
                   {/* Rodapé: contagem */}
                   <div

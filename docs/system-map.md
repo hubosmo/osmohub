@@ -222,7 +222,8 @@ src/components/student/
   RichOrPlain.tsx         → renderiza HTML rico ou texto simples
   TablasSection.tsx       → tabelas interativas com blur-reveal
   ThemeAwareCapa.tsx      → imagem que troca entre capa dark/light
-  TodosCursos.tsx         → grade de todos os cursos
+  CapaReflexo.tsx         → reflexo de luz das capas (hover no computador; no toque passa sozinho ao carregar, um card após o outro)
+  TodosCursos.tsx         → grade de todos os cursos (2 por linha no celular)
   TopicAtlasSection.tsx   → orquestra AtlasCarousel + AtlasImageViewer
   TopicSearch.tsx         → busca dentro de um tópico
   TopicTour.tsx           → tour guiado na 1ª visita (Kenhub-style)
