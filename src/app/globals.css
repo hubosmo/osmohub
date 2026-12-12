@@ -180,7 +180,7 @@
   --auth-texto-sub: #a3aec2;
   --auth-texto-apagado: #3a4560;
   --auth-destaque-fundo: #1a2236;
-  --auth-veu: rgba(10, 14, 24, 0.55);
+  --auth-veu: rgba(10, 14, 24, 0.25);
 
   --student-bg-url: none;
   --student-bg-overlay: rgba(10, 14, 24, 0.74);
@@ -217,7 +217,7 @@
   --auth-texto-sub: #3d465a;
   --auth-texto-apagado: #a3aec2;
   --auth-destaque-fundo: #f9e7eb;
-  --auth-veu: rgba(255, 255, 255, 0.45);
+  --auth-veu: rgba(255, 255, 255, 0.20);
 
   --student-bg-overlay: rgba(244, 245, 248, 0.78);
   --capa-overlay: rgba(10, 14, 24, 0.7);
