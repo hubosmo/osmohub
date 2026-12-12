@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { CapaReflexo } from "./CapaReflexo";
 
 interface CardDestaqueAreaProps {
   titulo: string;
@@ -25,11 +26,11 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas,
 
   return (
     <div
-      className="rounded-2xl overflow-hidden mb-6 flex flex-row"
+      className="group rounded-2xl overflow-hidden mb-6 flex flex-row"
       style={{ border: "1px solid var(--border)", ...VIDRO_FOSCO }}
     >
       <div
-        className="shrink-0 overflow-hidden border-r"
+        className="relative shrink-0 overflow-hidden border-r"
         style={{
           borderColor: "var(--border)",
           width: isMobile ? 112 : 144,
@@ -44,6 +45,8 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas,
             <BookOpen className="h-8 w-8 opacity-40" style={{ color: accentColor }} />
           </div>
         )}
+        {/* A key faz o reflexo passar de novo quando a UP troca a matéria do card */}
+        <CapaReflexo key={titulo} />
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col justify-between" style={{ padding: isMobile ? "10px 12px" : "20px" }}>
