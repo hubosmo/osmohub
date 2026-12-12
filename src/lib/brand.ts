@@ -61,6 +61,8 @@ export interface Marca {
     // A descrição da disciplina (UP) é a "situación problema" da UNR: texto formatado no admin e cartão em
     // destaque na página da UP
     situacaoProblema: boolean;
+    // Nome da disciplina escrito como nas capas da marca (components/student/TituloCapa)
+    tituloCapa: boolean;
   };
 }
 
@@ -99,7 +101,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Unidad", plural: "Unidades", feminino: true },
       topico: { singular: "Tópico", plural: "Tópicos", feminino: false },
     },
-    recursos: { corPorCurso: false, situacaoProblema: false },
+    recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
   },
   oxigeno: {
     id: "oxigeno",
@@ -112,16 +114,16 @@ const MARCAS: Record<MarcaId, Marca> = {
     // Máquina de escrever + "o" + "2" (~1,8 s) e a linha do átomo, que termina em ~3,1 s
     aberturaMs: 3100,
     dashboard: {
-      fundoEscuro: "/oxigeno/fundo%20sistema.png",
-      fundoEscuroMobile: "/oxigeno/fundo%20sitema%20mobile.png",
-      fundoClaro: "/oxigeno/fundo%20sistema%20claro.png",
-      fundoClaroMobile: "/oxigeno/fundo%20sistema%20mobile%20claro.png",
+      fundoEscuro: "/oxigeno/sistema-pc.webp",
+      fundoEscuroMobile: "/oxigeno/sistema-mobile.webp",
+      fundoClaro: "/oxigeno/sistema-claro-pc.webp",
+      fundoClaroMobile: "/oxigeno/sistema-claro-mobile.webp",
     },
     login: {
-      fundoEscuro: "/oxigeno/fondo-pc.webp",
-      fundoEscuroMobile: "/oxigeno/fondo-mobile.webp",
-      fundoClaro: "/oxigeno/fondo-claro-pc.webp",
-      fundoClaroMobile: "/oxigeno/fondo-claro-mobile.webp",
+      fundoEscuro: "/oxigeno/login-pc-escuro.webp",
+      fundoEscuroMobile: "/oxigeno/login-mobile-escuro.webp",
+      fundoClaro: "/oxigeno/login-pc-claro.webp",
+      fundoClaroMobile: "/oxigeno/login-mobile-claro.webp",
       rodape: "Estudiar · Comprender · Aprobar",
       decoracao: "oxigeno",
       veuTelaInteira: true,
@@ -133,7 +135,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Área", plural: "Áreas", feminino: true },
       topico: { singular: "Tema", plural: "Temas", feminino: false },
     },
-    recursos: { corPorCurso: true, situacaoProblema: true },
+    recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true },
   },
 };
 

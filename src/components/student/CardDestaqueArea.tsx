@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 interface CardDestaqueAreaProps {
   titulo: string;
@@ -25,7 +26,7 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas,
   return (
     <div
       className="rounded-2xl overflow-hidden mb-6 flex flex-row"
-      style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
+      style={{ border: "1px solid var(--border)", ...VIDRO_FOSCO }}
     >
       <div
         className="shrink-0 overflow-hidden border-r"

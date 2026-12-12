@@ -123,6 +123,22 @@ export async function getCorDaArea(cursoSlug: string, disciplinaSlug: string, ar
   return a ? { cor: a.cor_destaque, nome: a.nome } : null;
 }
 
+// Fundos próprios das páginas do curso (componente FundoDeTela)
+const CAMPOS_FUNDO = {
+  fundo_url: true, fundo_url_light: true, fundo_mobile_url: true, fundo_mobile_url_light: true, fundo_desfoque: true,
+} as const;
+
+export function getFundoDoCurso(slug: string) {
+  return prisma.curso.findUnique({ where: { slug }, select: CAMPOS_FUNDO });
+}
+
+export function getFundoDaArea(cursoSlug: string, disciplinaSlug: string, areaSlug: string) {
+  return prisma.area.findFirst({
+    where: { slug: areaSlug, disciplina: { slug: disciplinaSlug, curso: { slug: cursoSlug } } },
+    select: CAMPOS_FUNDO,
+  });
+}
+
 export function getCursoPorSlug(slug: string) {
   return prisma.curso.findUnique({
     where: { slug },
@@ -169,6 +185,7 @@ export function getDisciplinaPorSlug(cursoSlug: string, disciplinaSlug: string) 
           descricao: true,
           capa_url: true,
           capa_url_light: true,
+          ...CAMPOS_FUNDO,
           topicos: {
             where: { publicado: true },
             orderBy: { ordem: "asc" },

@@ -4,8 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, ChevronRight, BookOpen } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
-import { nomeDoNivel } from "@/lib/brand";
+import { nomeDoNivel, MARCA } from "@/lib/brand";
+import { TituloCapa } from "./TituloCapa";
+import { CapaReflexo } from "./CapaReflexo";
 import { textoSemHtml } from "@/lib/utils";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 type Disciplina = {
   id: string;
@@ -44,7 +47,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
         className="sticky top-0 z-20 w-full border-b"
         style={{
           height: 48,
-          backgroundColor: "var(--bg-nav-bar)",
+          ...VIDRO_FOSCO,
           borderColor: "var(--border)",
           borderBottom: "1px solid var(--border)",
         }}
@@ -84,9 +87,13 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
       {/* ── Conteúdo ───────────────────────────────────────── */}
       <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto">
 
-        <h1 className="text-2xl font-bold mb-6" style={{ color: accentColor }}>
-          {cursoNome}
-        </h1>
+        {MARCA.recursos.tituloCapa ? (
+          <TituloCapa nome={cursoNome} className="mx-auto mb-8" />
+        ) : (
+          <h1 className="text-2xl font-bold mb-6" style={{ color: accentColor }}>
+            {cursoNome}
+          </h1>
+        )}
 
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -97,7 +104,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
-            {filtered.map((disciplina) => {
+            {filtered.map((disciplina, i) => {
               const color = disciplina.cor_destaque ?? accentColor;
               const hasCapa = !!(disciplina.capa_url || disciplina.capa_url_light);
               return (
@@ -107,7 +114,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
                   className="group flex rounded-xl overflow-hidden transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
                   style={{
                     border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg-surface)",
+                    ...VIDRO_FOSCO,
                   }}
                 >
                   {/* Thumbnail 1:1 */}
@@ -133,6 +140,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
                         )}
                       </div>
                     )}
+                    <CapaReflexo ordem={i} />
                   </div>
 
                   {/* Info */}

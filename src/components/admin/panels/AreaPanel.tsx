@@ -4,9 +4,11 @@ import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { CapaUploadSection } from "@/components/admin/panels/CapaUploadSection";
+import { FundoUploadSection } from "@/components/admin/panels/FundoUploadSection";
+import type { DadosFundo } from "@/lib/fundos";
 import { nomeDoNivel } from "@/lib/brand";
 
-type AreaData = {
+type AreaData = DadosFundo & {
   id: string;
   nome: string;
   descricao: string | null;
@@ -84,6 +86,8 @@ export function AreaPanel({ data }: { data: AreaData }) {
         uploadAction={uploadCapaArea}
         aspectRatio="1/1"
       />
+
+      <FundoUploadSection nivel="area" entityId={data.id} urls={data} desfoque={data.fundo_desfoque} />
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function SplashScreen() {
   return (
     <>
       {/* Pede a imagem já no início, só onde ela é usada (celular) */}
-      <link rel="preload" as="image" href={MARCA.id === "oxigeno" ? "/oxigeno/fondo-mobile.webp" : "/inicio-movil.webp"} media="(max-width: 1023px)" />
+      <link rel="preload" as="image" href={MARCA.id === "oxigeno" ? "/oxigeno/login-mobile-escuro.webp" : "/inicio-movil.webp"} media="(max-width: 1023px)" />
       {visible && (
         <div
           className="osmo-splash fixed inset-0 z-[9999] flex items-center justify-center"

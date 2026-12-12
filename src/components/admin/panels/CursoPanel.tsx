@@ -1,6 +1,7 @@
 import { BookOpen } from "lucide-react";
 import { atualizarCursoContent, uploadCapaCurso } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
+import { FundoUploadSection } from "./FundoUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
@@ -14,6 +15,11 @@ type CursoData = {
   cor_destaque: string | null;
   capa_url: string | null;
   capa_url_light: string | null;
+  fundo_url: string | null;
+  fundo_url_light: string | null;
+  fundo_mobile_url: string | null;
+  fundo_mobile_url_light: string | null;
+  fundo_desfoque: number;
   publicado: boolean;
   disciplinas: { id: string }[];
 };
@@ -86,6 +92,9 @@ export function CursoPanel({ data }: { data: CursoData }) {
       </div>
 
       <CapaUploadSection entityId={data.id} capaUrlDark={data.capa_url} capaUrlLight={data.capa_url_light} uploadAction={uploadCapaCurso} />
+
+      {/* key: trocar de item no painel reinicia o controle de desfoque */}
+      <FundoUploadSection key={data.id} nivel="curso" entityId={data.id} urls={data} desfoque={data.fundo_desfoque} />
     </div>
   );
 }

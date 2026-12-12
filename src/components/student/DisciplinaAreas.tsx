@@ -10,6 +10,9 @@ import {
   Search, ChevronRight, ChevronLeft, BookOpen, PlayCircle,
   FileText, Clock, Circle,
 } from "lucide-react";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { FundoDeTela } from "./FundoDeTela";
+import type { DadosFundo } from "@/lib/fundos";
 
 type Topico = {
   id: string;
@@ -21,7 +24,7 @@ type Topico = {
   artigo: { id: string } | null;
 };
 
-type Area = {
+type Area = DadosFundo & {
   id: string;
   slug: string;
   nome: string;
@@ -85,10 +88,13 @@ export function DisciplinaAreas({
 
   return (
     <div>
+      {/* Na página da UP a área é escolhida na tela: o fundo acompanha a selecionada */}
+      <FundoDeTela fundo={selectedArea} classe="fundo-area" />
+
       {/* Breadcrumb sticky */}
       <div
         className="sticky top-0 z-20 w-full border-b"
-        style={{ height: 48, backgroundColor: "var(--bg-nav-bar)", borderColor: "var(--border)" }}
+        style={{ height: 48, ...VIDRO_FOSCO, borderColor: "var(--border)" }}
       >
         <div className="flex items-center h-full px-4 lg:px-8 max-w-5xl mx-auto gap-2">
           {isMobile ? (

@@ -7,6 +7,7 @@ import { ThemeAwareCapa } from "./ThemeAwareCapa";
 import { CapaReflexo } from "./CapaReflexo";
 import { MARCA, nomeDoNivel } from "@/lib/brand";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 type Curso = {
   id: string;
@@ -39,7 +40,7 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
         className="sticky top-0 z-20 w-full"
         style={{
           height: 48,
-          backgroundColor: "var(--bg-nav-bar)",
+          ...VIDRO_FOSCO,
           borderBottom: "1px solid var(--border)",
         }}
       >

@@ -61,7 +61,10 @@ Os arquivos `.env*` ficam fora do Git. As chaves da Oxígeno foram coladas num c
 
 ## Identidade da Oxígeno
 
-- Arquivos em `public/oxigeno/`: logos SVG, ícone, fundos do login (escuro e claro, computador e celular; o sistema usa os `.webp`, os `.png` são a fonte).
+- Arquivos em `public/oxigeno/`: logos SVG, ícone e fundos (`sistema-*.webp`, escuro e claro, computador e celular). Login: `login-{pc,mobile}-{escuro,claro}.webp` (a abertura usa `login-mobile-escuro`). Sistema: `sistema-*.webp`. Os `.png` "fundo login ..." e "fundo sistema ..." são a fonte.
+- Fundo do sistema (só `/dashboard` e `/cursos`, por tema e computador/celular): `sistema-pc.webp`, `sistema-mobile.webp`, `sistema-claro-pc.webp`, `sistema-claro-mobile.webp`, ligados em `lib/brand.ts` (`dashboard`) e desenhados por `DashboardFundo`. Computador 1920 × 1080, celular 1080 × 1920, sempre WebP. Subir as imagens **nítidas**: o desfoque é feito em `DashboardFundo` (`DESFOQUE_PX`).
+- O logo do topo escreve embaixo do "o₂" o nome do nível que deu a cor (ex. "biología").
+- Título da disciplina como nas capas (`TituloCapa`): nome de cima em minúsculas, o de baixo em maiúsculas, fonte New Era Casual Bold em `src/fonts/` (conferir a licença de uso na web).
 - Logo em contornos (`src/components/brand/oxigeno-contornos.ts`, gerado da fonte New Era Casual Bold), animado em `OxigenoLogo`.
 - Login: ondas no canto e linha com átomo de oxigênio (`OxigenoDecor.tsx`), véu na tela inteira.
 - Cor por nível: a `cor_destaque` da disciplina, da UP e da área substitui `--accent`; vale a mais específica (área > UP > disciplina), inclusive dentro dos temas.

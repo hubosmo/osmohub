@@ -29,7 +29,7 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
   // Osmo: véu só atrás do formulário + escurecimento radial atrás do logo (metade esquerda).
   // Tela inteira (Oxígeno): uma camada só, uniforme, na cor --auth-veu da marca (sem a emenda no meio da tela).
   const veu = { backdropFilter: "blur(2px)", backgroundColor: isDark ? "rgba(0,10,30,0.35)" : "rgba(255,255,255,0.30)" };
-  const veuInteiro = { backdropFilter: "blur(2px)", backgroundColor: "var(--auth-veu)" };
+  const veuInteiro = { backgroundColor: "var(--auth-veu)" };
 
   return (
     <div className="relative flex min-h-screen overflow-hidden">

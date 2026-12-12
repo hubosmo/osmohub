@@ -6,6 +6,8 @@ import { useTheme } from "@/components/providers/ThemeProvider";
 import { MARCA } from "@/lib/brand";
 
 // Fundo fixo do sistema exclusivo das páginas /dashboard e /cursos (por marca, tema e viewport).
+// As imagens sobem nítidas; o desfoque é feito aqui, para poder ajustar sem refazer os arquivos.
+const DESFOQUE_PX = 6;
 const ROTAS_COM_FUNDO = new Set(["/dashboard", "/cursos"]);
 
 export function DashboardFundo() {
@@ -21,11 +23,14 @@ export function DashboardFundo() {
   return (
     <div
       aria-hidden="true"
-      className="dashboard-fundo fixed inset-0 -z-10 pointer-events-none"
+      className="dashboard-fundo fixed -z-10 pointer-events-none"
       style={
         {
           "--dashboard-bg-desktop": `url('${fundoDesktop}')`,
           "--dashboard-bg-mobile": `url('${fundoMobile}')`,
+          filter: `blur(${DESFOQUE_PX}px)`,
+          // Maior que a tela: sem a folga, o desfoque deixa as bordas esmaecidas
+          inset: -DESFOQUE_PX * 3,
         } as CSSProperties
       }
     >

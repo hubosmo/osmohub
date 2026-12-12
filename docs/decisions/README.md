@@ -44,7 +44,7 @@ O que passa a valer no código. Riscos e pendências.
 | # | Decisão | Status |
 |---|---|---|
 | [0001](0001-idioma-es-419.md) | Idioma da interface: espanhol latino | Aceita |
-| [0002](0002-viewport-via-hook.md) | Responsividade lógica via `useIsMobile` | Em revisão |
+| [0002](0002-viewport-via-hook.md) | Responsividade: prefixos para aparência, `useIsMobile` para estrutura | Aceita |
 | [0003](0003-server-actions-por-dominio.md) | Um arquivo de server actions por domínio | Aceita |
 | [0004](0004-quiz-fora-do-layout-student.md) | Sessão de quiz em route group próprio | Aceita |
 | [0005](0005-retorno-do-quiz-via-back.md) | Retorno do quiz ao tópico de origem via `?back=` | Aceita |
@@ -63,3 +63,5 @@ O que passa a valer no código. Riscos e pendências.
 | [0018](0018-novedades-feed-manual.md) | Novedades: feed manual de novidades de conteúdo | Aceita |
 | [0019](0019-duas-marcas-mesmo-codigo.md) | Duas marcas no mesmo código (Osmo e Oxígeno) | Aceita |
 | [0020](0020-exclusao-em-cascata-com-confirmacao.md) | Exclusão de conteúdo em cascata, com confirmação pelo nome | Aceita |
+| [0021](0021-fundo-por-curso.md) | Fundo de tela próprio por curso/disciplina e por área | Aceita |
+| [0022](0022-key-no-painel-admin.md) | O painel do admin é recriado a cada item selecionado (`key`) | Aceita |

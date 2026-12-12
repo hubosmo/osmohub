@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 export type MigalhaPlano = { nome: string; href: string };
 
@@ -9,7 +10,7 @@ export function PlanoShell({ migalhas, children }: { migalhas: MigalhaPlano[]; c
   const naRaiz = migalhas.length === 0;
   return (
     <div className="-mx-4 lg:-mx-8 -mt-6">
-      <div className="sticky top-0 z-20 w-full border-b" style={{ height: 48, backgroundColor: "var(--bg-nav-bar)", borderColor: "var(--border)" }}>
+      <div className="sticky top-0 z-20 w-full border-b" style={{ height: 48, ...VIDRO_FOSCO, borderColor: "var(--border)" }}>
         <nav aria-label="Ruta" className="flex items-center gap-1.5 h-full px-4 lg:px-8 max-w-5xl mx-auto text-sm overflow-x-auto whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
           {naRaiz ? (
             <span className="font-semibold" style={{ color: "var(--text-primary)" }}>Mi plan</span>

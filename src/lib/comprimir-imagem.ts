@@ -24,6 +24,9 @@ export const COMPRESSAO_ATLAS: OpcoesCompressao = { ladoMax: 1600, tipo: "image/
 // Capas de cursos, disciplinas e áreas: cobre o 1080×1920 recomendado (9×16) sem ampliar
 export const COMPRESSAO_CAPA: OpcoesCompressao = { ladoMax: 1920, tipo: "image/webp", qualidade: 0.82 };
 
+// Fundos de tela: qualidade maior, porque ocupam a tela inteira e têm degradês que mostram faixas
+export const COMPRESSAO_FUNDO: OpcoesCompressao = { ladoMax: 1920, tipo: "image/webp", qualidade: 0.9 };
+
 // Formatos que passam pelo canvas. GIF (pode ser animado) e SVG (vetorial) seguem intactos.
 const COMPRIMIVEIS = ["image/jpeg", "image/png", "image/webp"];
 

@@ -45,6 +45,12 @@ model Curso {
   capa_url_light String?
   icone          String?
   cor_destaque   String?
+  // Fundo das páginas do curso/disciplina, por tema e aparelho; desfoque em px (0 = imagem como foi enviada)
+  fundo_url              String?
+  fundo_url_light        String?
+  fundo_mobile_url       String?
+  fundo_mobile_url_light String?
+  fundo_desfoque         Int     @default(0)
   ordem          Int      @default(0)
   publicado      Boolean  @default(false)
   criado_em      DateTime @default(now())
@@ -88,6 +94,12 @@ model Area {
   capa_url_light String?
   // Cor da área: na Oxígeno pinta a interface dentro dela (Anatomía Normal, Química Biológica...)
   cor_destaque   String?
+  // Fundo da área e dos temas dela; vazio usa o do curso/disciplina
+  fundo_url              String?
+  fundo_url_light        String?
+  fundo_mobile_url       String?
+  fundo_mobile_url_light String?
+  fundo_desfoque         Int     @default(0)
   ordem          Int      @default(0)
   publicado      Boolean  @default(false)
   criado_em      DateTime @default(now())

@@ -12,6 +12,7 @@ import type { NavCurso } from "@/types/nav";
 import { OVERLAY, SMOOTH, ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
 import { OTHER_NAV, isCursosActive, isPathActive } from "./nav-links";
 import { nomeDoNivel } from "@/lib/brand";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 interface MobileDrawerProps {
   open: boolean;
@@ -37,14 +38,14 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
         <motion.div
           variants={OVERLAY} initial="initial" animate="animate" exit="exit"
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
           onClick={onClose}
         />
         <motion.div
           initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
           transition={SMOOTH}
           className="fixed left-0 top-0 z-40 h-full w-64 flex flex-col shadow-2xl md:hidden"
-          style={{ backgroundColor: "var(--bg-surface)" }}
+          style={VIDRO_FOSCO}
         >
           <div
             className="flex items-center justify-between px-4 h-14 border-b"

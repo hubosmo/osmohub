@@ -157,6 +157,7 @@
         "src/components/layout/Sidebar.tsx",
         "src/components/layout/StudentLayout.tsx",
         "src/components/layout/DashboardFundo.tsx",
+        "src/components/ui/vidro-fosco.ts",
         "src/components/layout/ThemeToggle.tsx",
         "src/app/(student)/layout.tsx",
         "src/components/layout/StudentHeader.tsx",
@@ -348,6 +349,9 @@
         "src/components/student/CursoDisciplinas.tsx",
         "src/components/student/DisciplinaAreas.tsx",
         "src/components/student/SituacionProblema.tsx",
+        "src/components/student/CardDestaqueArea.tsx",
+        "src/components/student/TituloCapa.tsx",
+        "src/components/student/CapaReflexo.tsx",
         "src/components/student/AreaTopicos.tsx"
       ],
       "depends_on": [
@@ -945,6 +949,11 @@
       "files": [
         "src/lib/actions/content-structure.ts",
         "src/lib/actions/content-exclusao.ts",
+        "src/lib/actions/content-fundos.ts",
+        "src/lib/storage/upload-imagem.ts",
+        "src/lib/fundos.ts",
+        "src/components/admin/panels/FundoUploadSection.tsx",
+        "src/components/student/FundoDeTela.tsx",
         "src/lib/db/exclusao-conteudo.ts",
         "src/components/admin/ExcluirConteudoButton.tsx",
         "src/lib/actions/content-atlas.ts",

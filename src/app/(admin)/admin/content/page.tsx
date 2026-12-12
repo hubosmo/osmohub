@@ -78,7 +78,9 @@ export default async function ContentPage({
   return (
     <div className="flex -m-6 overflow-hidden" style={{ height: "calc(100vh - 64px)" }}>
       <ContentTree tree={tree} selectedId={selectedId} selectedType={selectedType} />
-      <div className="flex-1 overflow-y-auto p-6">{panel}</div>
+      {/* A key recria o painel a cada item: sem ela o React reaproveita os campos
+          (defaultValue) e o estado do item anterior, e "Guardar" gravaria no errado. */}
+      <div key={`${selectedType}:${selectedId}`} className="flex-1 overflow-y-auto p-6">{panel}</div>
     </div>
   );
 }

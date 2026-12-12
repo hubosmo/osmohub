@@ -356,6 +356,11 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Guia de operação das duas marcas: [docs/oxigeno.md](oxigeno.md)
 - [x] Nomes dos níveis por marca na interface e no admin (`nomeDoNivel` / `novoNivel` em `lib/brand.ts`): Osmo Curso / Materia / Unidad / Tópico, Oxígeno Disciplina / UP / Área / Tema
 - [x] Situación problema da UP: usa a descrição da UP (sem migration). Admin com editor de texto (`MiniEditor`), cartão recolhível no topo da página da UP (`SituacionProblema`), prévia sem formatação no cartão da lista. Recurso `situacaoProblema` em `lib/brand.ts` (só Oxígeno)
+- [x] Nome do nível embaixo do "o₂" no logo, seguindo a cor (área > UP > disciplina)
+- [x] Fundo do sistema em `/dashboard` e `/cursos` (temas e celular, em WebP) e vidro fosco nas boas-vindas, no menu lateral do celular e nas barras de navegação de todos os níveis
+- [x] Ajustes de celular: disciplinas em 2 colunas, reflexo automático nas capas, card da área compacto (`CardDestaqueArea`), situación problema recolhida
+- [ ] Fundo próprio por disciplina, com desfoque (ADR 0021): código pronto e migration aplicada nos dois bancos; falta testar
+- [ ] Fundo próprio por área (ADR 0021): código pronto e migration aplicada nos dois bancos; falta testar
 - [ ] Botão "Duplicar tema" no admin
 - [ ] Pagamentos (Mercado Pago) e migração dos alunos da Kiwify
 - [x] Recuperação de senha (`/recuperar-senha`, `/redefinir-senha`) e reenvio real do e-mail de confirmação (vale para as duas marcas)

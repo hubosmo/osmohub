@@ -64,7 +64,11 @@ Regras:
 
 **Imagem que carrega** (atlas, capas): skeleton com a altura do container, fade-in de 200 ms quando pronta, preload das vizinhas em carrosséis com `useImagePreload(urls)` (`hooks/`) e `preloadImage(src)` (`lib/image-preload.ts`) ([ADR 0008](decisions/0008-imagens-do-atlas-preload-decode.md)).
 
-**Responsividade:** lógica por viewport usa `useIsMobile()` ([ADR 0002](decisions/0002-viewport-via-hook.md), em revisão).
+**Vidro fosco** (superfície semitransparente sobre um fundo com imagem ou sobre a página): usar `VIDRO_FOSCO` de `components/ui/vidro-fosco.ts` no `style`. Hoje: boas-vindas do dashboard, menu lateral do celular e barras de navegação (breadcrumb) de todas as telas do aluno e barra superior do header (numa camada `absolute`, para não prender os menus). Barra nova desse tipo também usa. Não repetir `backdropFilter` à mão.
+
+**Reflexo nas capas:** usar `components/student/CapaReflexo.tsx` (o card pai tem a classe `group`; `ordem` = posição na lista). No computador passa no hover; no toque passa sozinho ao carregar.
+
+**Responsividade:** prefixos (`sm:`, `md:`, `lg:`) para ajustes só de aparência; `useIsMobile()` quando muda estrutura ou comportamento ([ADR 0002](decisions/0002-viewport-via-hook.md)).
 
 ## 7. Textos
 

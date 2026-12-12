@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { nomeDoNivel } from "@/lib/brand";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 interface TopicBreadcrumbProps {
   cursoSlug: string;
@@ -18,7 +19,7 @@ export function TopicBreadcrumb({
   return (
     <div
       className="sticky z-20 border-b"
-      style={{ top: 0, height: 48, backgroundColor: "var(--bg-nav-bar)", borderColor: "var(--border)" }}
+      style={{ top: 0, height: 48, ...VIDRO_FOSCO, borderColor: "var(--border)" }}
     >
       <div className="flex items-center h-full px-4 lg:px-8 max-w-5xl mx-auto overflow-hidden">
         <nav className="flex items-center gap-1.5 text-xs min-w-0" style={{ color: "var(--text-muted)" }}>

@@ -183,6 +183,7 @@ src/components/layout/
 src/components/
   ui/          → shadcn base (badge, button, card, dialog, dropdown-menu, input, separator, skeleton, sonner)
                  + LoadingButton (botão de ação primário/secundário com estado de loading)
+                 + vidro-fosco (estilo VIDRO_FOSCO: boas-vindas do dashboard, menu lateral do celular e barras de navegação do aluno)
                  + Modal (fundo, animação, clique fora, Escape e role=dialog; usado pelos 4 modais)
   auth/        → AuthShell (fundo, painéis, logo e rodapé das 3 telas de auth), AuthInput, AuthGoogleOption (divisor "o" + botão Google), useAuthTheme (paleta própria das telas de auth)
   brand/       → BrandLogo (logo da marca ativa), OsmoLogo, OxigenoLogo (+ oxigeno-contornos.ts, gerado), IconeDaMarca (ícones gerados), OrbitalDecor, GoogleIcon, SplashScreen
@@ -223,6 +224,7 @@ src/components/student/
   RichOrPlain.tsx         → renderiza HTML rico ou texto simples
   TablasSection.tsx       → tabelas interativas com blur-reveal
   ThemeAwareCapa.tsx      → imagem que troca entre capa dark/light
+  TituloCapa.tsx          → nome da disciplina no estilo das capas (New Era Casual, duas formas animadas; recurso `tituloCapa`, só Oxígeno)
   CardDestaqueArea.tsx    → card com a capa da área (página da UP e página da área; compacto no celular)
   CapaReflexo.tsx         → reflexo de luz das capas (hover no computador; no toque passa sozinho ao carregar, um card após o outro)
   TodosCursos.tsx         → grade de todos os cursos (2 por linha no celular)
@@ -312,6 +314,7 @@ src/lib/actions/
   search.ts                  → busca de conteúdo
   content-ultimo-topico.ts   → salvarUltimoTopico (usado pelo LastTopicTracker)
   content-structure.ts       → CRUD: curso, disciplina, área, tópico, capas, reordenar (sem excluir)
+  content-fundos.ts          → uploadFundo, removerFundo, salvarDesfoqueFundo, por curso ou área (ADR 0021; arquivos via lib/storage/upload-imagem.ts)
   content-exclusao.ts        → resumoExclusaoAction, excluirConteudoAction: apaga o item e tudo abaixo (ADR 0020)
   content-atlas.ts           → imagens standalone + grupos de imagens
   content-tabelas.ts         → tabelas e linhas
@@ -467,6 +470,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Cores: `<html data-brand>` + blocos `:root[data-brand="oxigeno"]` em `globals.css` (mesmos tokens, incluindo `--auth-*` das telas de login, `--logo-texto` e `--splash-imagem`).
 - Logo: `BrandLogo` → `OsmoLogo` | `OxigenoLogo`. Ícones: `IconeDaMarca` em `apple-icon.tsx` e `/icons/pwa-*`; favicon via `metadata.icons`.
 - Cor por nível (Oxígeno): os layouts de `cursos/[curso]`, `[disciplina]` e `[area]` renderizam `student/CorDoCurso.tsx` com a `cor_destaque` do próprio nível (`getCorDoCurso`, `getCorDaDisciplina`, `getCorDaArea` em `lib/db/cursos.ts`). O `<style>` mais interno ganha: vale a cor mais específica (área > UP > disciplina), inclusive nos temas da área. Nível sem cor herda a de cima. O mesmo `<style>` leva `--marca-nivel` com o nome do nível (minúsculas, siglas mantidas), que o logo do `StudentHeader` escreve embaixo do "o₂" (`BrandLogo mostrarNivel` → `OxigenoLogo`, classe `.logo-nivel` em `globals.css`). Assim o nome é sempre o do nível que deu a cor; fora de um curso com cor, não aparece nada.
+- Fundo por curso/disciplina e por área (ADR 0021): `student/FundoDeTela.tsx` é renderizado pelo layout de `cursos/[curso]` (`getFundoDoCurso`), pelo de `[area]` (`getFundoDaArea`) e pelo `DisciplinaAreas` (área selecionada na página da UP); admin em `admin/panels/FundoUploadSection.tsx` (dentro do `CursoPanel` e do `AreaPanel`), constantes em `lib/fundos.ts`.
 - Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).
 - Nomes dos níveis: `nomeDoNivel(nivel, { plural | quantidade, minusculo })` e `novoNivel(nivel)` ("Nuevo curso" / "Nueva UP"), de `lib/brand.ts`. Osmo: Curso / Materia / Unidad / Tópico; Oxígeno: Disciplina / UP / Área / Tema. Na área do aluno o tópico é sempre "tema" (texto fixo).
 - Situación problema (Oxígeno, `recursos.situacaoProblema`): a `descricao` da disciplina (UP) é salva como HTML pelo `MiniEditor` no `DisciplinaPanel` e aparece no topo da página da UP (`student/SituacionProblema.tsx`, via prop `destaque` do `DisciplinaAreas`). Prévias e busca usam `textoSemHtml` (`lib/utils.ts`).

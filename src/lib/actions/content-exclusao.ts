@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
+import { EXTENSAO_IMAGEM } from "@/lib/storage/upload-imagem";
+import { FUNDOS } from "@/lib/fundos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { excluirConteudo, resumoExclusao, type NivelConteudo, type ResumoExclusao } from "@/lib/db/exclusao-conteudo";
 
@@ -14,6 +16,9 @@ function revalidate() {
   revalidatePath("/admin/content");
   revalidatePath("/cursos", "layout");
 }
+
+// Arquivos de imagem que um item pode ter na pasta dele (só cursos e áreas têm fundos; pedir a remoção dos outros não faz mal)
+const ARQUIVOS = ["capa-dark", "capa-light", ...Object.values(FUNDOS).map((f) => f.arquivo)];
 
 export async function resumoExclusaoAction(nivel: NivelConteudo, id: string): Promise<ResumoExclusao | null> {
   await requireAdmin();
@@ -47,7 +52,7 @@ export async function excluirConteudoAction(
   // Capas no Storage (cursos/<id>/capa-dark.webp etc.). Os dados já foram apagados: falha aqui só deixa arquivo
   // órfão, não volta atrás. As imagens do atlas ficam, porque questões de quiz podem usar a mesma URL.
   const caminhos = resultado.capas.flatMap(({ pasta, ids }) =>
-    ids.flatMap((i) => ["dark", "light"].flatMap((v) => ["webp", "jpg", "png"].map((e) => `${pasta}/${i}/capa-${v}.${e}`))),
+    ids.flatMap((i) => ARQUIVOS.flatMap((a) => Object.values(EXTENSAO_IMAGEM).map((e) => `${pasta}/${i}/${a}.${e}`))),
   );
   if (caminhos.length > 0) {
     await createAdminClient().storage.from("capas").remove(caminhos).catch(() => undefined);

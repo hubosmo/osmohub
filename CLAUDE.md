@@ -154,8 +154,8 @@ Estas regras evitam acúmulo silencioso. Aplicar **durante** a escrita, não dep
 
 ### Viewport responsivo
 
-Tailwind `md:` / `sm:` / `lg:` **não funcionam** neste projeto (Tailwind CSS v4).
-Toda lógica responsiva usa o hook:
+Para ajustes só de aparência, os prefixos do Tailwind (`sm:`, `md:`, `lg:`) funcionam e podem ser usados.
+Quando muda estrutura ou comportamento, usar o hook (ver ADR 0002):
 
 ```ts
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -172,6 +172,7 @@ const isMobile = useIsMobile(640);     // breakpoint customizado
 lib/actions/
   content-structure.ts   → CRUD curso / disciplina / area / topico / capas
   content-exclusao.ts    → excluir curso / disciplina / area / topico em cascata (ADR 0020)
+  content-fundos.ts      → fundos de tela por curso/disciplina e por área, e desfoque (ADR 0021)
   content-atlas.ts       → imagens standalone e grupos de imagens
   content-tabelas.ts     → tabelas e linhas
   content-media.ts       → video e artigo

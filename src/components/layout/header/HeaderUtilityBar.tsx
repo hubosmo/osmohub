@@ -9,6 +9,7 @@ import { NovedadesBell } from "./NovedadesBell";
 import type { NovedadesResumen } from "@/lib/novedades";
 import { logoutAction } from "@/lib/actions/auth";
 import { DROPDOWN, DROPDOWN_ORIGIN, FAST } from "@/lib/motion";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 interface HeaderUtilityBarProps {
   userName: string;
@@ -25,8 +26,11 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, initials, noved
   const closeAll = () => { setShowUser(false); };
 
   return (
-    <div className="hidden md:block" style={{ height: 36, backgroundColor: "var(--bg-nav-bar)", borderBottom: "1px solid var(--border)" }}>
-      <div className="flex items-center justify-end gap-2 h-full px-4 lg:px-8 max-w-5xl mx-auto">
+    <div className="relative hidden md:block" style={{ height: 36, borderBottom: "1px solid var(--border)" }}>
+      {/* O vidro fica numa camada à parte: backdrop-filter na própria barra prenderia os menus (z-index e
+          o "clicar fora" com position: fixed) dentro dos 36px */}
+      <div aria-hidden className="absolute inset-0" style={VIDRO_FOSCO} />
+      <div className="relative flex items-center justify-end gap-2 h-full px-4 lg:px-8 max-w-5xl mx-auto">
       <ThemeToggle conTexto />
 
       {/* Novedades */}

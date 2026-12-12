@@ -33,13 +33,13 @@ export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, nav
 
   return (
     <>
-      <header style={{ backgroundColor: "var(--bg-surface)", borderBottom: "1px solid var(--border)" }}>
+      <header style={{ borderBottom: "1px solid var(--border)" }}>
 
         {/* ── Row 1: utility bar — desktop only ──────────────── */}
         <HeaderUtilityBar userName={userName} userEmail={userEmail} isAdmin={isAdmin} initials={initials} novedades={novedades} />
 
         {/* ── Row 2: logo + nav ──────────────────────────────── */}
-        <div className="h-14 md:h-[72px]">
+        <div className="h-14 md:h-[72px]" style={{ backgroundColor: "var(--bg-surface)" }}>
           <div className="flex items-center gap-6 h-full px-4 lg:px-8 max-w-5xl mx-auto">
 
           {/* Logo */}

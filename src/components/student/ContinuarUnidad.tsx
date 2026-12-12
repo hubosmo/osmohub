@@ -8,6 +8,8 @@ import { useIsClient } from "@/hooks/useIsClient";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import type { LastTopicData } from "./LastTopicTracker";
+import { CapaReflexo } from "./CapaReflexo";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | null }) {
   const isClient = useIsClient();
@@ -33,7 +35,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
     return (
       <div
         className="flex items-center gap-4 rounded-xl border p-5"
-        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)" }}
+        style={{ ...VIDRO_FOSCO, borderColor: "var(--border)" }}
       >
         <div
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
@@ -64,12 +66,12 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
 
   return (
     <div
-      className="rounded-xl border overflow-hidden flex"
-      style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", minHeight: 96 }}
+      className="group rounded-xl border overflow-hidden flex"
+      style={{ ...VIDRO_FOSCO, borderColor: "var(--border)", minHeight: 96 }}
     >
       {/* Imagem — ocupa toda a altura à esquerda. As capas de área são quadradas: no celular a caixa tem a
           largura da altura mínima do card (96px), para a capa aparecer inteira em vez de cortada nas laterais */}
-      <div className="shrink-0" style={{ width: isMobile ? 96 : 128, backgroundColor: "var(--bg-elevated)" }}>
+      <div className="relative shrink-0 overflow-hidden" style={{ width: isMobile ? 96 : 128, backgroundColor: "var(--bg-elevated)" }}>
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" className="h-full w-full object-cover" />
@@ -78,6 +80,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
             <BookOpen className="h-7 w-7" style={{ color: "var(--text-muted)" }} />
           </div>
         )}
+        <CapaReflexo />
       </div>
 
       {/* Lado direito: dois blocos empilhados */}
@@ -85,7 +88,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
         {/* Bloco 1: breadcrumb */}
         <div
           className="flex items-center gap-1 px-3 py-2 border-b text-[10px] shrink-0"
-          style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)", color: "var(--text-muted)" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--bg-elevated) 60%, transparent)", borderColor: "var(--border)", color: "var(--text-muted)" }}
         >
           <span className="truncate">{topic.areaNome}</span>
           <span>›</span>
