@@ -24,8 +24,10 @@ export default async function DashboardPage() {
         className="border-b"
         style={{
           height: 108,
-          backgroundColor: "var(--bg-elevated)",
-          borderColor: "var(--border)",
+          backgroundColor: "color-mix(in srgb, var(--bg-elevated) 55%, transparent)",
+          borderColor: "color-mix(in srgb, var(--border) 70%, transparent)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
         }}
       >
         <div className="flex items-center justify-center h-full px-4 lg:px-8 max-w-5xl mx-auto w-full">

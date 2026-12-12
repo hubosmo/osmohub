@@ -156,6 +156,7 @@
       "files": [
         "src/components/layout/Sidebar.tsx",
         "src/components/layout/StudentLayout.tsx",
+        "src/components/layout/DashboardFundo.tsx",
         "src/components/layout/ThemeToggle.tsx",
         "src/app/(student)/layout.tsx",
         "src/components/layout/StudentHeader.tsx",

@@ -27,6 +27,13 @@ export interface Marca {
   favicon: { url: string; type: string }[];
   // Tela de abertura: quanto tempo fica antes de começar a sumir (ms); acompanha a animação do logo
   aberturaMs: number;
+  // Fundo exclusivo das páginas /dashboard e /cursos por tema e viewport (null = usa apenas --bg-base)
+  dashboard: {
+    fundoEscuro: string | null;
+    fundoEscuroMobile: string | null;
+    fundoClaro: string | null;
+    fundoClaroMobile: string | null;
+  };
   // Tela de login: fundos por tema (null = só a cor de fundo do tema)
   login: {
     fundoEscuro: string;
@@ -70,6 +77,12 @@ const MARCAS: Record<MarcaId, Marca> = {
       { url: "/icons/favicon.svg", type: "image/svg+xml" },
     ],
     aberturaMs: 1500,
+    dashboard: {
+      fundoEscuro: null,
+      fundoEscuroMobile: null,
+      fundoClaro: null,
+      fundoClaroMobile: null,
+    },
     login: {
       fundoEscuro: "/login-escuro.png",
       fundoEscuroMobile: "/login-escuro-mobile.png",
@@ -98,6 +111,12 @@ const MARCAS: Record<MarcaId, Marca> = {
     favicon: [{ url: "/oxigeno/icon.svg", type: "image/svg+xml" }],
     // Máquina de escrever + "o" + "2" (~1,8 s) e a linha do átomo, que termina em ~3,1 s
     aberturaMs: 3100,
+    dashboard: {
+      fundoEscuro: "/oxigeno/fundo%20sistema.png",
+      fundoEscuroMobile: "/oxigeno/fundo%20sitema%20mobile.png",
+      fundoClaro: "/oxigeno/fundo%20sistema%20claro.png",
+      fundoClaroMobile: "/oxigeno/fundo%20sistema%20mobile%20claro.png",
+    },
     login: {
       fundoEscuro: "/oxigeno/fondo-pc.webp",
       fundoEscuroMobile: "/oxigeno/fondo-mobile.webp",

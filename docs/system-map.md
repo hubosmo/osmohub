@@ -163,6 +163,7 @@ Regras de quiz: ver [ADR 0006](decisions/0006-tentativas-em-questoes-binarias.md
 ```
 src/components/layout/
   StudentLayout.tsx     → wrapper px-4 lg:px-8 py-6 para área do aluno
+  DashboardFundo.tsx    → fundo fixo exclusivo das páginas /dashboard e /cursos (configurado por marca em lib/brand.ts)
   StudentHeader.tsx     → header do aluno: monta logo, barra de utilidades, navegação e gaveta mobile
   header/
     HeaderUtilityBar.tsx → barra superior desktop: tema, notificações, menu do usuário (perfil, admin, logout)
