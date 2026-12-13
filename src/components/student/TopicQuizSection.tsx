@@ -219,7 +219,8 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
         <button
           type="button"
           onClick={() => startSession()}
-          className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
+          data-som="clique"
+          className="btn-capa btn-capa-solto w-full flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
           style={{ backgroundColor: "var(--accent)" }}
         >
           Comenzar ▶ {selectedTime} min
@@ -328,7 +329,7 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
                 key={opt.value}
                 type="button"
                 onClick={() => setTimeChoice(opt.value)}
-                className="flex-1 py-2 rounded-full text-sm font-medium transition-all"
+                className="btn-capa flex-1 py-2 rounded-full text-sm font-medium transition-all"
                 style={{
                   border: `2px solid ${selectedTime === opt.value ? "var(--accent)" : "var(--border)"}`,
                   backgroundColor: selectedTime === opt.value ? "var(--accent)" : "transparent",
@@ -454,7 +455,7 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
           <button
             type="button"
             onClick={() => startSession(true)}
-            className="w-full py-3.5 rounded-xl font-bold text-sm uppercase tracking-wide text-white transition-opacity hover:opacity-90"
+            className="btn-capa w-full py-3.5 rounded-xl font-bold text-sm uppercase tracking-wide text-white transition-opacity hover:opacity-90"
             style={{ backgroundColor: "var(--accent)" }}
           >
             Comenzar ▶ {selectedTime} min

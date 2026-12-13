@@ -7,6 +7,8 @@ import { TopLoader } from "@/components/layout/TopLoader";
 import { SplashScreen } from "@/components/brand/SplashScreen";
 import { SCRIPT_SPLASH_JA_VISTO } from "@/lib/splash";
 import { MARCA } from "@/lib/brand";
+import { fonteCapa } from "@/components/student/fonte-capa";
+import { SonsDeClique } from "@/components/layout/SonsDeClique";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -44,9 +46,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es-419" data-brand={MARCA.id} suppressHydrationWarning>
-      <body className={montserrat.variable}>
+      <body className={`${montserrat.variable} ${MARCA.recursos.tituloCapa ? fonteCapa.variable : ""}`}>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_SPLASH_JA_VISTO }} />
         <TopLoader />
+        <SonsDeClique />
         <QueryProvider>
           <ThemeProvider>
             <SplashScreen />

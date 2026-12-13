@@ -8,6 +8,7 @@ import { CapaReflexo } from "./CapaReflexo";
 import { MARCA, nomeDoNivel } from "@/lib/brand";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { cascata } from "@/lib/motion";
 
 type Curso = {
   id: string;
@@ -54,7 +55,7 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Busca..."
-              className="w-full rounded-md border py-1.5 pl-3 pr-8 text-sm outline-none transition-colors"
+              className="canto-pilula w-full rounded-md border py-1.5 pl-4 pr-8 text-sm outline-none transition-colors"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border)",
@@ -106,11 +107,13 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
               <Link
                 key={curso.id}
                 href={`/cursos/${curso.slug}`}
-                className="group flex flex-col rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1.5"
+                data-som="cartao"
+                className="entra group flex flex-col rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1.5"
                 style={{
                   border: "1px solid var(--border)",
                   backgroundColor: "var(--bg-surface)",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
+                  ...cascata(i),
                 }}
               >
                 {/* Capa 9:16 */}

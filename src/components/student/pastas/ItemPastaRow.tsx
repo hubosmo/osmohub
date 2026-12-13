@@ -6,8 +6,11 @@ import { Check, X } from "lucide-react";
 import { StatusBadge } from "@/components/student/StatusBadge";
 import { marcarItemConcluidoAction, salvarTopicoNaPastaAction } from "@/lib/actions/pastas";
 import type { StatusTopico } from "@/lib/progresso";
+import { cascata } from "@/lib/motion";
 
 interface ItemPastaRowProps {
+  // Posição na entrada em cascata
+  ordem?: number;
   pastaId: string;
   topicoId: string;
   titulo: string;
@@ -17,7 +20,7 @@ interface ItemPastaRowProps {
   status: StatusTopico | null;
 }
 
-export function ItemPastaRow({ pastaId, topicoId, titulo, descricao, href, concluido, status }: ItemPastaRowProps) {
+export function ItemPastaRow({ pastaId, topicoId, titulo, descricao, href, concluido, status, ordem = 0 }: ItemPastaRowProps) {
   const [marcado, setMarcado] = useState(concluido);
   const [erro, setErro] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
@@ -44,7 +47,7 @@ export function ItemPastaRow({ pastaId, topicoId, titulo, descricao, href, concl
   }
 
   return (
-    <li className="rounded-xl px-4 py-3" style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", opacity: pendente ? 0.7 : 1 }}>
+    <li className="entra rounded-xl px-4 py-3" style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", opacity: pendente ? 0.7 : 1, ...cascata(ordem) }}>
       <div className="flex items-center gap-3">
         <button
           type="button" role="checkbox" aria-checked={marcado} onClick={alternar}

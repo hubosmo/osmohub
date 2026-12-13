@@ -16,10 +16,13 @@ import { TopicTour } from "@/components/student/TopicTour";
 import { TopicSidebarNav } from "@/components/student/TopicSidebarNav";
 import { TopicBreadcrumb } from "@/components/student/TopicBreadcrumb";
 import { TopicHeader } from "@/components/student/TopicHeader";
+import { SomDeConclusao } from "@/components/student/SomDeConclusao";
 import { SalvarTopicoSlot } from "@/components/student/pastas/SalvarTopicoSlot";
 import { TopicSections, type TopicSection } from "@/components/student/TopicSections";
 import type { ModeloParaAluno } from "@/components/student/TopicAtlas3DSection";
 import { TopicPrevNext } from "@/components/student/TopicPrevNext";
+import { RevelarAoRolar } from "@/components/student/RevelarAoRolar";
+import { cascata } from "@/lib/motion";
 
 interface PageProps {
   params: Promise<{ curso: string; disciplina: string; area: string; topico: string }>;
@@ -130,9 +133,14 @@ export default async function TopicoPage({ params }: PageProps) {
           className="flex-1 min-w-0 py-8 lg:pl-10 lg:border-l"
           style={{ borderColor: "var(--border)" }}
         >
+          <SomDeConclusao key={topico.id} status={statusTopico} />
           <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} />
-          <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} modelos3d={modelos3d} />
-          <TopicPrevNext areaPath={areaPath} prevTopico={prevTopico} nextTopico={nextTopico} />
+          <div className="entra" style={cascata(3)}>
+            <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} modelos3d={modelos3d} />
+          </div>
+          <RevelarAoRolar>
+            <TopicPrevNext areaPath={areaPath} prevTopico={prevTopico} nextTopico={nextTopico} />
+          </RevelarAoRolar>
         </div>
       </div>
     </div>

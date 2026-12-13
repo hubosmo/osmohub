@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { X, ChevronDown, ChevronRight, LayoutDashboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "../ThemeToggle";
+import { SomToggle } from "../SomToggle";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { logoutAction } from "@/lib/actions/auth";
 import type { NavCurso } from "@/types/nav";
@@ -44,6 +45,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
         <motion.div
           initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
           transition={SMOOTH}
+          data-som="barra"
           className="fixed left-0 top-0 z-40 h-full w-64 flex flex-col shadow-2xl md:hidden"
           style={VIDRO_FOSCO}
         >
@@ -66,7 +68,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
               <button
                 type="button"
                 onClick={() => setMobileCoursesOpen((v) => !v)}
-                className="flex items-center justify-between w-full px-3 py-2.5 rounded-lg transition-colors text-left"
+                className="canto-pilula flex items-center justify-between w-full px-3 py-2.5 rounded-lg transition-colors text-left"
                 style={{
                   color: cursosActive ? "var(--accent)" : "var(--text-secondary)",
                   backgroundColor: cursosActive || mobileCoursesOpen
@@ -135,7 +137,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                                   key={disc.id}
                                   href={`/cursos/${curso.slug}/${disc.slug}`}
                                   onClick={onClose}
-                                  className="px-3 py-2 text-xs rounded-lg no-underline truncate"
+                                  className="canto-pilula px-3 py-2 text-xs rounded-lg no-underline truncate"
                                   style={{ color: "var(--text-muted)" }}
                                 >
                                   {disc.nome}
@@ -161,7 +163,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                   key={href}
                   href={href}
                   onClick={onClose}
-                  className="px-3 py-2.5 text-xs font-bold tracking-[0.1em] rounded-lg transition-colors"
+                  className="canto-pilula px-3 py-2.5 text-xs font-bold tracking-[0.1em] rounded-lg transition-colors"
                   style={{
                     color: active ? "var(--accent)" : "var(--text-secondary)",
                     backgroundColor: active ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
@@ -178,7 +180,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                 <Link
                   href="/admin"
                   onClick={onClose}
-                  className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg"
+                  className="canto-pilula flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg"
                   style={{ color: "var(--accent)" }}
                 >
                   <LayoutDashboard className="h-4 w-4" />
@@ -192,6 +194,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
             <div className="flex items-center justify-between mb-3 pb-3 border-b" style={{ borderColor: "var(--border)" }}>
               <span className="text-xs" style={{ color: "var(--text-muted)" }}>Apariencia</span>
               <ThemeToggle />
+              <SomToggle />
             </div>
             <div className="flex items-center gap-2 mb-3">
               <span

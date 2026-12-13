@@ -1,4 +1,6 @@
-import { getDashboardCursos, getUltimoTopico } from "@/lib/db/cursos";
+import type { CSSProperties } from "react";
+import { getDashboardCursos } from "@/lib/db/cursos";
+import { getContinuarEstudio } from "@/lib/db/continuar";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardWelcome } from "@/components/student/DashboardWelcome";
 import { DashboardCursos } from "@/components/student/DashboardCursos";
@@ -14,7 +16,7 @@ export default async function DashboardPage() {
 
   const [cursos, ultimoTopico] = await Promise.all([
     getDashboardCursos().catch(() => []),
-    user?.id ? getUltimoTopico(user.id).catch(() => null) : null,
+    user?.id ? getContinuarEstudio(user.id).catch(() => null) : null,
   ]);
 
   return (
@@ -30,7 +32,9 @@ export default async function DashboardPage() {
         }}
       >
         <div className="flex items-center justify-center h-full px-4 lg:px-8 max-w-5xl mx-auto w-full">
-          <DashboardWelcome />
+          <div className="entra">
+            <DashboardWelcome />
+          </div>
         </div>
       </div>
 
@@ -38,12 +42,14 @@ export default async function DashboardPage() {
       <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto space-y-10">
 
         {/* Buscador de temas */}
-        <TopicSearch />
+        <div className="entra" style={{ "--ordem": 1 } as CSSProperties}>
+          <TopicSearch />
+        </div>
 
         {/* Continuar última unidad */}
-        <section>
-          <h2 className="text-base font-semibold mb-3" style={{ color: "var(--accent)" }}>
-            Continuar tu última unidad de estudio...
+        <section className="entra" style={{ "--ordem": 2 } as CSSProperties}>
+          <h2 className="text-base font-semibold mb-3" style={{ color: "var(--text-primary)" }}>
+            Continúa donde lo dejaste
           </h2>
           <ContinuarUnidad serverData={ultimoTopico} />
         </section>

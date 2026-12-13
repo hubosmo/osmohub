@@ -16,7 +16,7 @@ export function ThemeToggle({ conTexto = false }: { conTexto?: boolean }) {
         type="button"
         onClick={toggleTheme}
         aria-label={etiqueta}
-        className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors hover:bg-bg-subtle"
+        className="canto-pilula flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors hover:bg-bg-subtle"
         style={{ color: "var(--text-secondary)" }}
       >
         {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

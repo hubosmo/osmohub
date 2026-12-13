@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toggleInSet } from "@/lib/utils";
+import { useSom } from "@/hooks/useSom";
+import { tocarSom } from "@/lib/sons";
 import { registrarTentativaQuiz } from "@/lib/actions/quiz-tentativas";
 import { ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -58,38 +60,6 @@ function formatTime(secs: number) {
 export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initialAttempts }: Props) {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const audioCtxRef = useRef<AudioContext | null>(null);
-
-  function playSound(type: "select" | "correct" | "wrong") {
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-      }
-      const ctx = audioCtxRef.current;
-      if (type === "correct") {
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = ctx.createOscillator(); const gain = ctx.createGain();
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.type = "sine"; osc.frequency.value = freq;
-          const t = ctx.currentTime + i * 0.1;
-          gain.gain.setValueAtTime(0.25, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          osc.start(t); osc.stop(t + 0.35);
-        });
-      } else if (type === "wrong") {
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination); osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(220, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.35);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.4);
-      } else {
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination); osc.type = "sine"; osc.frequency.value = 480;
-        gain.gain.setValueAtTime(0.08, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.08);
-      }
-    } catch {}
-  }
-
   const hasInitialConfig = initialTime !== undefined;
   type Phase = "config" | "playing" | "finished";
   const [phase, setPhase] = useState<Phase>(hasInitialConfig ? "playing" : "config");
@@ -110,7 +80,9 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
   const [questions, setQuestions]       = useState<Questao[]>([]);
   const [currentIdx, setCurrentIdx]     = useState(0);
   const [elapsed, setElapsed]           = useState(0);
-  const [muted, setMuted]               = useState(false);
+  // O mesmo botão de som da barra do sistema (lembrado no aparelho)
+  const [somAtivo, alternarSom] = useSom();
+  const muted = !somAtivo;
   const [menuOpen, setMenuOpen]         = useState(false);
   const [answerState, setAnswerState]   = useState<AnswerState>("idle");
   const [selectedId, setSelectedId]     = useState<string | null>(null);
@@ -221,7 +193,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
     if (wrongIds.has(opcao.id)) return;
     setSelectedId(opcao.id);
     if (opcao.correta) {
-      if (!muted) playSound("correct");
+      if (!muted) tocarSom("certo");
       setAnswerState("correct");
       const questaoAtual = questions[currentIdx];
       if (questaoAtual) answersRef.current.set(questaoAtual.id, { opcaoId: opcao.id, tentativas: attemptsUsed + 1 });
@@ -229,7 +201,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
       setCorrectCount((c) => c + 1);
       setTimeout(advanceQuestion, 1200);
     } else {
-      if (!muted) playSound("wrong");
+      if (!muted) tocarSom("errado");
       const newUsed = attemptsUsed + 1;
       setAttemptsUsed(newUsed);
       // Questões com ≤2 opções (V/F, imagem binária) sempre têm 1 tentativa — a 2ª seria garantida
@@ -276,14 +248,14 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
             <p className="text-sm font-semibold mb-3" style={{ color: "var(--text-primary)" }}>¿Cuánto tiempo quieres estudiar?</p>
             <div className="flex gap-2 mb-6">
               {TIME_OPTIONS.map((opt) => (
-                <button key={opt.value} onClick={() => setSelectedTime(opt)} className="flex-1 py-2 rounded-full text-sm font-medium transition-all"
+                <button key={opt.value} onClick={() => setSelectedTime(opt)} className="btn-capa flex-1 py-2 rounded-full text-sm font-medium transition-all"
                   style={{ border: `2px solid ${selectedTime.value === opt.value ? "var(--accent)" : "var(--border)"}`, backgroundColor: selectedTime.value === opt.value ? "var(--accent)" : "transparent", color: selectedTime.value === opt.value ? "#fff" : "var(--text-secondary)" }}>
                   {opt.label}
                 </button>
               ))}
             </div>
 
-            <button onClick={startSession} className="w-full py-3 rounded-xl font-bold text-sm uppercase tracking-wide text-white mb-4 transition-opacity hover:opacity-90" style={{ backgroundColor: "var(--accent)" }}>
+            <button onClick={startSession} data-som="clique" className="btn-capa w-full py-3 rounded-xl font-bold text-sm uppercase tracking-wide text-white mb-4 transition-opacity hover:opacity-90" style={{ backgroundColor: "var(--accent)" }}>
               Comenzar a estudiar ▶ {selectedTime.label}
             </button>
 
@@ -364,7 +336,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
         canGoBack={canGoBack}
         canGoForward={canGoForward}
         onMenuToggle={() => setMenuOpen((v) => !v)}
-        onMuteToggle={() => setMuted((v) => !v)}
+        onMuteToggle={alternarSom}
         onEndEarly={endEarly}
         onAnswer={isReviewing ? () => {} : handleAnswer}
         onGoBack={goBack}

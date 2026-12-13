@@ -65,16 +65,13 @@ export function TopicSearch() {
       <div className="relative">
         {/* Input */}
         <div
-          className="flex items-center gap-3 rounded-xl border px-4 h-12 transition-colors"
-          style={{
-            backgroundColor: "var(--bg-surface)",
-            borderColor: open ? "var(--accent)" : "var(--border)",
-            boxShadow: open ? "0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent)" : "none",
-          }}
+          className="busca-campo canto-pilula flex items-center gap-3 rounded-xl px-4 h-12"
+          data-aberto={open}
+          style={{ backgroundColor: "var(--bg-surface)" }}
         >
           {isPending
             ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ color: "var(--accent)" }} />
-            : <Search className="h-4 w-4 shrink-0" style={{ color: "var(--text-muted)" }} />
+            : <Search className="h-4 w-4 shrink-0" />
           }
           <input
             ref={inputRef}

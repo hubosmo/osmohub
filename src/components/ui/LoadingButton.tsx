@@ -31,7 +31,7 @@ export function LoadingButton({
       disabled={disabled || loading}
       aria-busy={loading}
       className={cn(
-        "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all",
+        "btn-capa inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all",
         "enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
         VARIANT[variant],
         className,

@@ -3,26 +3,20 @@
 import { useState, useEffect } from "react";
 import { CardDestaqueArea } from "./CardDestaqueArea";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { EstudiarBtn } from "./EstudiarBtn";
+import { TemaCard, type TemaDoCard } from "./TemaCard";
+import { AnelProgresso } from "./AnelProgresso";
+import { ProgressoUP, CheckConcluido } from "./ProgressoUP";
+import { fonteCapa } from "./fonte-capa";
+import { resumoProgresso, type StatusTopico } from "@/lib/progresso";
 import Link from "next/link";
-import { nomeDoNivel } from "@/lib/brand";
+import { nomeDoNivel, MARCA } from "@/lib/brand";
 import {
-  Search, ChevronRight, ChevronLeft, BookOpen, PlayCircle,
-  FileText, Clock, Circle,
+  Search, ChevronRight, ChevronLeft, BookOpen,
 } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { FundoDeTela } from "./FundoDeTela";
 import type { DadosFundo } from "@/lib/fundos";
-
-type Topico = {
-  id: string;
-  slug: string;
-  titulo: string;
-  descricao_curta: string | null;
-  duracao_estimada_min: number | null;
-  video: { id: string } | null;
-  artigo: { id: string } | null;
-};
+import { cascata } from "@/lib/motion";
 
 type Area = DadosFundo & {
   id: string;
@@ -31,7 +25,7 @@ type Area = DadosFundo & {
   descricao: string | null;
   capa_url: string | null;
   capa_url_light: string | null;
-  topicos: Topico[];
+  topicos: TemaDoCard[];
 };
 
 type Props = {
@@ -41,6 +35,7 @@ type Props = {
   disciplinaNome: string;
   accentColor: string;
   areas: Area[];
+  statusTopicos: Record<string, StatusTopico | null>;
   // Bloco em destaque entre o cabeçalho e as áreas (Oxígeno: a situación problema da UP)
   destaque?: React.ReactNode;
 };
@@ -52,6 +47,7 @@ export function DisciplinaAreas({
   disciplinaNome,
   accentColor,
   areas,
+  statusTopicos,
   destaque,
 }: Props) {
   const [selectedAreaId, setSelectedAreaId] = useState<string>(areas[0]?.id ?? "");
@@ -84,7 +80,9 @@ export function DisciplinaAreas({
     : [];
 
   const basePath = `/cursos/${cursoSlug}/${disciplinaSlug}`;
-  const firstTopico = selectedArea?.topicos[0];
+  const resumo = resumoProgresso(selectedArea?.topicos ?? [], statusTopicos);
+  const resumoUP = resumoProgresso(areas.flatMap((a) => a.topicos), statusTopicos);
+  const temAreaVazia = areas.some((a) => a.topicos.length === 0);
 
   return (
     <div>
@@ -129,7 +127,7 @@ export function DisciplinaAreas({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar..."
-                  className="w-full rounded-md border py-1.5 pl-3 pr-7 text-xs outline-none transition-colors"
+                  className="canto-pilula w-full rounded-md border py-1.5 pl-4 pr-7 text-xs outline-none transition-colors"
                   style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)", color: "var(--text-primary)" }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
                   onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
@@ -152,27 +150,36 @@ export function DisciplinaAreas({
           style={{ top: 48, maxHeight: "calc(100vh - 48px)", overflowY: "auto" }}
         >
           <p className="text-[11px] font-semibold uppercase tracking-wider mb-3 px-2" style={{ color: "var(--text-muted)" }}>
-            {disciplinaNome}
+            {nomeDoNivel("area", { plural: true })}
           </p>
-          {areas.map((area) => {
+          {areas.map((area, i) => {
             const active = area.id === selectedAreaId;
+            const { completos, total } = resumoProgresso(area.topicos, statusTopicos);
             return (
               <button
                 key={area.id}
                 type="button"
                 onClick={() => { setSelectedAreaId(area.id); setSearch(""); }}
-                className="flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
+                className="canto-pilula entra relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
                 style={{
                   backgroundColor: active ? `color-mix(in srgb, ${accentColor} 12%, var(--bg-elevated))` : "transparent",
                   color: active ? accentColor : "var(--text-secondary)",
                   fontWeight: active ? 600 : 400,
+                  ...cascata(i + 1),
                 }}
               >
-                <Circle
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: active ? accentColor : "var(--text-muted)" }}
-                />
-                <span className="truncate">{area.nome}</span>
+                {active && (
+                  <span aria-hidden="true" className="traco-lateral absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full" style={{ backgroundColor: accentColor }} />
+                )}
+                {total > 0 && completos === total
+                  ? <CheckConcluido />
+                  : <AnelProgresso completos={completos} total={total} cor={accentColor} />}
+                <span className="truncate flex-1">{area.nome}</span>
+                {(total > 0 || area.topicos.length === 0) && (
+                  <span className="shrink-0 text-[11px] tabular-nums" style={{ color: "var(--text-muted)" }}>
+                    {total > 0 ? `${completos}/${total}` : "Próximamente"}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -185,9 +192,16 @@ export function DisciplinaAreas({
         >
           {/* Título da disciplina */}
           {!search && (
-            <h1 className="text-2xl font-bold mb-6" style={{ color: accentColor }}>
-              {disciplinaNome}
-            </h1>
+            <div className="flex items-center justify-between gap-3 mb-6">
+              <h1
+                style={{ color: accentColor, ...cascata(1) }}
+                className={`entra ${MARCA.recursos.tituloCapa ? `${fonteCapa.className} text-3xl` : "text-2xl font-bold"}`}
+              >
+                {disciplinaNome}
+                <span aria-hidden="true" className="traco-cresce block mt-1.5 h-[3px] w-10 rounded-full" style={{ backgroundColor: accentColor }} />
+              </h1>
+              <ProgressoUP completos={resumoUP.completos} total={resumoUP.total} temAreaVazia={temAreaVazia} cor={accentColor} />
+            </div>
           )}
 
           {/* Busca — mobile inline */}
@@ -198,7 +212,7 @@ export function DisciplinaAreas({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar tema..."
-                className="w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm outline-none transition-colors"
+                className="canto-pilula w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm outline-none transition-colors"
                 style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)", color: "var(--text-primary)" }}
                 onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
                 onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
@@ -212,18 +226,21 @@ export function DisciplinaAreas({
             <div className="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-4 px-4 scrollbar-none">
               {areas.map((area) => {
                 const active = area.id === selectedAreaId;
+                const progresso = resumoProgresso(area.topicos, statusTopicos);
+                const concluida = progresso.total > 0 && progresso.completos === progresso.total;
                 return (
                   <button
                     key={area.id}
                     type="button"
                     onClick={() => { setSelectedAreaId(area.id); setSearch(""); }}
-                    className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors"
+                    className="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors"
                     style={{
                       backgroundColor: active ? accentColor : "var(--bg-elevated)",
                       color: active ? "#fff" : "var(--text-secondary)",
                       border: `1px solid ${active ? accentColor : "var(--border)"}`,
                     }}
                   >
+                    {concluida && <CheckConcluido tamanho={14} />}
                     {area.nome}
                   </button>
                 );
@@ -235,12 +252,15 @@ export function DisciplinaAreas({
               "Próximamente" no lugar do botão */}
           {!search && selectedArea && (
             <CardDestaqueArea
+              key={selectedArea.id}
               titulo={selectedArea.nome}
               descricao={selectedArea.descricao}
               capa={capaDisplay}
               capaAlt={selectedArea.nome}
-              totalTemas={selectedArea.topicos.length}
-              href={firstTopico ? `${basePath}/${selectedArea.slug}/${firstTopico.slug}` : null}
+              completos={resumo.completos}
+              total={resumo.total}
+              acao={resumo.acao}
+              href={resumo.proximo ? `${basePath}/${selectedArea.slug}/${resumo.proximo.slug}` : null}
               accentColor={accentColor}
             />
           )}
@@ -264,53 +284,16 @@ export function DisciplinaAreas({
               ) : (
                 <div className="flex flex-col gap-2">
                   {filteredTopicos.map((topico) => (
-                    <Link
+                    <TemaCard
                       key={topico.id}
+                      tema={topico}
+                      numero={selectedArea.topicos.indexOf(topico) + 1}
                       href={`${basePath}/${selectedArea.slug}/${topico.slug}`}
-                      className="group flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl transition-colors hover:bg-[var(--bg-elevated)] no-underline"
-                      style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
-                    >
-                      <Circle className="shrink-0 h-5 w-5" style={{ color: "var(--border)" }} />
-
-                      <div className="min-w-0 flex-1">
-                        <span className="font-medium text-sm truncate block" style={{ color: "var(--accent)" }}>
-                          {topico.titulo}
-                        </span>
-                        {topico.descricao_curta && (
-                          <p className="text-xs mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>
-                            {topico.descricao_curta}
-                          </p>
-                        )}
-                      </div>
-
-                      {isMobile ? (
-                        <ChevronRight className="shrink-0 h-4 w-4" style={{ color: "var(--text-muted)" }} />
-                      ) : (
-                        <>
-                          <div className="flex items-center gap-2 shrink-0">
-                            {topico.video && (
-                              <span className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded"
-                                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)" }}>
-                                <PlayCircle className="h-3 w-3" /> Video
-                              </span>
-                            )}
-                            {topico.artigo && (
-                              <span className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded"
-                                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)" }}>
-                                <FileText className="h-3 w-3" /> Artículo
-                              </span>
-                            )}
-                            {topico.duracao_estimada_min && (
-                              <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
-                                <Clock className="h-3 w-3" />
-                                {topico.duracao_estimada_min} min
-                              </span>
-                            )}
-                          </div>
-                          <EstudiarBtn accentColor={accentColor} />
-                        </>
-                      )}
-                    </Link>
+                      status={statusTopicos[topico.id]}
+                      accentColor={accentColor}
+                      isMobile={isMobile}
+                      ordem={selectedArea.topicos.indexOf(topico) + 3}
+                    />
                   ))}
                 </div>
               )}

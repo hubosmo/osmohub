@@ -11,6 +11,7 @@ import { DisciplinasStories } from "./DisciplinasStories";
 import type { ExibicaoDisciplinas } from "@/lib/exibicao";
 import { textoSemHtml } from "@/lib/utils";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { cascata } from "@/lib/motion";
 
 type Disciplina = {
   id: string;
@@ -72,7 +73,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Busca..."
-              className="w-full rounded-md border py-1.5 pl-3 pr-8 text-sm outline-none transition-colors"
+              className="canto-pilula w-full rounded-md border py-1.5 pl-4 pr-8 text-sm outline-none transition-colors"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border)",
@@ -95,7 +96,7 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
         {MARCA.recursos.tituloCapa ? (
           <TituloCapa nome={cursoNome} className="mx-auto mb-8" />
         ) : (
-          <h1 className="text-2xl font-bold mb-6" style={{ color: accentColor }}>
+          <h1 className="entra text-2xl font-bold mb-6" style={{ color: accentColor }}>
             {cursoNome}
           </h1>
         )}
@@ -118,10 +119,12 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
                 <Link
                   key={disciplina.id}
                   href={`/cursos/${cursoSlug}/${disciplina.slug}`}
-                  className="group flex rounded-xl overflow-hidden transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
+                  data-som="cartao"
+                  className="entra group flex rounded-xl overflow-hidden transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
                   style={{
                     border: "1px solid var(--border)",
                     ...VIDRO_FOSCO,
+                    ...cascata(i + 1),
                   }}
                 >
                   {/* Thumbnail 1:1 */}

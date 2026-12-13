@@ -131,7 +131,7 @@ export default function CadastroPage() {
           <button
             type="submit"
             disabled={passwordMismatch || !acceptTerms || loading}
-            className="w-full rounded-lg py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-capa w-full rounded-lg py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ backgroundColor: "var(--accent)" }}
           >
             {loading ? "Creando cuenta..." : "Crear cuenta →"}

@@ -198,7 +198,7 @@ src/components/student/
   AtlasCarousel.tsx       → galeria de imagens com slide animation
   AtlasImageViewer.tsx    → imagem standalone com legenda colapsável
   CollapsibleCaption.tsx  → legenda expansível (usada pelo AtlasImageViewer)
-  ContinuarUnidad.tsx     → card "Continue de onde parou"
+  ContinuarUnidad.tsx     → card do painel com o último tema: caminho, status, o que falta ou próximo tema e progresso da UP (dados em lib/db/continuar.ts)
   CursoDisciplinas.tsx    → grade de disciplinas de um curso
   CursosExplorer.tsx      → explorador de cursos
   DashboardCursos.tsx     → carrossel de cursos no dashboard
@@ -207,7 +207,7 @@ src/components/student/
   DisciplinaAreas.tsx     → página /[disciplina]: seletor de áreas + tópicos
   LastTopicTracker.tsx    → rastreia último tópico acessado (banco)
   MobileIndiceBar.tsx     → índice colapsável de seções (mobile only)
-  EstudiarBtn.tsx         → rótulo-botão "Estudiar" com hover na cor de acento da disciplina
+  EstudiarBtn.tsx         → rótulo-botão (Estudiar, Continuar ou Repasar) com hover na cor de acento da disciplina
   TopicSidebarNav.tsx     → sidebar do tópico (desktop): links de seção com destaque da seção ativa pelo scroll
   TopicBreadcrumb.tsx     → breadcrumb fixo da página do tópico
   TopicHeader.tsx         → título, bookmark, selo de status (Incompleta, En progreso, Completa), objetivos (id "objetivo" do tour)
@@ -226,7 +226,12 @@ src/components/student/
   ThemeAwareCapa.tsx      → imagem que troca entre capa dark/light
   fonte-capa.ts           → fonte New Era Casual, usada pelo TituloCapa e pelo selo da SituacionProblema
   TituloCapa.tsx          → nome da disciplina no estilo das capas (New Era Casual, duas formas animadas; recurso `tituloCapa`, só Oxígeno)
-  CardDestaqueArea.tsx    → card com a capa da área (página da UP e página da área; compacto no celular)
+  CardDestaqueArea.tsx    → card com a capa da área e o progresso real do aluno (página da UP e página da área; compacto no celular)
+  SomDeConclusao.tsx      → toca quando o tema passa a completo na página do tema. Sons em lib/sons.ts; liga/desliga em layout/SomToggle (barra e menu do celular); clique dos botões principais (data-som) em layout/SonsDeClique
+  RevelarAoRolar.tsx      → seções da página do tema que surgem ao rolar; BarraDeLeitura.tsx enche no rodapé do caminho
+  TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos e botão conforme o status
+  ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
+  AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)
   CapaReflexo.tsx         → reflexo de luz das capas (hover no computador; no toque passa sozinho ao carregar, um card após o outro)
   TodosCursos.tsx         → grade de todos os cursos (2 por linha no celular)
   TopicAtlasSection.tsx   → orquestra AtlasCarousel + AtlasImageViewer

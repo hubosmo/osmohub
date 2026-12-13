@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Plus, Search, X } from "lucide-react";
 import { buscarTopicosPaginado, type TopicResult } from "@/lib/actions/search";
 import { salvarTopicoNaPastaAction } from "@/lib/actions/pastas";
+import { tocarSom } from "@/lib/sons";
 
 interface BuscadorTemasPastaProps {
   pastaId: string;
@@ -90,6 +91,7 @@ export function BuscadorTemasPasta({ pastaId, idsNaPasta }: BuscadorTemasPastaPr
   function alternar(topicoId: string) {
     const agregar = !agregados.has(topicoId);
     setErro(null);
+    if (agregar) tocarSom("salvo");
     setOcupados((a) => new Set(a).add(topicoId));
     setAgregados((a) => {
       const novo = new Set(a);
@@ -164,7 +166,7 @@ export function BuscadorTemasPasta({ pastaId, idsNaPasta }: BuscadorTemasPastaPr
                   <button
                     type="button" onClick={() => alternar(r.id)} disabled={ocupados.has(r.id)}
                     aria-pressed={agregado}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-60"
+                    className="btn-capa inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-60"
                     style={agregado
                       ? { border: "1px solid var(--success)", color: "var(--success)" }
                       : { backgroundColor: "var(--accent)", color: "white" }}

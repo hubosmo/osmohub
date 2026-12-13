@@ -24,7 +24,7 @@ export function SituacionProblema({ texto }: { texto: string }) {
   return (
     <section
       // A margem de cima abre espaço para o selo, que fica montado na borda
-      className="relative mt-4 rounded-2xl px-5 pt-9 pb-5"
+      className="entra relative mt-4 rounded-2xl px-5 pt-9 pb-5"
       style={{ ...VIDRO_FOSCO, border: "1px solid var(--border)" }}
       aria-labelledby="situacion-problema-titulo"
     >

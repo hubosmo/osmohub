@@ -50,6 +50,9 @@ Regras:
 - Troca de página é só fade-in (`PageTransition`). Não usar `AnimatePresence` em volta de `children` de página ([ADR 0007](decisions/0007-transicao-de-pagina-fade-simples.md)).
 - `AnimatePresence` é para elementos que ficam montados até a saída terminar (modais, menus, acordeões).
 - Respeitar `prefers-reduced-motion` em animações novas.
+- Botão de ação leva a classe `.btn-capa` (na Oxígeno: pílula e fonte das capas). Todo botão já toca a bolha; card clicável leva `data-som="cartao"` (bolha dupla), botão dentro de card `data-som="clique"` e trecho com som próprio `data-som="nenhum"`. Menus e campos de busca levam `.canto-pilula`; caixas de conteúdo mantêm cantos suaves.
+- Sons só por `tocarSom` (`lib/sons.ts`), que respeita o botão «Sonido».
+- Entrada em cascata por CSS: classe `.entra` com `--ordem` no elemento (`globals.css`); usada nas telas do aluno (`cascata(n)` de `lib/motion.ts`). Junto dela: `.barra-enche`, `.anel-enche`, `.selo-salta`, `.traco-cresce`.
 - Não criar duração ou easing avulso: usar ou acrescentar um token em `motion.ts`.
 
 ## 6. Padrões de interação

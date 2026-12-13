@@ -60,9 +60,9 @@ export default async function PastaPage({ params }: PageProps) {
         <section className="mt-6 mb-10">
           <h2 className="text-sm font-bold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>Subcarpetas</h2>
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>
-            {subpastas.map((p) => (
+            {subpastas.map((p, i) => (
               <PastaCard
-                key={p.id} variante="horizontal" href={`/plan-de-estudios/${p.id}`}
+                key={p.id} ordem={i} variante="horizontal" href={`/plan-de-estudios/${p.id}`}
                 nome={p.nome} descricao={p.descricao} subpastas={p._count.filhas} temas={p._count.itens}
                 menu={<PastaAcoes variante="menu" pastaId={p.id} nome={p.nome} descricao={p.descricao} />}
               />
@@ -82,9 +82,9 @@ export default async function PastaPage({ params }: PageProps) {
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {itens.map(({ topico, concluido }) => (
+              {itens.map(({ topico, concluido }, i) => (
                 <ItemPastaRow
-                  key={topico.id} pastaId={pasta.id} topicoId={topico.id}
+                  key={topico.id} ordem={i + 1} pastaId={pasta.id} topicoId={topico.id}
                   titulo={topico.titulo} descricao={topico.descricao_curta} concluido={concluido}
                   href={`/cursos/${topico.area.disciplina.curso.slug}/${topico.area.disciplina.slug}/${topico.area.slug}/${topico.slug}`}
                   status={status[topico.id] ?? null}

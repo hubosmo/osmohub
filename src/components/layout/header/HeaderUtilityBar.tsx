@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, LayoutDashboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "../ThemeToggle";
+import { SomToggle } from "../SomToggle";
 import { NovedadesBell } from "./NovedadesBell";
 import type { NovedadesResumen } from "@/lib/novedades";
 import { logoutAction } from "@/lib/actions/auth";
@@ -32,6 +33,7 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, initials, noved
       <div aria-hidden className="absolute inset-0" style={VIDRO_FOSCO} />
       <div className="relative flex items-center justify-end gap-2 h-full px-4 lg:px-8 max-w-5xl mx-auto">
       <ThemeToggle conTexto />
+      <SomToggle conTexto />
 
       {/* Novedades */}
       <NovedadesBell resumen={novedades} conTexto />
@@ -40,7 +42,7 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, initials, noved
       <div className="relative">
         <button
           onClick={() => setShowUser((v) => !v)}
-          className="flex items-center gap-1.5 h-7 px-2 rounded-lg text-xs font-medium transition-colors"
+          className="canto-pilula flex items-center gap-1.5 h-7 px-2 rounded-lg text-xs font-medium transition-colors"
           style={{
             color: "var(--text-secondary)",
             backgroundColor: showUser ? "var(--bg-surface)" : "transparent",

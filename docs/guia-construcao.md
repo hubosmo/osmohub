@@ -359,6 +359,12 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Nome do nível embaixo do "o₂" no logo, seguindo a cor (área > UP > disciplina)
 - [x] Fundo do sistema em `/dashboard` e `/cursos` (temas e celular, em WebP) e vidro fosco nas boas-vindas, no menu lateral do celular e nas barras de navegação de todos os níveis
 - [x] Ajustes de celular: disciplinas em 2 colunas, reflexo automático nas capas, card da área compacto (`CardDestaqueArea`), situación problema recolhida
+- [ ] Progresso real do aluno na página da UP e da área (anel, barra, ✓ no tema, botão Comenzar/Continuar/Repasar): falta testar
+- [ ] Card "Continúa donde lo dejaste" do painel com status, o que falta, próximo tema e progresso da UP: falta testar
+- [ ] Sons com botão «Sonido» e botões em pílula com a fonte das capas (Oxígeno): falta testar
+- [ ] Animações de entrada no painel e nas telas do aluno: falta testar
+- [ ] Página da UP: porcentagem de conclusão da UP e ✓ nas áreas concluídas: falta testar
+- [ ] Página do tema: seções surgindo ao rolar, barra de leitura, destaque deslizante no menu e traço nos títulos: falta testar
 - [ ] Fundo próprio por disciplina, com desfoque (ADR 0021): código pronto e migration aplicada nos dois bancos; falta testar
 - [ ] Fundo próprio por área (ADR 0021): código pronto e migration aplicada nos dois bancos; falta testar
 - [ ] UPs em lista ou stories, com capa vertical (ADR 0023): código pronto e migration aplicada nos dois bancos; falta testar

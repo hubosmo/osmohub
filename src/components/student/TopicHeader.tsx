@@ -3,6 +3,7 @@ import { Target } from "lucide-react";
 import type { ParteDoTopico, StatusTopico } from "@/lib/progresso";
 import { StatusBadgeConDica } from "@/components/student/StatusBadgeConDica";
 import { RichOrPlain } from "@/components/student/RichOrPlain";
+import { cascata } from "@/lib/motion";
 
 interface TopicHeaderProps {
   titulo: string;
@@ -20,7 +21,7 @@ export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, p
   return (
     <>
       {/* Título + bookmark */}
-      <div className="flex items-start gap-3 mb-3">
+      <div className="entra flex items-start gap-3 mb-3">
         <h1 className="flex-1 text-2xl font-bold leading-snug" style={{ color: "var(--text-primary)" }}>
           {titulo}
         </h1>
@@ -28,7 +29,7 @@ export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, p
       </div>
 
       {/* Badge de status + explicação do que falta (vídeo assistido, artigo lido, quiz aprovado) */}
-      <div className="mb-8">
+      <div className="entra mb-8" style={cascata(1)}>
         {status && <StatusBadgeConDica status={status} partes={partes} />}
       </div>
 
@@ -36,8 +37,9 @@ export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, p
       {objetivo && (
         <div
           id="objetivo"
-          className="rounded-xl p-5 mb-8"
+          className="entra rounded-xl p-5 mb-8"
           style={{
+            ...cascata(2),
             backgroundColor: "color-mix(in srgb, var(--accent) 8%, var(--bg-surface))",
             border: "1px solid color-mix(in srgb, var(--accent) 25%, transparent)",
           }}
@@ -52,7 +54,7 @@ export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, p
 
       {/* Descrição curta */}
       {descricaoCurta && !objetivo && (
-        <p className="text-sm leading-relaxed mb-8" style={{ color: "var(--text-secondary)" }}>
+        <p className="entra text-sm leading-relaxed mb-8" style={{ color: "var(--text-secondary)", ...cascata(2) }}>
           {descricaoCurta}
         </p>
       )}

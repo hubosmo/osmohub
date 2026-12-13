@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import { PONTUACAO_APROVACAO, calcularStatusTopico, type StatusTopico } from "@/lib/progresso";
+import { PONTUACAO_APROVACAO, calcularStatusTopico, type PartesTopico, type StatusTopico } from "@/lib/progresso";
 import { provedorDoVideo } from "@/lib/video/provedor";
 
 export async function getProgressoTopico(usuarioId: string, topicoId: string): Promise<{ artigoLido: boolean; videoAssistido: boolean }> {
@@ -35,6 +35,12 @@ export async function existeTopicoPublicado(topicoId: string): Promise<boolean> 
 
 // Status (artigo lido e quiz aprovado) de vários tópicos de uma vez, com a mesma regra da página do tópico.
 export async function getStatusDosTopicos(usuarioId: string, topicoIds: string[]): Promise<Record<string, StatusTopico | null>> {
+  const partes = await getPartesDosTopicos(usuarioId, topicoIds);
+  return Object.fromEntries(Object.entries(partes).map(([id, p]) => [id, calcularStatusTopico(p)]));
+}
+
+// O que cada tópico tem de mensurável e o que o aluno já fez
+export async function getPartesDosTopicos(usuarioId: string, topicoIds: string[]): Promise<Record<string, PartesTopico>> {
   if (topicoIds.length === 0) return {};
 
   const [topicos, progresso] = await Promise.all([
@@ -68,17 +74,17 @@ export async function getStatusDosTopicos(usuarioId: string, topicoIds: string[]
 
   const lidos = new Set(progresso.filter((p) => p.artigo_lido).map((p) => p.topico_id));
   const assistidos = new Set(progresso.filter((p) => p.video_assistido).map((p) => p.topico_id));
-  const resultado: Record<string, StatusTopico | null> = {};
+  const resultado: Record<string, PartesTopico> = {};
   for (const t of topicos) {
     const publicados = t.quizzes.map((q) => q.quiz).filter((q) => q.publicado);
-    resultado[t.id] = calcularStatusTopico({
+    resultado[t.id] = {
       temVideo: t.video_ativo && provedorDoVideo(t.video?.youtube_url) !== null,
       videoAssistido: assistidos.has(t.id),
       temQuiz: publicados.length > 0,
       quizAprovado: publicados.some((q) => (melhorPorQuiz.get(q.id) ?? 0) >= PONTUACAO_APROVACAO),
       temArtigo: t.artigo_ativo && t.artigo !== null,
       artigoLido: lidos.has(t.id),
-    });
+    };
   }
   return resultado;
 }

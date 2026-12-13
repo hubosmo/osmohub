@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { getAreaPorSlug } from "@/lib/db/cursos";
 import { AreaTopicos } from "@/components/student/AreaTopicos";
+import { getSessionUser } from "@/lib/auth/session";
+import { getStatusDosTopicos } from "@/lib/db/progresso";
+import type { StatusTopico } from "@/lib/progresso";
 
 interface PageProps {
   params: Promise<{ curso: string; disciplina: string; area: string }>;
@@ -13,6 +16,11 @@ export default async function AreaPage({ params }: PageProps) {
 
   const { disciplina } = area;
 
+  const user = await getSessionUser();
+  const statusTopicos: Record<string, StatusTopico | null> = user
+    ? await getStatusDosTopicos(user.id, area.topicos.map((t) => t.id)).catch(() => ({}))
+    : {};
+
   return (
     <div className="-mx-4 lg:-mx-8 -mt-6">
       <AreaTopicos
@@ -22,6 +30,7 @@ export default async function AreaPage({ params }: PageProps) {
         cursoNome={disciplina.curso.nome}
         disciplinaNome={disciplina.nome}
         areaNome={area.nome}
+        statusTopicos={statusTopicos}
         accentColor={area.cor_destaque ?? disciplina.cor_destaque ?? "var(--accent)"}
         areaDescricao={area.descricao ?? null}
         capaUrl={area.capa_url ?? null}

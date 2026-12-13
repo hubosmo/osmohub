@@ -43,7 +43,7 @@ export function DesktopNav({ cursos }: { cursos: NavCurso[] }) {
         >
           <Link
             href="/cursos"
-            className="flex items-center gap-1 px-4 py-1.5 text-xs font-bold tracking-widest rounded-md transition-colors"
+            className="canto-pilula flex items-center gap-1 px-4 py-1.5 text-xs font-bold tracking-widest rounded-md transition-colors"
             style={{
               color: cursosActive ? "var(--accent)" : "var(--text-secondary)",
               backgroundColor: cursosActive || megaOpen ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
@@ -131,7 +131,7 @@ export function DesktopNav({ cursos }: { cursos: NavCurso[] }) {
       ) : (
         <Link
           href="/cursos"
-          className="px-4 py-1.5 text-xs font-bold tracking-widest rounded-md transition-colors"
+          className="canto-pilula px-4 py-1.5 text-xs font-bold tracking-widest rounded-md transition-colors"
           style={{
             color: cursosActive ? "var(--accent)" : "var(--text-secondary)",
             backgroundColor: cursosActive ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
@@ -147,7 +147,7 @@ export function DesktopNav({ cursos }: { cursos: NavCurso[] }) {
           <Link
             key={href}
             href={href}
-            className="px-4 py-1.5 text-xs font-bold tracking-widest rounded-md transition-colors"
+            className="canto-pilula px-4 py-1.5 text-xs font-bold tracking-widest rounded-md transition-colors"
             style={{
               color: active ? "var(--accent)" : "var(--text-secondary)",
               backgroundColor: active ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",

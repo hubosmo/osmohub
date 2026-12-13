@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { nomeDoNivel } from "@/lib/brand";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { BarraDeLeitura } from "./BarraDeLeitura";
 
 interface TopicBreadcrumbProps {
   cursoSlug: string;
@@ -42,6 +43,7 @@ export function TopicBreadcrumb({
           <span className="truncate font-semibold" style={{ color: "var(--text-primary)", minWidth: 0 }}>{titulo}</span>
         </nav>
       </div>
+      <BarraDeLeitura />
     </div>
   );
 }

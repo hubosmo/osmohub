@@ -5,6 +5,7 @@ import { BookOpen } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { CapaReflexo } from "./CapaReflexo";
+import { cascata } from "@/lib/motion";
 
 interface CardDestaqueAreaProps {
   titulo: string;
@@ -12,8 +13,11 @@ interface CardDestaqueAreaProps {
   // Capa já escolhida pelo tema (dark/light); null mostra um ícone na cor da área
   capa: string | null;
   capaAlt: string;
-  totalTemas: number;
-  // Primeiro tema; null = área ainda sem temas publicados ("Próximamente" no lugar do botão)
+  // Progresso real do aluno (só temas com parte mensurável; total 0 esconde a barra)
+  completos: number;
+  total: number;
+  acao: string;
+  // Próximo tema a estudar; null = área ainda sem temas publicados ("Próximamente" no lugar do botão)
   href: string | null;
   accentColor: string;
 }
@@ -21,19 +25,19 @@ interface CardDestaqueAreaProps {
 // Card de destaque com a capa da área, usado na página da UP (área selecionada) e na página da área.
 // As capas de área são quadradas: a altura vem do card (o flex estica a caixa da imagem), então no celular a
 // largura acompanha a altura do card (~112px) para a capa aparecer quase inteira.
-export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas, href, accentColor }: CardDestaqueAreaProps) {
+export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, completos, total, acao, href, accentColor }: CardDestaqueAreaProps) {
   const isMobile = useIsMobile();
 
   return (
     <div
-      className="group rounded-2xl overflow-hidden mb-6 flex flex-row"
-      style={{ border: "1px solid var(--border)", ...VIDRO_FOSCO }}
+      className="entra group rounded-2xl overflow-hidden mb-6 flex flex-row"
+      style={{ border: "1px solid var(--border)", minHeight: isMobile ? undefined : 168, ...VIDRO_FOSCO, ...cascata(2) }}
     >
       <div
         className="relative shrink-0 overflow-hidden border-r"
         style={{
           borderColor: "var(--border)",
-          width: isMobile ? 112 : 144,
+          width: isMobile ? 112 : 168,
           backgroundColor: `color-mix(in srgb, ${accentColor} 12%, var(--bg-elevated))`,
         }}
       >
@@ -59,7 +63,7 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas,
           </p>
           {descricao && (
             <p
-              className="line-clamp-2"
+              className={isMobile ? "line-clamp-2" : "line-clamp-3"}
               style={{ color: "var(--text-secondary)", fontSize: isMobile ? "11px" : "13px", lineHeight: 1.5 }}
             >
               {descricao}
@@ -68,18 +72,23 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas,
         </div>
 
         <div className="flex items-center gap-2 mt-2">
-          <div className="flex items-center gap-1.5 flex-1 min-w-0">
-            <div className="flex-1 rounded-full" style={{ height: 3, backgroundColor: "var(--bg-elevated)" }}>
-              <div className="h-full w-0 rounded-full" style={{ backgroundColor: accentColor }} />
-            </div>
-            <span className="shrink-0 tabular-nums" style={{ color: "var(--text-muted)", fontSize: "10px" }}>
-              0/{totalTemas}
-            </span>
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {total > 0 && (
+              <>
+                <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, backgroundColor: "var(--bg-elevated)" }}>
+                  <div className="barra-enche h-full rounded-full" style={{ width: `${(completos / total) * 100}%`, backgroundColor: accentColor }} />
+                </div>
+                <span className="shrink-0 tabular-nums" style={{ color: "var(--text-secondary)", fontSize: "11px" }}>
+                  {isMobile ? `${completos}/${total}` : `${completos} de ${total} tema${total !== 1 ? "s" : ""}`}
+                </span>
+              </>
+            )}
           </div>
           {href ? (
             <Link
               href={href}
-              className="shrink-0 rounded-lg font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
+              data-som="clique"
+              className="btn-capa shrink-0 rounded-lg font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
               style={{
                 backgroundColor: accentColor,
                 color: "white",
@@ -87,7 +96,7 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, totalTemas,
                 padding: isMobile ? "5px 10px" : "6px 16px",
               }}
             >
-              {isMobile ? "Comenzar" : "Comenzar curso"}
+              {acao}
             </Link>
           ) : (
             <span className="shrink-0 whitespace-nowrap" style={{ color: "var(--text-muted)", fontSize: isMobile ? "11px" : "12px" }}>

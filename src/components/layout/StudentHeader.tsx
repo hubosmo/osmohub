@@ -33,7 +33,7 @@ export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, nav
 
   return (
     <>
-      <header style={{ borderBottom: "1px solid var(--border)" }}>
+      <header data-som="barra" style={{ borderBottom: "1px solid var(--border)" }}>
 
         {/* ── Row 1: utility bar — desktop only ──────────────── */}
         <HeaderUtilityBar userName={userName} userEmail={userEmail} isAdmin={isAdmin} initials={initials} novedades={novedades} />

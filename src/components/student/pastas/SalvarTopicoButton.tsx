@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { criarPastaAction, salvarTopicoNaPastaAction } from "@/lib/actions/pastas";
 import { NOME_MAX, ordenarEmArvore } from "@/lib/pastas";
+import { tocarSom } from "@/lib/sons";
 
 export type PastaParaEscolher = { id: string; pai_id: string | null; nome: string };
 
@@ -39,6 +40,7 @@ export function SalvarTopicoButton({ topicoId, pastas, idsIniciais }: SalvarTopi
   function alternar(pastaId: string) {
     const salvar = !salvas.has(pastaId);
     setErro(null);
+    if (salvar) tocarSom("salvo");
     marcarOcupada(pastaId, true);
     setSalvas((atual) => {
       const novo = new Set(atual);
@@ -71,8 +73,10 @@ export function SalvarTopicoButton({ topicoId, pastas, idsIniciais }: SalvarTopi
       setCriadas((atual) => [...atual, { id, pai_id: null, nome }]);
       setNovoNome("");
       const guardada = await salvarTopicoNaPastaAction(id, topicoId, true);
-      if (guardada.ok) setSalvas((atual) => new Set(atual).add(id));
-      else setErro(guardada.erro);
+      if (guardada.ok) {
+        tocarSom("salvo");
+        setSalvas((atual) => new Set(atual).add(id));
+      } else setErro(guardada.erro);
     });
   }
 

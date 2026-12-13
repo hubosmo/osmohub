@@ -3,24 +3,16 @@
 import { useState, useEffect } from "react";
 import { CardDestaqueArea } from "./CardDestaqueArea";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { EstudiarBtn } from "./EstudiarBtn";
+import { TemaCard, type TemaDoCard } from "./TemaCard";
+import { AnelProgresso } from "./AnelProgresso";
+import { resumoProgresso, type StatusTopico } from "@/lib/progresso";
 import Link from "next/link";
 import { nomeDoNivel } from "@/lib/brand";
 import {
-  Search, ChevronRight, ChevronLeft, BookOpen, PlayCircle, FileText,
-  Clock, Circle,
+  Search, ChevronRight, ChevronLeft, BookOpen,
 } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
-
-type Topico = {
-  id: string;
-  slug: string;
-  titulo: string;
-  descricao_curta: string | null;
-  duracao_estimada_min: number | null;
-  video: { id: string } | null;
-  artigo: { id: string } | null;
-};
+import { cascata } from "@/lib/motion";
 
 type Props = {
   cursoSlug: string;
@@ -32,7 +24,8 @@ type Props = {
   areaDescricao?: string | null;
   capaUrl?: string | null;
   capaUrlLight?: string | null;
-  topicos: Topico[];
+  topicos: TemaDoCard[];
+  statusTopicos: Record<string, StatusTopico | null>;
   accentColor: string;
 };
 
@@ -47,6 +40,7 @@ export function AreaTopicos({
   capaUrl,
   capaUrlLight,
   topicos,
+  statusTopicos,
   accentColor,
 }: Props) {
   const [isLight, setIsLight] = useState(false);
@@ -72,6 +66,7 @@ export function AreaTopicos({
 
   const basePath = `/cursos/${cursoSlug}/${disciplinaSlug}/${areaSlug}`;
   const firstTopico = topicos[0];
+  const resumo = resumoProgresso(topicos, statusTopicos);
 
   return (
     <div>
@@ -120,7 +115,7 @@ export function AreaTopicos({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar..."
-                  className="w-full rounded-md border py-1.5 pl-3 pr-7 text-xs outline-none transition-colors"
+                  className="canto-pilula w-full rounded-md border py-1.5 pl-4 pr-7 text-xs outline-none transition-colors"
                   style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)", color: "var(--text-primary)" }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
                   onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
@@ -147,10 +142,10 @@ export function AreaTopicos({
             <Link
               key={t.id}
               href={`${basePath}/${t.slug}`}
-              className="flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors hover:bg-[var(--bg-elevated)] group"
+              className="canto-pilula flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors hover:bg-[var(--bg-elevated)] group"
               style={{ color: "var(--text-secondary)" }}
             >
-              <Circle className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--text-muted)" }} />
+              <AnelProgresso completos={statusTopicos[t.id] === "completa" ? 1 : 0} total={1} cor={accentColor} />
               <span className="truncate group-hover:text-[var(--text-primary)] transition-colors">{t.titulo}</span>
             </Link>
           ))}
@@ -163,7 +158,7 @@ export function AreaTopicos({
         >
           {/* Título da área */}
           {!search && (
-            <h1 className="text-2xl font-bold mb-6" style={{ color: accentColor }}>
+            <h1 className="entra text-2xl font-bold mb-6" style={{ color: accentColor, ...cascata(1) }}>
               {areaNome}
             </h1>
           )}
@@ -175,7 +170,7 @@ export function AreaTopicos({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar tema..."
-              className="w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm outline-none transition-colors"
+              className="canto-pilula w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm outline-none transition-colors"
               style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)", color: "var(--text-primary)" }}
               onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
               onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
@@ -190,8 +185,10 @@ export function AreaTopicos({
               descricao={areaDescricao ?? firstTopico.descricao_curta}
               capa={capaDisplay ?? null}
               capaAlt={areaNome}
-              totalTemas={topicos.length}
-              href={`${basePath}/${firstTopico.slug}`}
+              completos={resumo.completos}
+              total={resumo.total}
+              acao={resumo.acao}
+              href={`${basePath}/${(resumo.proximo ?? firstTopico).slug}`}
               accentColor={accentColor}
             />
           )}
@@ -211,62 +208,16 @@ export function AreaTopicos({
           ) : (
             <div className="flex flex-col gap-2">
               {filtered.map((topico) => (
-                <Link
+                <TemaCard
                   key={topico.id}
+                  tema={topico}
+                  numero={topicos.indexOf(topico) + 1}
                   href={`${basePath}/${topico.slug}`}
-                  className="group flex items-center gap-3 px-4 py-3.5 rounded-xl transition-colors hover:bg-[var(--bg-elevated)] no-underline"
-                  style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
-                >
-                  {/* Ícone de progresso */}
-                  <Circle className="shrink-0 h-5 w-5" style={{ color: "var(--border)" }} />
-
-                  {/* Info */}
-                  <div className="min-w-0 flex-1">
-                    <span className="font-medium text-sm truncate block" style={{ color: "var(--accent)" }}>
-                      {topico.titulo}
-                    </span>
-                    {topico.descricao_curta && (
-                      <p className="text-xs mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>
-                        {topico.descricao_curta}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Badges + botão — desktop; seta — mobile */}
-                  {isMobile ? (
-                    <ChevronRight className="shrink-0 h-4 w-4" style={{ color: "var(--text-muted)" }} />
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {topico.video && (
-                          <span
-                            className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded"
-                            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)" }}
-                          >
-                            <PlayCircle className="h-3 w-3" />
-                            Video
-                          </span>
-                        )}
-                        {topico.artigo && (
-                          <span
-                            className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded"
-                            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)" }}
-                          >
-                            <FileText className="h-3 w-3" />
-                            Artículo
-                          </span>
-                        )}
-                        {topico.duracao_estimada_min && (
-                          <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
-                            <Clock className="h-3 w-3" />
-                            {topico.duracao_estimada_min} min
-                          </span>
-                        )}
-                      </div>
-                      <EstudiarBtn accentColor={accentColor} />
-                    </>
-                  )}
-                </Link>
+                  status={statusTopicos[topico.id]}
+                  accentColor={accentColor}
+                  isMobile={isMobile}
+                  ordem={topicos.indexOf(topico) + 3}
+                />
               ))}
             </div>
           )}

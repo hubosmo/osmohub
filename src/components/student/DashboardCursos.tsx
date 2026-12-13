@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
@@ -50,16 +51,16 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
         }
       `}</style>
 
-      <div className="dc-header flex items-center justify-between mb-5">
+      <div className="dc-header entra flex items-center justify-between mb-5" style={{ "--ordem": 3 } as CSSProperties}>
         <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>
           {nomeDoNivel("curso", { plural: true })} disponibles
         </h2>
         <Link
           href="/cursos"
-          className="flex items-center gap-1 text-sm font-medium"
+          className="group flex items-center gap-1 text-sm font-medium"
           style={{ color: "var(--accent)" }}
         >
-          Ver todos <ChevronRight className="h-4 w-4" />
+          Ver todos <ChevronRight className="h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
         </Link>
       </div>
 
@@ -70,12 +71,14 @@ export function DashboardCursos({ cursos }: { cursos: Curso[] }) {
             <Link
               key={curso.id}
               href={`/cursos/${curso.slug}`}
-              className="dc-card group flex flex-col rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1.5"
+              data-som="cartao"
+              className="dc-card entra group flex flex-col rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1.5"
               style={{
                 border: "1px solid var(--border)",
                 backgroundColor: "var(--bg-surface)",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
-              }}
+                "--ordem": 4 + Math.min(i, 6),
+              } as CSSProperties}
             >
               {/* Capa — proporção natural da imagem */}
               <div className="relative w-full overflow-hidden">

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useIsClient } from "@/hooks/useIsClient";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -10,8 +10,13 @@ import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import type { LastTopicData } from "./LastTopicTracker";
 import { CapaReflexo } from "./CapaReflexo";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { StatusBadge } from "./StatusBadge";
+import type { ProgressoContinuar } from "@/lib/progresso";
 
-export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | null }) {
+type DadosContinuar = LastTopicData & { progresso?: ProgressoContinuar };
+
+// Card do último tema visto. O progresso só vem do servidor; o localStorage é o reserva sem ele.
+export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | null }) {
   const isClient = useIsClient();
   const [rawLocal] = useLocalStorageValue("osmo_last_topic");
   const { theme } = useTheme();
@@ -19,7 +24,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
   const isMobile = useIsMobile();
 
   // Só usa localStorage se o servidor não trouxe dados
-  const topic = useMemo<LastTopicData | null>(() => {
+  const topic = useMemo<DadosContinuar | null>(() => {
     if (serverData) return serverData;
     if (!rawLocal) return null;
     try {
@@ -53,7 +58,8 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
         </div>
         <Link
           href="/cursos"
-          className="shrink-0 px-4 py-2 rounded-lg text-xs font-bold text-white uppercase tracking-wide transition-colors"
+          data-som="clique"
+          className="btn-capa shrink-0 px-4 py-2 rounded-lg text-xs font-bold text-white uppercase tracking-wide transition-colors"
           style={{ backgroundColor: "var(--accent)" }}
         >
           Explorar
@@ -64,68 +70,102 @@ export function ContinuarUnidad({ serverData }: { serverData?: LastTopicData | n
 
   const src = (!isDark && topic.thumbnailLight) ? topic.thumbnailLight : topic.thumbnail;
 
-  return (
-    <div
-      className="group rounded-xl border overflow-hidden flex"
-      style={{ ...VIDRO_FOSCO, borderColor: "var(--border)", minHeight: 96 }}
-    >
-      {/* Imagem — ocupa toda a altura à esquerda. As capas de área são quadradas: no celular a caixa tem a
-          largura da altura mínima do card (96px), para a capa aparecer inteira em vez de cortada nas laterais */}
-      <div className="relative shrink-0 overflow-hidden" style={{ width: isMobile ? 96 : 128, backgroundColor: "var(--bg-elevated)" }}>
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="h-full w-full flex items-center justify-center">
-            <BookOpen className="h-7 w-7" style={{ color: "var(--text-muted)" }} />
-          </div>
-        )}
-        <CapaReflexo />
-      </div>
+  const { progresso } = topic;
+  const siguiente = progresso?.siguiente ?? null;
+  const destino = siguiente?.path ?? topic.path;
+  const acao = progresso?.status !== "completa" ? "Continuar" : siguiente ? "Siguiente tema" : "Repasar";
 
-      {/* Lado direito: dois blocos empilhados */}
-      <div className="flex flex-col flex-1 min-w-0">
-        {/* Bloco 1: breadcrumb */}
+  const rodape = (
+    <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        {!!progresso?.total && (
+          <>
+            <div className="flex-1 max-w-64 rounded-full overflow-hidden" style={{ height: 6, backgroundColor: "var(--bg-elevated)" }}>
+              <div className="barra-enche h-full rounded-full" style={{ width: `${(progresso.completos / progresso.total) * 100}%`, backgroundColor: "var(--accent)" }} />
+            </div>
+            <span className="truncate text-[11px] tabular-nums" style={{ color: "var(--text-secondary)" }}>
+              {topic.disciplinaNome}: {progresso.completos} de {progresso.total} tema{progresso.total !== 1 ? "s" : ""}
+            </span>
+          </>
+        )}
+      </div>
+      <span
+        data-som="clique"
+        className="btn-capa shrink-0 flex items-center gap-1 px-4 py-2 rounded-lg text-[11px] font-bold text-white uppercase tracking-wide transition-opacity group-hover:opacity-90"
+        style={{ backgroundColor: "var(--accent)" }}
+      >
+        {acao}
+        <ChevronRight className="h-3.5 w-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+      </span>
+    </div>
+  );
+
+  return (
+    <Link
+      href={destino}
+      data-som="cartao"
+      className="group block rounded-xl border overflow-hidden no-underline transition-colors border-[var(--border)] hover:border-[var(--accent)]"
+      style={VIDRO_FOSCO}
+    >
+      <div className="flex" style={{ minHeight: isMobile ? undefined : 168 }}>
+        {/* As capas de área são quadradas: a caixa também, para a capa aparecer inteira */}
         <div
-          className="flex items-center gap-1 px-3 py-2 border-b text-[10px] shrink-0"
-          style={{ backgroundColor: "color-mix(in srgb, var(--bg-elevated) 60%, transparent)", borderColor: "var(--border)", color: "var(--text-muted)" }}
+          className={`relative shrink-0 overflow-hidden ${isMobile ? "m-3 mr-0 rounded-lg self-start" : ""}`}
+          style={{ width: isMobile ? 96 : 168, height: isMobile ? 96 : undefined, backgroundColor: "var(--bg-elevated)" }}
         >
-          <span className="truncate">{topic.areaNome}</span>
-          <span>›</span>
-          <span className="font-semibold truncate" style={{ color: "var(--accent)" }}>
-            {topic.disciplinaNome}
-          </span>
+          {src ? (
+            // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
+            <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center">
+              <BookOpen className="h-7 w-7" style={{ color: "var(--text-muted)" }} />
+            </div>
+          )}
+          <CapaReflexo />
         </div>
 
-        {/* Bloco 2: título + descrição + botão */}
-        <div className="flex items-center gap-2 px-3 py-2.5 flex-1">
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--accent)" }}>
-              {topic.titulo}
+        <div className="flex flex-col justify-between gap-3 flex-1 min-w-0 p-3 sm:p-4">
+          <div>
+            <p className="truncate text-[11px]" style={{ color: "var(--text-secondary)" }}>
+              {topic.cursoNome} › {topic.disciplinaNome} › {topic.areaNome}
             </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+              <p className="text-sm sm:text-base font-bold leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
+                {topic.titulo}
+              </p>
+              {progresso?.status && (
+                <span className={progresso.status === "completa" ? "inline-flex selo-salta" : "inline-flex"}>
+                  <StatusBadge status={progresso.status} compacto />
+                </span>
+              )}
+            </div>
             {topic.descricao && (
-              <p className="text-[10px] mt-0.5 line-clamp-1 hidden sm:block" style={{ color: "var(--text-muted)" }}>
+              <p className="text-xs mt-1 line-clamp-1 hidden sm:block" style={{ color: "var(--text-secondary)" }}>
                 {topic.descricao}
               </p>
             )}
+            {siguiente ? (
+              <p className="text-xs mt-2 line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+                Sigue: <strong style={{ color: "var(--text-primary)" }}>{siguiente.titulo}</strong>
+              </p>
+            ) : progresso?.status === "em-progresso" && progresso.falta.length > 0 ? (
+              <p className="text-xs mt-2 line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+                Te falta: {progresso.falta.map((f) => f.charAt(0).toLowerCase() + f.slice(1)).join(" y ")}
+              </p>
+            ) : null}
           </div>
-          <Link
-            href={topic.path}
-            className="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white uppercase tracking-wide transition-opacity hover:opacity-90"
-            style={{ backgroundColor: "var(--accent)" }}
-          >
-            Continuar
-          </Link>
+          {!isMobile && rodape}
         </div>
       </div>
-    </div>
+      {isMobile && <div className="px-3 pb-3">{rodape}</div>}
+    </Link>
   );
 }
 
 function ContinuarSkeleton() {
   return (
     <div
-      className="rounded-xl border h-[100px] animate-pulse"
+      className="rounded-xl border h-[168px] animate-pulse"
       style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
     />
   );

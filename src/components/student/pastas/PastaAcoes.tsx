@@ -19,7 +19,7 @@ interface PastaAcoesProps {
   voltarPara?: string;
 }
 
-const BOTAO = "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80";
+const BOTAO = "btn-capa inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80";
 const ITEM_MENU = "flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--bg-elevated)]";
 
 export function PastaAcoes({ pastaId, nome, descricao, niveis, variante = "botoes", voltarPara }: PastaAcoesProps) {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ThemeAwareCapa } from "@/components/student/ThemeAwareCapa";
 import { CapaPastaPadrao } from "./CapaPastaPadrao";
 import { CapaReflexo } from "@/components/student/CapaReflexo";
+import { cascata } from "@/lib/motion";
 
 interface PastaCardProps {
   href: string;
@@ -41,8 +42,9 @@ export function PastaCard({ href, nome, descricao, subpastas, temas, variante, m
       <ComMenu menu={menu}>
       <Link
         href={href}
-        className="group relative block aspect-[3/4] overflow-hidden rounded-2xl transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
-        style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
+        data-som="cartao"
+        className="entra group relative block aspect-[3/4] overflow-hidden rounded-2xl transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
+        style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", ...cascata(ordem) }}
       >
         <ThemeAwareCapa
           capaUrlDark="/capa-mi-plan-escuro.png"
@@ -72,8 +74,9 @@ export function PastaCard({ href, nome, descricao, subpastas, temas, variante, m
     <ComMenu menu={menu}>
     <Link
       href={href}
-      className="group flex rounded-xl overflow-hidden transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
-      style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
+      data-som="cartao"
+      className="entra group flex rounded-xl overflow-hidden transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
+      style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", ...cascata(ordem) }}
     >
       <CapaPastaPadrao className="shrink-0" iconSize={28} />
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 px-4 py-3">

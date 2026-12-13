@@ -4,6 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import { Trophy, X } from "lucide-react";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { PONTUACAO_APROVACAO } from "@/lib/progresso";
+import { tocarSom } from "@/lib/sons";
 import { useUser } from "@/components/providers/UserProvider";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
@@ -107,6 +108,14 @@ export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, on
   const ringColor     = pct >= PONTUACAO_APROVACAO ? "var(--success)" : "var(--error)";
   const phrase        = PHRASES[getPhraseKey(pct)];
 
+  // Fanfarra da aprovação, uma vez só (o ref segura a repetição do modo estrito)
+  const tocou = useRef(false);
+  useEffect(() => {
+    if (tocou.current || pct < PONTUACAO_APROVACAO) return;
+    tocou.current = true;
+    tocarSom("aprovado");
+  }, [pct]);
+
   return (
     <div
       className={`min-h-screen flex flex-col items-center justify-center px-4 relative overflow-hidden ${isMobile ? "py-6" : "py-12"}`}
@@ -208,7 +217,8 @@ export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, on
         <div className="flex flex-col gap-2">
           <button
             onClick={onRetry}
-            className={`w-full rounded-xl font-bold text-sm text-white ${isMobile ? "py-2.5" : "py-3"} transition-opacity hover:opacity-90`}
+            data-som="clique"
+            className={`btn-capa w-full rounded-xl font-bold text-sm text-white ${isMobile ? "py-2.5" : "py-3"} transition-opacity hover:opacity-90`}
             style={{ backgroundColor: "var(--accent)" }}
           >
             Volver a intentar

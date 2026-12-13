@@ -43,3 +43,26 @@ export const ROTULO_STATUS: Record<StatusTopico, string> = {
   "em-progresso": "En progreso",
   "completa": "Completa",
 };
+
+// Progresso de um grupo de temas (área ou UP). Só entram na conta os temas com alguma parte mensurável, senão o
+// aluno nunca chegaria a 100 %. `proximo` é o primeiro tema ainda não concluído (ou o primeiro, se já acabou).
+export function resumoProgresso<T extends { id: string }>(topicos: T[], status: Record<string, StatusTopico | null>) {
+  const medidos = topicos.filter((t) => status[t.id]);
+  const completos = medidos.filter((t) => status[t.id] === "completa").length;
+  const comecou = medidos.some((t) => status[t.id] !== "incompleta");
+  const pendente = medidos.find((t) => status[t.id] !== "completa");
+  const acao = !comecou ? "Comenzar" : pendente ? "Continuar" : "Repasar";
+  return { completos, total: medidos.length, proximo: pendente ?? topicos[0], acao };
+}
+
+// Situação do último tema visto, para o card "Continúa donde lo dejaste" do painel
+export type ProgressoContinuar = {
+  status: StatusTopico | null;
+  // Textos do que ainda falta para concluir o tema (os mesmos da página do tema)
+  falta: string[];
+  // Temas concluídos na UP do último tema
+  completos: number;
+  total: number;
+  // Preenchido só quando o último tema já foi concluído e ainda há outro pendente na UP
+  siguiente: { titulo: string; path: string } | null;
+};

@@ -154,6 +154,7 @@ export function QuizPlayingPhase({
         {/* Questão a entrar */}
         <div
           key={`enter-${q.id}`}
+          data-som="nenhum"
           className={`flex items-center justify-center px-4 py-6 w-full ${isMobile ? "max-w-2xl" : "max-w-5xl"} mx-auto`}
           style={{
             animation: prevQ ? "quiz-slide-in 0.28s cubic-bezier(0.4,0,0.2,1) both" : undefined,

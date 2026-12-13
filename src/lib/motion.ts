@@ -1,4 +1,5 @@
 import type { Variants, Transition } from "framer-motion";
+import type { CSSProperties } from "react";
 
 // ── Transições de tempo ────────────────────────────────────────────────────────
 
@@ -87,3 +88,8 @@ export const LIST_ITEM: Variants = {
 export const ACCORDION_OPEN  = { height: "auto" as const, opacity: 1 };
 export const ACCORDION_CLOSE = { height: 0, opacity: 0 };
 export const ACCORDION_STYLE = { overflow: "hidden" } as const;
+
+// ── Entrada em cascata por CSS (classe .entra em globals.css) ──────────────────
+
+// Posição do elemento na fila. Limitada, para listas longas não demorarem a aparecer.
+export const cascata = (ordem: number) => ({ "--ordem": Math.min(ordem, 8) }) as CSSProperties;

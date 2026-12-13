@@ -8,7 +8,7 @@ export function DashboardWelcome() {
   return (
     <h1 className="text-3xl font-light text-center" style={{ color: "var(--text-primary)" }}>
       ¡Bienvenido de nuevo,{" "}
-      <span className="font-bold">{userName}</span>!
+      <span className="font-bold marca-nome">{userName}</span>!
     </h1>
   );
 }

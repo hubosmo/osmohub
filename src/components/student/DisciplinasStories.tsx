@@ -3,6 +3,7 @@ import { BookOpen } from "lucide-react";
 import { ThemeAwareCapa } from "./ThemeAwareCapa";
 import { CapaReflexo } from "./CapaReflexo";
 import { nomeDoNivel } from "@/lib/brand";
+import { cascata } from "@/lib/motion";
 
 type Disciplina = {
   id: string;
@@ -39,8 +40,9 @@ export function DisciplinasStories({ cursoSlug, accentColor, disciplinas }: {
             key={disciplina.id}
             href={`/cursos/${cursoSlug}/${disciplina.slug}`}
             aria-label={disciplina.nome}
-            className="group relative block snap-start overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1.5"
-            style={{ aspectRatio: "9/16", border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
+            data-som="cartao"
+            className="entra group relative block snap-start overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1.5"
+            style={{ aspectRatio: "9/16", border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", ...cascata(i + 1) }}
           >
             {temVertical ? (
               <ThemeAwareCapa

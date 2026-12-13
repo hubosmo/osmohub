@@ -17,7 +17,7 @@ export function AuthGoogleOption({ label }: { label: string }) {
 
       <button
         type="button"
-        className="w-full flex items-center justify-center gap-3 rounded-lg py-3 text-sm font-semibold border transition-all hover:brightness-95 active:scale-[0.98]"
+        className="btn-capa w-full flex items-center justify-center gap-3 rounded-lg py-3 text-sm font-semibold border transition-all hover:brightness-95 active:scale-[0.98]"
         style={{
           backgroundColor: "transparent",
           borderColor: dividerColor,

@@ -407,6 +407,7 @@ export function TopicTour({ incluirAtlas3d = false }: { incluirAtlas3d?: boolean
         }}>
           {step > 0 && (
             <button
+              className="btn-capa"
               onClick={() => goTo(step - 1)}
               style={{
                 fontSize: isMobile ? 13 : 11,
@@ -430,6 +431,7 @@ export function TopicTour({ incluirAtlas3d = false }: { incluirAtlas3d?: boolean
           )}
 
           <button
+            className="btn-capa"
             onClick={() => isLast ? dismiss() : goTo(step + 1)}
             style={{
               flex: 1,

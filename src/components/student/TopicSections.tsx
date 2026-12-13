@@ -6,6 +6,7 @@ import { TopicVideoSection } from "@/components/student/TopicVideoSection";
 import { TopicAtlasSection, type AtlasBlock } from "@/components/student/TopicAtlasSection";
 import { TopicQuizSection } from "@/components/student/TopicQuizSection";
 import { TopicAtlas3DSection, type ModeloParaAluno } from "@/components/student/TopicAtlas3DSection";
+import { RevelarAoRolar } from "@/components/student/RevelarAoRolar";
 import { ArtigoLidoTracker } from "@/components/student/ArtigoLidoTracker";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
 
@@ -27,7 +28,7 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
   return (
     <div className="flex flex-col gap-12">
       {sections.map((section, idx) => (
-        <section key={section.id} id={section.id} style={{ scrollMarginTop: 60 }}>
+        <RevelarAoRolar key={section.id} id={section.id} style={{ scrollMarginTop: 60 }}>
           {/* Cabeçalho numerado */}
           <div className="flex items-center gap-3 mb-5">
             <div
@@ -36,9 +37,12 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
             >
               {idx + 1}
             </div>
-            <h2 className="text-base font-semibold" style={{ color: "var(--accent)" }}>
-              {section.label}
-            </h2>
+            <div>
+              <h2 className="text-base font-semibold" style={{ color: "var(--accent)" }}>
+                {section.label}
+              </h2>
+              <span aria-hidden="true" className="traco-secao traco-cresce block mt-1 rounded-full" style={{ backgroundColor: "var(--accent)" }} />
+            </div>
           </div>
 
           {/* Conteúdo — IDs prefixados com "-tour" para o TopicTour não conflitar com os IDs de âncora das seções */}
@@ -73,7 +77,7 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
             ].sort((a, b) => a.ordem - b.ordem);
             return <TopicAtlasSection blocks={allBlocks} firstItemId="atlas-tour" />;
           })()}
-        </section>
+        </RevelarAoRolar>
       ))}
     </div>
   );

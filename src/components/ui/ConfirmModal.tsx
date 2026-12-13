@@ -36,7 +36,7 @@ export function ConfirmModal({ open, message, onConfirm, onCancel, isPending }: 
           type="button"
           onClick={onCancel}
           disabled={isPending}
-          className="flex-1 py-2.5 rounded-xl text-sm font-medium transition-opacity disabled:opacity-50"
+          className="btn-capa flex-1 py-2.5 rounded-xl text-sm font-medium transition-opacity disabled:opacity-50"
           style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
         >
           Cancelar
@@ -45,7 +45,7 @@ export function ConfirmModal({ open, message, onConfirm, onCancel, isPending }: 
           type="button"
           onClick={onConfirm}
           disabled={isPending}
-          className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-70"
+          className="btn-capa flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-70"
           style={{ backgroundColor: "var(--error)" }}
         >
           {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

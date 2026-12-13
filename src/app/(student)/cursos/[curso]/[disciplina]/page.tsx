@@ -4,6 +4,9 @@ import { DisciplinaAreas } from "@/components/student/DisciplinaAreas";
 import { SituacionProblema } from "@/components/student/SituacionProblema";
 import { MARCA } from "@/lib/brand";
 import { textoSemHtml } from "@/lib/utils";
+import { getSessionUser } from "@/lib/auth/session";
+import { getStatusDosTopicos } from "@/lib/db/progresso";
+import type { StatusTopico } from "@/lib/progresso";
 
 interface PageProps {
   params: Promise<{ curso: string; disciplina: string }>;
@@ -19,6 +22,12 @@ export default async function DisciplinaPage({ params }: PageProps) {
     ? disciplina.descricao
     : null;
 
+  const user = await getSessionUser();
+  const temaIds = disciplina.areas.flatMap((a) => a.topicos.map((t) => t.id));
+  const statusTopicos: Record<string, StatusTopico | null> = user
+    ? await getStatusDosTopicos(user.id, temaIds).catch(() => ({}))
+    : {};
+
   return (
     <div className="-mx-4 lg:-mx-8 -mt-6">
       <DisciplinaAreas
@@ -28,6 +37,7 @@ export default async function DisciplinaPage({ params }: PageProps) {
         disciplinaNome={disciplina.nome}
         accentColor={disciplina.cor_destaque ?? "var(--accent)"}
         areas={disciplina.areas}
+        statusTopicos={statusTopicos}
         destaque={situacao ? <SituacionProblema texto={situacao} /> : undefined}
       />
     </div>

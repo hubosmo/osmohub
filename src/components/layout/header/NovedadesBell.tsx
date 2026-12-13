@@ -31,7 +31,7 @@ export function NovedadesBell({ resumen, tamanho = "sm", conTexto = false }: { r
     <div className="relative">
       <button
         onClick={() => setAbierto((v) => !v)}
-        className={`flex items-center justify-center rounded-lg transition-colors ${
+        className={`canto-pilula flex items-center justify-center rounded-lg transition-colors ${
           conTexto ? "h-7 gap-1.5 px-2 text-xs font-medium hover:bg-bg-subtle" : tamanho === "md" ? "h-9 w-9" : "h-7 w-7"
         }`}
         style={{ color: conTexto ? "var(--text-secondary)" : "var(--text-muted)" }}

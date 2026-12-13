@@ -43,6 +43,30 @@ export function TopicSidebarNav({ sections }: Props) {
 
   const isActive = (id: string) => activeId === id;
 
+  const listaRef = useRef<HTMLDivElement>(null);
+  const destaqueRef = useRef<HTMLSpanElement>(null);
+
+  // Escreve direto no DOM: a posição vem do botão ativo e a transição faz o destaque deslizar
+  useEffect(() => {
+    const lista = listaRef.current;
+    const destaque = destaqueRef.current;
+    if (!lista || !destaque) return;
+
+    function posicionar() {
+      const botao = lista?.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!destaque) return;
+      destaque.style.opacity = botao ? "1" : "0";
+      if (!botao) return;
+      destaque.style.translate = `0 ${botao.offsetTop}px`;
+      destaque.style.height = `${botao.offsetHeight}px`;
+    }
+
+    posicionar();
+    const tamanho = new ResizeObserver(posicionar);
+    tamanho.observe(lista);
+    return () => tamanho.disconnect();
+  }, [activeId]);
+
   function scrollTo(id: string) {
     // Lock scroll-event updates for the duration of the smooth scroll
     // so the optimistic highlight doesn't flicker mid-animation.
@@ -61,16 +85,23 @@ export function TopicSidebarNav({ sections }: Props) {
   }
 
   return (
-    <>
+    <div ref={listaRef} className="relative flex flex-col gap-0.5">
+      <span
+        ref={destaqueRef}
+        aria-hidden="true"
+        className="canto-pilula pointer-events-none absolute inset-x-0 top-0 rounded-md opacity-0 motion-safe:transition-[translate,height,opacity] motion-safe:duration-300"
+        style={{ backgroundColor: "color-mix(in srgb, var(--accent) 10%, transparent)" }}
+      />
+
       {sections.map((s) => (
         <button
           key={s.id}
           type="button"
           onClick={() => scrollTo(s.id)}
-          className="flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
+          aria-current={isActive(s.id)}
+          className="canto-pilula relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
           style={{
             color: isActive(s.id) ? "var(--accent)" : "var(--text-secondary)",
-            backgroundColor: isActive(s.id) ? "color-mix(in srgb, var(--accent) 10%, transparent)" : "transparent",
             fontWeight: isActive(s.id) ? 600 : 400,
           }}
         >
@@ -89,10 +120,10 @@ export function TopicSidebarNav({ sections }: Props) {
       <button
         type="button"
         onClick={() => scrollTo("continua")}
-        className="flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
+        aria-current={isActive("continua")}
+        className="canto-pilula relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
         style={{
           color: isActive("continua") ? "var(--accent)" : "var(--text-secondary)",
-          backgroundColor: isActive("continua") ? "color-mix(in srgb, var(--accent) 10%, transparent)" : "transparent",
           fontWeight: isActive("continua") ? 600 : 400,
         }}
       >
@@ -102,6 +133,6 @@ export function TopicSidebarNav({ sections }: Props) {
         />
         Continúa tu aprendizaje
       </button>
-    </>
+    </div>
   );
 }

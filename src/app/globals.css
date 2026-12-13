@@ -636,4 +636,67 @@ html[data-splash="visto"] .osmo-splash {
   background: linear-gradient(transparent 64%, color-mix(in srgb, var(--accent) 45%, transparent) 64%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  background-repeat: no-repeat;
+}
+
+/* Animações das telas do aluno. Todas usam `backwards`: depois de entrar, o elemento volta ao estilo normal
+   (o hover continua funcionando). Com "reduzir movimento" ligado nada anima. */
+.busca-campo {
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, box-shadow 0.2s, translate 0.2s;
+}
+.busca-campo:focus-within,
+.busca-campo[data-aberto="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.busca-campo > svg { color: var(--text-muted); transition: color 0.2s; }
+.busca-campo:focus-within > svg { color: var(--accent); }
+.marca-nome {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 55%, transparent))
+    no-repeat 0 88% / 100% 0.22em;
+}
+@keyframes entra { from { opacity: 0; translate: 0 14px; } }
+@keyframes marca-desenha { from { background-size: 0% 0.22em; } }
+@keyframes barra-enche { from { width: 0; } }
+@keyframes marca-texto { from { background-size: 0% 100%; } }
+@keyframes traco-cresce { from { width: 0; } }
+@keyframes anel-enche { from { stroke-dasharray: 0 100; } }
+@keyframes selo-salta { 0% { opacity: 0; scale: 0.5; } 70% { scale: 1.12; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Cascata: cada bloco define --ordem */
+  .entra { animation: entra 0.4s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--ordem, 0) * 60ms) backwards; }
+  .marca-nome  { animation: marca-desenha 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
+  .barra-enche { animation: barra-enche 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
+  .selo-salta  { animation: selo-salta 0.45s cubic-bezier(0.23, 1, 0.32, 1) 0.8s backwards; }
+  .busca-campo:focus-within { translate: 0 -2px; }
+  .traco-cresce { animation: traco-cresce 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.35s backwards; }
+  .anel-enche   { animation: anel-enche 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
+  .situacion-texto strong { animation: marca-texto 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.5s backwards; }
+}
+
+/* Botões no estilo das capas da Oxígeno: pílula e fonte New Era Casual. O !important vence estilos em linha
+   (ex.: TopicTour). .btn-capa-solto: botão que na Osmo ocupa o rodapé do card e aqui fica solto, com margem. */
+:root[data-brand="oxigeno"] .btn-capa {
+  border-radius: 9999px !important;
+  font-family: var(--font-capa), var(--font-sans), sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+}
+:root[data-brand="oxigeno"] .btn-capa-solto {
+  width: calc(100% - 1.5rem);
+  margin: 0.75rem;
+}
+
+/* Menus e campos de busca em pílula (Oxígeno), como os botões. A barrinha lateral do item ativo não cabe na pílula. */
+:root[data-brand="oxigeno"] .canto-pilula { border-radius: 9999px !important; }
+:root[data-brand="oxigeno"] .traco-lateral { display: none; }
+
+/* Página do tema: seções que surgem ao rolar (RevelarAoRolar) e o traço sob o título de cada uma */
+.traco-secao { width: 2.5rem; height: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .revela { transition: opacity 0.5s ease, translate 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
+  .revela[data-revelar] { opacity: 0; translate: 0 20px; }
+  .traco-secao { transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.25s; }
+  .revela[data-revelar] .traco-secao { width: 0; }
 }
