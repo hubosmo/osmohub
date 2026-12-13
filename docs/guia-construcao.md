@@ -127,6 +127,8 @@
 
 ## Fase 6 — Simulações
 
+- [x] `/simulaciones` com a tela «muy pronto», para o link do menu não cair em 404
+
 - [ ] Componente base `SimulacaoWrapper.tsx` (carrega tipo e renderiza)
 - [ ] `DragAndDrop.tsx` — arrastar para categorias
 - [ ] `Matching.tsx` — conectar pares
@@ -365,6 +367,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [ ] Animações de entrada no painel e nas telas do aluno: falta testar
 - [ ] Página da UP: porcentagem de conclusão da UP e ✓ nas áreas concluídas: falta testar
 - [ ] Página do tema: seções surgindo ao rolar, barra de leitura, destaque deslizante no menu e traço nos títulos: falta testar
+- [ ] Telas sem conteúdo com a identidade das capas (`EstadoVazio`): falta testar
 - [ ] Fundo próprio por disciplina, com desfoque (ADR 0021): código pronto e migration aplicada nos dois bancos; falta testar
 - [ ] Fundo próprio por área (ADR 0021): código pronto e migration aplicada nos dois bancos; falta testar
 - [ ] UPs em lista ou stories, com capa vertical (ADR 0023): código pronto e migration aplicada nos dois bancos; falta testar
@@ -376,3 +379,25 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [ ] Testar cada e-mail (confirmação, nova senha, troca de e-mail)
 - [x] Projeto na Vercel (https://oxigeno-black.vercel.app) e PWA com nome, ícone e cores da Oxígeno
 - [ ] Migrar o domínio `oxigenocurso.com` e biblioteca no Bunny da Oxígeno
+
+---
+
+## Fase 13 — Seções próprias no header ([ADR 0027](decisions/0027-secoes-proprias-para-questionarios-atlas-e-simulacoes.md))
+
+### 13.1 Cuestionarios
+- [ ] Lista `/cuestionarios` com filtro por disciplina, UP e matéria, busca e melhor nota do aluno (implementado, falta testar)
+- [ ] Página do questionário com «Temas relacionados», usando o player que já existe (implementado, falta testar)
+- [ ] Item «Cuestionarios» no header e no menu do celular (implementado, falta testar)
+
+### 13.2 Simulacros
+- [ ] Migration: alcance opcional do questionário (UP ou disciplina), nos dois bancos
+- [ ] Campo «Alcance» no builder do admin; exclusão em cascata trata os simulados
+- [ ] Abas «Simulacros» e «Por tema»
+- [ ] Depois: sortear questões dos questionários dos temas
+
+### 13.3 Atlas 3D
+- [ ] Lista `/atlas-3d` e página do modelo com «Temas relacionados»
+- [ ] Item «Atlas 3D» no header e no menu do celular
+
+### 13.4 Simulaciones
+- [ ] Lista e página da simulação no lugar do «muy pronto» (depende da Fase 6)

@@ -139,6 +139,7 @@ Antes de implementar qualquer módulo novo:
 - [ ] Ler `localStorage` ou `sessionStorage` com `useLocalStorageValue` / `useSessionStorageValue`, nunca `setState` dentro de `useEffect` (ADR 0013)
 - [ ] Nenhuma cor hex nova: só variáveis do tema (ver `docs/design-system.md`); `npm run check:colors` falha se um arquivo ganhar hex
 - [ ] Botão de ação com carregamento usa `LoadingButton`; modal usa `ui/Modal` (nunca `fixed inset-0` à mão); imagens em slide usam `useImagePreload`
+- [ ] Tela do aluno nova: botão com `.btn-capa`, card clicável com `data-som="cartao"`, sem conteúdo com `EstadoVazio` (design system, seção 5)
 - [ ] Nada reimplementado que já exista em `components/ui/`, `hooks/` ou `lib/`
 - [ ] Parâmetro de URL usado como destino de redirect passa por `safeInternalPath`
 - [ ] Server action nova em `lib/actions/` começa com `await requireAdmin();` (ou, se for pública, entra na lista de `scripts/check-admin-actions.mjs` com justificativa). Nunca confiar em ID de usuário vindo do cliente: obter da sessão

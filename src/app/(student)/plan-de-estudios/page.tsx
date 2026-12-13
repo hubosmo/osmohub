@@ -8,6 +8,7 @@ import { PlanoShell } from "@/components/student/pastas/PlanoShell";
 import { PastaCard } from "@/components/student/pastas/PastaCard";
 import { NuevaPastaCard } from "@/components/student/pastas/NuevaPastaCard";
 import { PastaAcoes } from "@/components/student/pastas/PastaAcoes";
+import { EstadoVazio } from "@/components/student/EstadoVazio";
 
 export const metadata: Metadata = { title: "Mi plan" };
 
@@ -26,10 +27,7 @@ export default async function PlanDeEstudiosPage() {
       </p>
 
       {raiz.length === 0 && (
-        <div className="flex flex-col items-center py-10 text-center">
-          <FolderOpen className="h-10 w-10 mb-3 opacity-25" style={{ color: "var(--text-muted)" }} aria-hidden="true" />
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>Aún no tienes carpetas. Crea la primera.</p>
-        </div>
+        <EstadoVazio compacto selo={["tu", "plan"]} icone={FolderOpen} texto="Aún no tienes carpetas. Crea la primera." />
       )}
 
       <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>

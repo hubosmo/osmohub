@@ -11,12 +11,13 @@ import { resumoProgresso, type StatusTopico } from "@/lib/progresso";
 import Link from "next/link";
 import { nomeDoNivel, MARCA } from "@/lib/brand";
 import {
-  Search, ChevronRight, ChevronLeft, BookOpen,
+  Search, ChevronRight, ChevronLeft,
 } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { FundoDeTela } from "./FundoDeTela";
 import type { DadosFundo } from "@/lib/fundos";
 import { cascata } from "@/lib/motion";
+import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 
 type Area = DadosFundo & {
   id: string;
@@ -83,6 +84,8 @@ export function DisciplinaAreas({
   const resumo = resumoProgresso(selectedArea?.topicos ?? [], statusTopicos);
   const resumoUP = resumoProgresso(areas.flatMap((a) => a.topicos), statusTopicos);
   const temAreaVazia = areas.some((a) => a.topicos.length === 0);
+  // Saída oferecida quando a área escolhida ainda não tem temas
+  const areaComTemas = areas.find((a) => a.topicos.length > 0);
 
   return (
     <div>
@@ -265,22 +268,43 @@ export function DisciplinaAreas({
             />
           )}
 
+          {areas.length === 0 && (
+            <EstadoVazio
+              selo={["muy", "pronto"]} cor={accentColor}
+              texto={`Estamos preparando el contenido de ${disciplinaNome}.`}
+              acao={<Link href={`/cursos/${cursoSlug}`} className={CLASSE_ACAO_VAZIO}>Volver a {cursoNome}</Link>}
+            />
+          )}
+
           {/* Lista de tópicos da unidade selecionada */}
           {selectedArea && (
             <>
-              <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
-                {query
-                  ? `${filteredTopicos.length} resultado${filteredTopicos.length !== 1 ? "s" : ""}`
-                  : `${selectedArea.topicos.length} tema${selectedArea.topicos.length !== 1 ? "s" : ""}`}
-              </p>
+              {(!!query || selectedArea.topicos.length > 0) && (
+                <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
+                  {query
+                    ? `${filteredTopicos.length} resultado${filteredTopicos.length !== 1 ? "s" : ""}`
+                    : `${selectedArea.topicos.length} tema${selectedArea.topicos.length !== 1 ? "s" : ""}`}
+                </p>
+              )}
 
               {filteredTopicos.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-                  <BookOpen className="h-8 w-8" style={{ color: "var(--text-muted)", opacity: 0.4 }} />
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                    {query ? `Sin resultados para "${search}"` : "Sin temas disponibles aún."}
-                  </p>
-                </div>
+                query ? (
+                  <EstadoVazio
+                    key="busca" selo={["sin", "resultados"]} icone={Search} cor={accentColor}
+                    texto={`No encontramos temas con "${search}".`}
+                    acao={<button type="button" onClick={() => setSearch("")} className={CLASSE_ACAO_VAZIO}>Limpiar búsqueda</button>}
+                  />
+                ) : (
+                  <EstadoVazio
+                    key={selectedArea.id} selo={["muy", "pronto"]} cor={accentColor}
+                    texto={`Estamos preparando los temas de ${selectedArea.nome}.`}
+                    acao={areaComTemas && (
+                      <button type="button" onClick={() => setSelectedAreaId(areaComTemas.id)} className={CLASSE_ACAO_VAZIO}>
+                        Ver {areaComTemas.nome}
+                      </button>
+                    )}
+                  />
+                )
               ) : (
                 <div className="flex flex-col gap-2">
                   {filteredTopicos.map((topico) => (

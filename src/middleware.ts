@@ -9,6 +9,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/cursos") ||
     pathname.startsWith("/quizzes") ||
+    pathname.startsWith("/cuestionarios") ||
     pathname.startsWith("/plan-de-estudios") ||
     pathname.startsWith("/novedades") ||
     pathname.startsWith("/simulaciones") ||

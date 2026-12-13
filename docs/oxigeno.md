@@ -66,6 +66,7 @@ Os arquivos `.env*` ficam fora do Git. As chaves da Oxígeno foram coladas num c
 - O logo do topo escreve embaixo do "o₂" o nome do nível que deu a cor (ex. "biología").
 - Título da disciplina como nas capas (`TituloCapa`): nome de cima em minúsculas, o de baixo em maiúsculas, fonte New Era Casual Bold em `src/fonts/` (conferir a licença de uso na web).
 - Logo em contornos (`src/components/brand/oxigeno-contornos.ts`, gerado da fonte New Era Casual Bold), animado em `OxigenoLogo`.
+- Botões de ação em pílula com a fonte das capas; menus e buscas em pílula (ADR 0026).
 - Login: ondas no canto e linha com átomo de oxigênio (`OxigenoDecor.tsx`), véu na tela inteira.
 - Cor por nível: a `cor_destaque` da disciplina, da UP e da área substitui `--accent`; vale a mais específica (área > UP > disciplina), inclusive dentro dos temas.
 

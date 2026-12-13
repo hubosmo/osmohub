@@ -5,6 +5,8 @@ import { LoadingButton } from "@/components/ui/LoadingButton";
 import { cargarMasNovedades } from "@/lib/actions/novedades";
 import type { NovedadItem as Item } from "@/lib/novedades";
 import { NovedadItem } from "./NovedadItem";
+import { EstadoVazio } from "@/components/student/EstadoVazio";
+import { Bell } from "lucide-react";
 
 // Lista de /novedades: mostra a primeira página vinda do servidor e carrega as seguintes com "Ver más".
 export function NovedadesLista({ inicial, total }: { inicial: Item[]; total: number }) {
@@ -25,7 +27,7 @@ export function NovedadesLista({ inicial, total }: { inicial: Item[]; total: num
   }
 
   if (items.length === 0) {
-    return <p className="py-12 text-center text-sm" style={{ color: "var(--text-muted)" }}>Aún no hay novedades.</p>;
+    return <EstadoVazio selo={["muy", "pronto"]} icone={Bell} texto="Aún no hay novedades." />;
   }
 
   return (

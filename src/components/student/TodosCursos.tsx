@@ -9,6 +9,7 @@ import { MARCA, nomeDoNivel } from "@/lib/brand";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { cascata } from "@/lib/motion";
+import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 
 type Curso = {
   id: string;
@@ -75,28 +76,16 @@ export function TodosCursos({ cursos }: { cursos: Curso[] }) {
       {/* Grid de cursos */}
       <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto">
         {cursos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 gap-3 text-center">
-            <GraduationCap className="h-12 w-12 opacity-20" style={{ color: "var(--text-muted)" }} />
-            <p className="font-semibold" style={{ color: "var(--text-primary)" }}>
-              Sin {nomeDoNivel("curso", { plural: true, minusculo: true })} disponibles
-            </p>
-            <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              {MARCA.niveis.curso.feminino ? "Las" : "Los"} {nomeDoNivel("curso", { plural: true, minusculo: true })} se agregarán próximamente.
-            </p>
-          </div>
+          <EstadoVazio
+            selo={["muy", "pronto"]} icone={GraduationCap}
+            texto={`${MARCA.niveis.curso.feminino ? "Las" : "Los"} ${nomeDoNivel("curso", { plural: true, minusculo: true })} se agregarán próximamente.`}
+          />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 gap-2 text-center">
-            <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              Sin resultados para &ldquo;{search}&rdquo;
-            </p>
-            <button
-              onClick={() => setSearch("")}
-              className="text-xs underline"
-              style={{ color: "var(--accent)" }}
-            >
-              Limpiar búsqueda
-            </button>
-          </div>
+          <EstadoVazio
+            selo={["sin", "resultados"]} icone={Search}
+            texto={`No encontramos nada con "${search}".`}
+            acao={<button type="button" onClick={() => setSearch("")} className={CLASSE_ACAO_VAZIO}>Limpiar búsqueda</button>}
+          />
         ) : (
           <div
             className={isMobile ? "grid gap-3" : "grid gap-5"}

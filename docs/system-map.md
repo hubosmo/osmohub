@@ -34,7 +34,7 @@
 | Hospedagem de vídeo própria | Decisão em [ADR 0009](decisions/0009-hospedagem-de-video.md) (Mux vs Cloudflare Stream) |
 | Simulações interativas | DragAndDrop, Matching, FillInBlank, etc. (pasta `components/simulations/` vazia) |
 | Quiz: modo simulado | `modo` e `tempo_limite_seg` do quiz existem no schema mas não são lidos; as tentativas já são gravadas ([ADR 0014](decisions/0014-tentativas-de-quiz-pontuacao-no-servidor.md)) |
-| Progresso do aluno: vídeo e visões agregadas | Vídeo assistido (80 %), artigo lido e quiz aprovado já definem o status do tópico ([ADR 0015](decisions/0015-progresso-do-topico.md)). Falta mostrar o status na lista da área, no dashboard e em "Meu progreso" |
+| Progresso do aluno: vídeo e visões agregadas | Vídeo assistido (80 %), artigo lido e quiz aprovado já definem o status do tópico ([ADR 0015](decisions/0015-progresso-do-topico.md)). O status já aparece nas listas da UP e da área e no painel ([ADR 0024](decisions/0024-progresso-visivel-nas-listas.md)). Falta "Meu progreso" |
 | Plano de estudos (Mi plan) | pastas.ts, components/student/pastas/ |
 | Biblioteca (busca) | lib/db/busca.ts |
 | Revisão de segurança restante | Queries de `lib/db/admin.ts` sem guarda própria. RLS e Storage foram verificados e corrigidos em 2026-11-06 (ver [ADR 0011](decisions/0011-autorizacao-admin-em-camadas.md)) |
@@ -59,6 +59,9 @@
 │               └── /[topico]            ← página unificada do tópico
 │
 ├── /dashboard
+├── /cuestionarios                       ← lista com filtros (disciplina, UP, área) e busca
+│   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
+├── /simulaciones                        ← «muy pronto» (ainda sem simulações)
 │
 ├── /quizzes/[id]/session                ← sessão de quiz em tela cheia (route group `(quiz)`, ver ADR 0004)
 │       query: back, time, attempts, exclude
@@ -86,7 +89,7 @@
 [Dashboard]
   ├── DashboardWelcome  (nome + hora)
   ├── DashboardCursos   (carrossel de cursos)
-  ├── ContinuarUnidad  (último tópico via localStorage)
+  ├── ContinuarUnidad  (último tópico do banco com o progresso; localStorage como reserva)
   └── DashboardNavegar (links rápidos)
     ↓ clica em um curso
 [/cursos/[curso]]  →  CursoDisciplinas (grade de disciplinas)
@@ -229,6 +232,8 @@ src/components/student/
   CardDestaqueArea.tsx    → card com a capa da área e o progresso real do aluno (página da UP e página da área; compacto no celular)
   SomDeConclusao.tsx      → toca quando o tema passa a completo na página do tema. Sons em lib/sons.ts; liga/desliga em layout/SomToggle (barra e menu do celular); clique dos botões principais (data-som) em layout/SonsDeClique
   RevelarAoRolar.tsx      → seções da página do tema que surgem ao rolar; BarraDeLeitura.tsx enche no rodapé do caminho
+  CuestionariosLista.tsx  → lista de /cuestionarios: filtros, busca e melhor nota
+  EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos e botão conforme o status
   ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
   AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)
@@ -351,10 +356,14 @@ src/lib/db/
   quizzes.ts    → listarQuizzes, getQuizAdmin, getQuizzesDoTopico, getQuizParaSessao, listarImagensDisponiveis
   progresso.ts  → getProgressoTopico, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
   tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor e total do aluno por quiz)
+  continuar.ts  → getContinuarEstudio: último tema visto e o progresso da UP dele (card do painel)
+  cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
 
-`pastas.ts` (Mi plan): listarPastasDoUsuario, criarPasta, atualizarPasta, excluirPasta, idsDasPastasComTopico, definirTopicoNaPasta, definirItemConcluido, listarItensDaPasta. `progresso.ts` também tem getStatusDosTopicos.
+`pastas.ts` (Mi plan): listarPastasDoUsuario, criarPasta, atualizarPasta, excluirPasta, idsDasPastasComTopico, definirTopicoNaPasta, definirItemConcluido, listarItensDaPasta. `progresso.ts` também tem getStatusDosTopicos e getPartesDosTopicos.
+
+No cliente: `lib/sons.ts` (sons por Web Audio) e `hooks/useSom.ts` (ligar e desligar, lembrado no aparelho).
 
 **Pendentes:** `simulacoes.ts`. `npm run check:db` falha se um arquivo fora de `src/lib/` importar o Prisma (hoje sem exceções).
 

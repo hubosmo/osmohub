@@ -79,6 +79,7 @@ interface Props {
   totalTime: string;
   onRetry: () => void;
   onBack: () => void;
+  textoVoltar: string;
 }
 
 const PHRASES: Record<string, { heading: string; sub: string }> = {
@@ -97,7 +98,7 @@ function getPhraseKey(pct: number) {
   return "low";
 }
 
-export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, onRetry, onBack }: Props) {
+export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, onRetry, onBack, textoVoltar }: Props) {
   const { userName }  = useUser();
   const isMobile      = useIsMobile();
   const firstName     = userName.split(" ")[0];
@@ -229,7 +230,7 @@ export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, on
             loadingText="Volviendo…"
             onClick={() => { setGoingBack(true); onBack(); }}
           >
-            Volver al tema
+            {textoVoltar}
           </LoadingButton>
         </div>
       </div>

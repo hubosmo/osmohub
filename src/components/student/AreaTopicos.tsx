@@ -9,10 +9,11 @@ import { resumoProgresso, type StatusTopico } from "@/lib/progresso";
 import Link from "next/link";
 import { nomeDoNivel } from "@/lib/brand";
 import {
-  Search, ChevronRight, ChevronLeft, BookOpen,
+  Search, ChevronRight, ChevronLeft,
 } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { cascata } from "@/lib/motion";
+import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 
 type Props = {
   cursoSlug: string;
@@ -194,17 +195,26 @@ export function AreaTopicos({
           )}
 
           {/* Lista de tópicos */}
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
-            {search ? `${filtered.length} resultado${filtered.length !== 1 ? "s" : ""}` : `${topicos.length} tema${topicos.length !== 1 ? "s" : ""}`}
-          </p>
+          {(!!search || topicos.length > 0) && (
+            <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
+              {search ? `${filtered.length} resultado${filtered.length !== 1 ? "s" : ""}` : `${topicos.length} tema${topicos.length !== 1 ? "s" : ""}`}
+            </p>
+          )}
 
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-              <BookOpen className="h-8 w-8" style={{ color: "var(--text-muted)", opacity: 0.4 }} />
-              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                {search ? `Sin resultados para "${search}"` : "Sin temas disponibles aún."}
-              </p>
-            </div>
+            search ? (
+              <EstadoVazio
+                key="busca" selo={["sin", "resultados"]} icone={Search} cor={accentColor}
+                texto={`No encontramos temas con "${search}".`}
+                acao={<button type="button" onClick={() => setSearch("")} className={CLASSE_ACAO_VAZIO}>Limpiar búsqueda</button>}
+              />
+            ) : (
+              <EstadoVazio
+                selo={["muy", "pronto"]} cor={accentColor}
+                texto={`Estamos preparando los temas de ${areaNome}.`}
+                acao={<Link href={`/cursos/${cursoSlug}/${disciplinaSlug}`} className={CLASSE_ACAO_VAZIO}>Volver a {disciplinaNome}</Link>}
+              />
+            )
           ) : (
             <div className="flex flex-col gap-2">
               {filtered.map((topico) => (

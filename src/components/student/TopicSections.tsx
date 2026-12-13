@@ -9,6 +9,8 @@ import { TopicAtlas3DSection, type ModeloParaAluno } from "@/components/student/
 import { RevelarAoRolar } from "@/components/student/RevelarAoRolar";
 import { ArtigoLidoTracker } from "@/components/student/ArtigoLidoTracker";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
+import { EstadoVazio } from "@/components/student/EstadoVazio";
+import { FileText } from "lucide-react";
 
 type Topico = NonNullable<Awaited<ReturnType<typeof getTopicoPorSlug>>>;
 
@@ -55,9 +57,7 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
                   <ArtigoLidoTracker topicoId={topico.id} jaLido={artigoLido} />
                 </>
               )
-              : <div className="rounded-xl p-6 min-h-[120px] flex items-center justify-center" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)" }}>
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>Artículo no disponible aún.</p>
-                </div>
+              : <EstadoVazio compacto selo={["muy", "pronto"]} icone={FileText} texto="Artículo no disponible aún." />
           )}
           {section.id === "tablas" && <TablasSection tabelas={topico.tabelas ?? []} />}
           {section.id === "cuestionario" && (

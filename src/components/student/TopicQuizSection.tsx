@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, Settings, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
+import { EstadoVazio } from "@/components/student/EstadoVazio";
+import { HelpCircle } from "lucide-react";
 
 const TIME_OPTIONS = [
   { label: "5 min",  value: 5 },
@@ -37,16 +39,7 @@ export function TopicQuizSection({ quizzes, backUrl, resumos }: Props) {
   const publicados = quizzes.filter((q) => q.publicado);
 
   if (publicados.length === 0) {
-    return (
-      <div
-        className="rounded-xl p-6 flex items-center justify-center"
-        style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)", minHeight: 120 }}
-      >
-        <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-          Cuestionario disponible próximamente.
-        </p>
-      </div>
-    );
+    return <EstadoVazio compacto selo={["muy", "pronto"]} icone={HelpCircle} texto="Cuestionario disponible próximamente." />;
   }
 
   return (

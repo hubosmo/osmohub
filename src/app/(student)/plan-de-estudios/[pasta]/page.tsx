@@ -12,6 +12,7 @@ import { NuevaPastaCard } from "@/components/student/pastas/NuevaPastaCard";
 import { PastaAcoes } from "@/components/student/pastas/PastaAcoes";
 import { ItemPastaRow } from "@/components/student/pastas/ItemPastaRow";
 import { BuscadorTemasPasta } from "@/components/student/pastas/BuscadorTemasPasta";
+import { EstadoVazio } from "@/components/student/EstadoVazio";
 
 export const metadata: Metadata = { title: "Mi plan" };
 
@@ -77,9 +78,7 @@ export default async function PastaPage({ params }: PageProps) {
           <h2 className="text-sm font-bold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>Temas guardados</h2>
           {!podeTerSubpastas && <BuscadorTemasPasta pastaId={pasta.id} idsNaPasta={itens.map((i) => i.topico.id)} />}
           {itens.length === 0 ? (
-            <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              Esta carpeta aún no tiene temas. Búscalos arriba o usa el marcador en la página de un tema.
-            </p>
+            <EstadoVazio compacto selo={["sin", "temas"]} texto="Esta carpeta aún no tiene temas. Búscalos arriba o usa el marcador en la página de un tema." />
           ) : (
             <ul className="flex flex-col gap-2">
               {itens.map(({ topico, concluido }, i) => (

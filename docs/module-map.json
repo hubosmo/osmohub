@@ -164,7 +164,11 @@
         "src/components/layout/header/HeaderUtilityBar.tsx",
         "src/components/layout/header/DesktopNav.tsx",
         "src/components/layout/header/MobileDrawer.tsx",
-        "src/components/layout/header/nav-links.ts"
+        "src/components/layout/header/nav-links.ts",
+        "src/components/layout/SomToggle.tsx",
+        "src/components/layout/SonsDeClique.tsx",
+        "src/hooks/useSom.ts",
+        "src/lib/sons.ts"
       ],
       "depends_on": [
         "layout.root",
@@ -357,7 +361,8 @@
         "src/components/student/TituloCapa.tsx",
         "src/components/student/fonte-capa.ts",
         "src/components/student/CapaReflexo.tsx",
-        "src/components/student/AreaTopicos.tsx"
+        "src/components/student/AreaTopicos.tsx",
+        "src/components/student/EstadoVazio.tsx"
       ],
       "depends_on": [
         "layout.student",
@@ -397,7 +402,10 @@
         "src/components/editor/ArtigoRenderer.tsx",
         "src/lib/video/thumbnail.ts",
         "src/components/student/ArtigoLidoTracker.tsx",
-        "src/components/student/VideoAssistidoTracker.tsx"
+        "src/components/student/VideoAssistidoTracker.tsx",
+        "src/components/student/BarraDeLeitura.tsx",
+        "src/components/student/RevelarAoRolar.tsx",
+        "src/components/student/SomDeConclusao.tsx"
       ],
       "depends_on": [
         "layout.student",
@@ -547,7 +555,8 @@
         "src/components/simulations/FillInBlank.tsx",
         "src/components/simulations/Ordering.tsx",
         "src/components/simulations/LabelImage.tsx",
-        "src/components/simulations/CustomHtml.tsx"
+        "src/components/simulations/CustomHtml.tsx",
+        "src/app/(student)/simulaciones/page.tsx"
       ],
       "depends_on": [
         "lib.db.simulacoes",
@@ -577,7 +586,11 @@
         "src/app/(quiz)/layout.tsx",
         "src/app/(quiz)/quizzes/[id]/session/page.tsx",
         "src/lib/actions/quiz-tentativas.ts",
-        "src/lib/quiz-scoring.ts"
+        "src/lib/quiz-scoring.ts",
+        "src/lib/db/cuestionarios.ts",
+        "src/components/student/CuestionariosLista.tsx",
+        "src/app/(student)/cuestionarios/page.tsx",
+        "src/app/(student)/cuestionarios/[id]/page.tsx"
       ],
       "depends_on": [
         "lib.db.quizzes",

@@ -44,6 +44,10 @@
 - Vista de calendário (futuro): distribuir tópicos por data
 - Indicação de tópicos concluídos vs. pendentes
 
+### Sons e animações
+- Sons curtos em botões, cards, troca de página e conquistas, com o botão «Sonido» para desligar (ADR 0025)
+- Entrada animada das telas; nada anima com «reduzir movimento» ligado
+
 ### Meu Progresso
 - Gráficos de progresso por disciplina
 - Histórico de quizzes com pontuações

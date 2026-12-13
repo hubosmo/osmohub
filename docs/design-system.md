@@ -28,6 +28,8 @@ Montserrat (carregada em `app/layout.tsx`). Títulos 700, subtítulos 600, corpo
 | Badges, chips de filtro, avatares, spinners | `rounded-full` | |
 | Detalhes internos pequenos | `rounded-md` | Evitar `rounded-sm` |
 
+**Exceção na Oxígeno** ([ADR 0026](decisions/0026-identidade-das-capas-na-interface.md)): botões de ação (`.btn-capa`) e menus e buscas (`.canto-pilula`) são pílulas. Na Osmo vale a tabela.
+
 Uso atual no código: `rounded-lg` 109, `rounded-xl` 75, `rounded-full` 54, `rounded-md` 22, `rounded-2xl` 16, `rounded-sm` 5. A regra acima segue o `brand.md` (botão 8 px, card 12 px) e a padronização do login feita em 2026-10-15.
 
 ## 4. Espaçamento
@@ -51,6 +53,7 @@ Regras:
 - `AnimatePresence` é para elementos que ficam montados até a saída terminar (modais, menus, acordeões).
 - Respeitar `prefers-reduced-motion` em animações novas.
 - Botão de ação leva a classe `.btn-capa` (na Oxígeno: pílula e fonte das capas). Todo botão já toca a bolha; card clicável leva `data-som="cartao"` (bolha dupla), botão dentro de card `data-som="clique"` e trecho com som próprio `data-som="nenhum"`. Menus e campos de busca levam `.canto-pilula`; caixas de conteúdo mantêm cantos suaves.
+- Sem conteúdo ou busca vazia: usar `student/EstadoVazio`, nunca um parágrafo solto; dar uma saída quando houver.
 - Sons só por `tocarSom` (`lib/sons.ts`), que respeita o botão «Sonido».
 - Entrada em cascata por CSS: classe `.entra` com `--ordem` no elemento (`globals.css`); usada nas telas do aluno (`cascata(n)` de `lib/motion.ts`). Junto dela: `.barra-enche`, `.anel-enche`, `.selo-salta`, `.traco-cresce`.
 - Não criar duração ou easing avulso: usar ou acrescentar um token em `motion.ts`.

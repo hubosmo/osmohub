@@ -297,7 +297,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
             )}
           </div>
         </div>
-        <button onClick={() => router.back()} className="mt-6 text-sm" style={{ color: "var(--text-muted)" }}>← Volver al tema</button>
+        <button onClick={() => router.back()} className="mt-6 text-sm" style={{ color: "var(--text-muted)" }}>← Volver{backUrl.startsWith("/cuestionarios") ? "" : " al tema"}</button>
       </div>
     );
   }
@@ -355,6 +355,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
       totalTime={formatTime(totalTime)}
       onRetry={startSession}
       onBack={() => router.push(backUrl)}
+      textoVoltar={backUrl.startsWith("/cuestionarios") ? "Volver al cuestionario" : "Volver al tema"}
     />
   );
 }

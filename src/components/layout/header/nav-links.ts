@@ -1,6 +1,7 @@
 export const OTHER_NAV = [
-  { href: "/plan-de-estudios", label: "MI PLAN" },
+  { href: "/cuestionarios", label: "CUESTIONARIOS" },
   { href: "/simulaciones", label: "SIMULACIONES" },
+  { href: "/plan-de-estudios", label: "MI PLAN" },
 ];
 
 export function isCursosActive(pathname: string) {

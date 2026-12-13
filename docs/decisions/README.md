@@ -66,3 +66,7 @@ O que passa a valer no código. Riscos e pendências.
 | [0021](0021-fundo-por-curso.md) | Fundo de tela próprio por curso/disciplina e por área | Aceita |
 | [0022](0022-key-no-painel-admin.md) | O painel do admin é recriado a cada item selecionado (`key`) | Aceita |
 | [0023](0023-exibicao-das-disciplinas.md) | Formato de exibição das disciplinas (UPs): lista ou stories | Aceita |
+| [0024](0024-progresso-visivel-nas-listas.md) | Progresso do aluno visível nas listas e no painel | Aceita |
+| [0025](0025-sons-e-animacoes.md) | Sons e animações nas telas do aluno | Aceita |
+| [0026](0026-identidade-das-capas-na-interface.md) | Identidade das capas na interface (Oxígeno) e telas sem conteúdo | Aceita |
+| [0027](0027-secoes-proprias-para-questionarios-atlas-e-simulacoes.md) | Seções próprias para questionários, Atlas 3D e simulações | Aceita |

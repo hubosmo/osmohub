@@ -12,6 +12,7 @@ import type { ExibicaoDisciplinas } from "@/lib/exibicao";
 import { textoSemHtml } from "@/lib/utils";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { cascata } from "@/lib/motion";
+import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 
 type Disciplina = {
   id: string;
@@ -102,12 +103,19 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
         )}
 
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <BookOpen className="h-10 w-10 mb-3 opacity-25" style={{ color: "var(--text-muted)" }} />
-            <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              {search ? `Sin resultados para "${search}"` : `Sin ${nomeDoNivel("disciplina", { plural: true, minusculo: true })} disponibles.`}
-            </p>
-          </div>
+          search ? (
+            <EstadoVazio
+              selo={["sin", "resultados"]} icone={Search}
+              texto={`No encontramos nada con "${search}".`}
+              acao={<button type="button" onClick={() => setSearch("")} className={CLASSE_ACAO_VAZIO}>Limpiar búsqueda</button>}
+            />
+          ) : (
+            <EstadoVazio
+              selo={["muy", "pronto"]}
+              texto={`Estamos preparando el contenido de ${cursoNome}.`}
+              acao={<Link href="/cursos" className={CLASSE_ACAO_VAZIO}>Ver {nomeDoNivel("curso", { plural: true, minusculo: true })}</Link>}
+            />
+          )
         ) : exibicao === "stories" ? (
           <DisciplinasStories cursoSlug={cursoSlug} accentColor={accentColor} disciplinas={filtered} />
         ) : (

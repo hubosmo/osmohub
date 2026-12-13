@@ -2,6 +2,7 @@ import { PlayCircle } from "lucide-react";
 import { CollapsibleCaption } from "./CollapsibleCaption";
 import { VideoAssistidoTracker } from "./VideoAssistidoTracker";
 import { provedorDoVideo } from "@/lib/video/provedor";
+import { EstadoVazio } from "@/components/student/EstadoVazio";
 
 type VideoProps = {
   titulo: string;
@@ -79,13 +80,7 @@ export function TopicVideoSection({ video, playerId, topicoId, jaAssistido = fal
           )}
         </div>
       ) : (
-        <div
-          className="rounded-xl flex flex-col items-center justify-center gap-3 py-16"
-          style={{ backgroundColor: "var(--bg-elevated)", border: "1px dashed var(--border)" }}
-        >
-          <PlayCircle className="h-10 w-10" style={{ color: "var(--text-muted)", opacity: 0.4 }} />
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>Video no disponible aún</p>
-        </div>
+        <EstadoVazio compacto selo={["muy", "pronto"]} icone={PlayCircle} texto="Video no disponible aún." />
       )}
     </div>
   );
