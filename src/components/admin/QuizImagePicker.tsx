@@ -18,9 +18,11 @@ interface Props {
   onChange: (url: string) => void;
   label?: string;
   compact?: boolean;
+  /** Dimensão recomendada, mostrada junto ao campo e na área de upload */
+  sugerencia?: string;
 }
 
-export function QuizImagePicker({ quizId, value, onChange, label, compact = false }: Props) {
+export function QuizImagePicker({ quizId, value, onChange, label, compact = false, sugerencia }: Props) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"upload" | "gallery" | "atlas">("upload");
   const [galeria, setGaleria] = useState<GaleriaData | null>(null);
@@ -169,6 +171,10 @@ export function QuizImagePicker({ quizId, value, onChange, label, compact = fals
         </button>
       </div>
 
+      {sugerencia && (
+        <p className="text-[11px] mt-1.5" style={{ color: "var(--text-muted)" }}>{sugerencia}</p>
+      )}
+
       {/* Modal */}
         <Modal
           open={open}
@@ -211,6 +217,10 @@ export function QuizImagePicker({ quizId, value, onChange, label, compact = fals
         <div className="flex-1 overflow-y-auto px-5 pb-5 pt-4">
           {tab === "upload" && (
             <div className="flex flex-col gap-4">
+              {sugerencia && (
+                <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{sugerencia}</p>
+              )}
+
               {preview && (
                 <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

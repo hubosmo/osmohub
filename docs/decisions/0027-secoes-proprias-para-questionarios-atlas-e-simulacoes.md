@@ -29,3 +29,9 @@ Depois: montar simulado sorteando questões dos questionários dos temas.
 - Simulados pedem migration com duas colunas opcionais em `quizzes` (UP e disciplina), nos dois bancos (ADR 0012), e o campo no admin. Ao excluir uma UP ou disciplina, a exclusão em cascata (ADR 0020) precisa tratar os simulados dela.
 - O header passa de «muy pronto» em `/simulaciones` para a lista quando houver simulações.
 - Endereços por id na primeira versão; endereços legíveis pediriam um `slug` em `quizzes` e `modelos_3d`.
+
+## Prática personalizada («Arma tu práctica»)
+
+- A disciplina, UP e matéria de um questionário vêm dos temas vinculados: não há campos próprios no questionário, para a informação não se repetir nem se contradizer.
+- A prática junta as perguntas dos questionários publicados do recorte, com quantidade e tempo escolhidos, em `/quizzes/practica/session`.
+- Nesta versão ela **não grava tentativa**: o histórico é por questionário (`quiz_tentativas`), e guardá-lo exigiria migration nos dois bancos.

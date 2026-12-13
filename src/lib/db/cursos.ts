@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { comTermoNormalizado } from "@/lib/termo";
 
 export function getNavData() {
   return prisma.curso.findMany({
@@ -239,13 +240,13 @@ export function getAreaPorSlug(
   });
 }
 
-export function getTopicoPorSlug(
+export async function getTopicoPorSlug(
   cursoSlug: string,
   disciplinaSlug: string,
   areaSlug: string,
   topicoSlug: string
 ) {
-  return prisma.topico.findFirst({
+  const topico = await prisma.topico.findFirst({
     where: {
       slug: topicoSlug,
       area: {
@@ -327,9 +328,13 @@ export function getTopicoPorSlug(
           },
         },
       },
-      _count: { select: { quizzes: true, imagens: true, grupos_imagens: true } },
+      _count: { select: { imagens: true, grupos_imagens: true } },
     },
   });
+  return topico && {
+    ...topico,
+    quizzes: topico.quizzes.map((j) => ({ ...j, quiz: { ...j.quiz, questoes: j.quiz.questoes.map(comTermoNormalizado) } })),
+  };
 }
 
 export async function getUltimoTopico(userId: string) {

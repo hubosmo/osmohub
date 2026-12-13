@@ -59,7 +59,7 @@
 │               └── /[topico]            ← página unificada do tópico
 │
 ├── /dashboard
-├── /cuestionarios                       ← lista com filtros (disciplina, UP, área) e busca
+├── /cuestionarios                       ← «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
 │   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
 ├── /simulaciones                        ← «muy pronto» (ainda sem simulações)
 │
@@ -127,7 +127,7 @@
 [session/page]   → carrega quiz publicado + questões → <QuizPlayer>
   fase "playing"  QuizPlayerPlaying + QuizPlayerOpcoes
                   (timer regressivo, auto-encerra no fim; ‹ › revisa respostas anteriores)
-  fase "finished" QuizPlayerFinished (nome, frase por faixa de nota, confete ≥70%)
+  fase "finished" QuizPlayerFinished (nome no estilo das capas, medidor de O₂, termos para repassar, bolhas na aprovação)
         ↓ "Volver al tema" → router.push(back)     (ADR 0005)
         ↓ "Volver a intentar" → nova sessão
 ```
@@ -166,7 +166,7 @@ Regras de quiz: ver [ADR 0006](decisions/0006-tentativas-em-questoes-binarias.md
 ```
 src/components/layout/
   StudentLayout.tsx     → wrapper px-4 lg:px-8 py-6 para área do aluno
-  DashboardFundo.tsx    → fundo fixo exclusivo das páginas /dashboard e /cursos (configurado por marca em lib/brand.ts)
+  DashboardFundo.tsx    → fundo fixo das páginas /dashboard, /cursos e da seção /cuestionarios (configurado por marca em lib/brand.ts)
   StudentHeader.tsx     → header do aluno: monta logo, barra de utilidades, navegação e gaveta mobile
   header/
     HeaderUtilityBar.tsx → barra superior desktop: tema, notificações, menu do usuário (perfil, admin, logout)
@@ -223,7 +223,7 @@ src/components/student/
   QuizPlayer.tsx          → orquestra a sessão (estado, timer, histórico, tentativas)
   QuizPlayerPlaying.tsx   → barra superior, instrução e slide de questões
   QuizPlayerOpcoes.tsx    → layouts por tipo de questão (múltipla, V/F, escolha de imagem)
-  QuizPlayerFinished.tsx  → tela de resultado + confete
+  QuizPlayerFinished.tsx  → tela de resultado (termos «Para repasar»); medidor de O₂ e bolhas em QuizResultadoVisual.tsx
   RichOrPlain.tsx         → renderiza HTML rico ou texto simples
   TablasSection.tsx       → tabelas interativas com blur-reveal
   ThemeAwareCapa.tsx      → imagem que troca entre capa dark/light
@@ -302,6 +302,8 @@ src/lib/safe-redirect.ts        → safeInternalPath(valor, fallback): valida de
 src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item num Set sem mutar)
 src/lib/video/thumbnail.ts      → resolveVideoThumbnail: miniatura de vídeo YouTube/Vimeo/Bunny (servidor)
 src/lib/video/bunny.ts          → parseBunnyUrl, bunnyThumbnailUrl, fetchBunnyDuration (duração via API do Bunny ao salvar o vídeo)
+src/lib/practica.ts             → tempos do questionário e regras de «Arma tu práctica» (filtro por disciplina, UP e matérias; URL da sessão /quizzes/practica/session)
+src/lib/termo.ts                → normalizarTermo: «Término cubierto» sempre com maiúscula inicial (ao gravar e ao ler; preserva pH, mRNA e letras gregas)
 src/lib/motion.ts               → tokens de animação (framer-motion)
 src/lib/auth/admin.ts           → isAdminUser, getAdminUser, requireAdmin (autorização, ADR 0011)
 src/middleware.ts               → exige login em rotas de aluno/admin (falha fechada); papel NÃO é checado aqui
@@ -332,7 +334,7 @@ src/lib/actions/
   content-media.ts           → vídeo e artigo (upsert, deletar, salvar)
   progresso.ts               → marcarArtigoLido, marcarVideoAssistido (ações do aluno)
   quiz-tentativas.ts         → registrarTentativaQuiz (ação do aluno: grava a tentativa; pontuação calculada no servidor)
-  content-quizzes.ts         → quiz, questões, opções, vínculo com tópico
+  content-quizzes.ts         → quiz, questões, opções, vínculo com tópico, alternarPublicacaoQuiz (botão Visible/Oculto no painel do tema, via PildoraVisibilidad)
   content-quiz-imagens.ts    → upload de imagem do quiz e galeria unificada (quiz + atlas)
   content-modelos3d.ts       → Atlas 3D: modelo, autorizar e confirmar upload direto do GLB (URL assinada)
 ```

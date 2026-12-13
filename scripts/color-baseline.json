@@ -10,7 +10,6 @@
   "src/components/brand/GoogleIcon.tsx": 4,
   "src/components/brand/OrbitalDecor.tsx": 3,
   "src/components/brand/OsmoLogo.tsx": 4,
-  "src/components/student/QuizPlayerFinished.tsx": 7,
   "src/components/student/QuizPlayerPlaying.tsx": 1,
   "src/lib/brand.ts": 4
 }

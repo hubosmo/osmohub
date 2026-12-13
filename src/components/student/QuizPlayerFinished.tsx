@@ -1,78 +1,22 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { Trophy, X } from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import { tocarSom } from "@/lib/sons";
 import { useUser } from "@/components/providers/UserProvider";
 import { useIsMobile } from "@/hooks/useIsMobile";
-
-// ── Confete ────────────────────────────────────────────────────────────────────
-
-function ConfettiEffect() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    canvas.width  = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const COLORS = ["#3b82f6", "#22c55e", "#f59e0b", "#ec4899", "#a855f7", "#06b6d4", "#f97316"];
-
-    type P = { x: number; y: number; vx: number; vy: number; color: string; size: number; rot: number; rotV: number };
-    const particles: P[] = Array.from({ length: 150 }, () => ({
-      x:     Math.random() * canvas.width,
-      y:     -20 - Math.random() * 300,
-      vx:    (Math.random() - 0.5) * 4,
-      vy:    2.5 + Math.random() * 3,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      size:  7 + Math.random() * 9,
-      rot:   Math.random() * Math.PI * 2,
-      rotV:  (Math.random() - 0.5) * 0.18,
-    }));
-
-    const t0 = Date.now();
-    let raf: number;
-
-    function draw() {
-      if (!ctx || !canvas) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const elapsed = Date.now() - t0;
-      const alpha   = elapsed < 2500 ? 1 : Math.max(0, 1 - (elapsed - 2500) / 1500);
-      if (alpha <= 0) return;
-
-      for (const p of particles) {
-        p.x   += p.vx;
-        p.y   += p.vy;
-        p.vy  += 0.06;
-        p.vx  += (Math.random() - 0.5) * 0.1;
-        p.rot += p.rotV;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-        ctx.restore();
-      }
-      raf = requestAnimationFrame(draw);
-    }
-
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none" style={{ zIndex: 40 }} />;
-}
+import { MARCA } from "@/lib/brand";
+import { fonteCapa } from "./fonte-capa";
+import { MedidorOxigeno, BolhasSubindo } from "./QuizResultadoVisual";
 
 // ── Fase de resultados ─────────────────────────────────────────────────────────
 
 interface Props {
+  titulo: string;
+  // «Términos cubiertos» a mostrar: os das perguntas erradas ou, se acertou tudo, todos
+  termos: string[];
   pct: number;
   correctCount: number;
   wrongCount: number;
@@ -98,15 +42,14 @@ function getPhraseKey(pct: number) {
   return "low";
 }
 
-export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, onRetry, onBack, textoVoltar }: Props) {
+export function QuizFinishedPhase({ titulo, termos, pct, correctCount, wrongCount, totalTime, onRetry, onBack, textoVoltar }: Props) {
   const { userName }  = useUser();
   const isMobile      = useIsMobile();
   const firstName     = userName.split(" ")[0];
   const [goingBack, setGoingBack] = useState(false);
-  const R             = 44;
-  const C             = 2 * Math.PI * R;
-  const ringOffset    = C * (1 - pct / 100);
-  const ringColor     = pct >= PONTUACAO_APROVACAO ? "var(--success)" : "var(--error)";
+  const aprovado      = pct >= PONTUACAO_APROVACAO;
+  const cor           = aprovado ? "var(--success)" : "var(--error)";
+  const letraCapa     = MARCA.recursos.tituloCapa ? fonteCapa.className : "font-bold";
   const phrase        = PHRASES[getPhraseKey(pct)];
 
   // Fanfarra da aprovação, uma vez só (o ref segura a repetição do modo estrito)
@@ -142,80 +85,70 @@ export function QuizFinishedPhase({ pct, correctCount, wrongCount, totalTime, on
         }}
       />
 
-      {pct >= PONTUACAO_APROVACAO && <ConfettiEffect />}
+      {aprovado && <BolhasSubindo />}
 
       <div
-        className={`w-full rounded-2xl text-center shadow-xl ${isMobile ? "max-w-[18rem] p-5" : "max-w-sm p-8"}`}
+        className={`entra w-full rounded-2xl text-center shadow-xl ${isMobile ? "max-w-[18rem] p-5" : "max-w-sm p-7"}`}
         style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", position: "relative", zIndex: 50 }}
       >
-        {/* Saudação personalizada */}
-        <p className={`font-bold uppercase tracking-widest ${isMobile ? "text-[10px] mb-2" : "text-xs mb-3"}`} style={{ color: "var(--text-muted)" }}>
-          Cuestionario completado
+        <p className="mb-3 line-clamp-2 text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
+          {titulo}
         </p>
-        <h2 className={`font-black leading-snug ${isMobile ? "text-xl mb-3" : "text-2xl mb-5"}`} style={{ color: "var(--text-primary)" }}>
-          {phrase.heading}{" "}
-          <span style={{ color: "var(--accent)" }}>{firstName}!</span>
+
+        {/* Saudação no estilo das capas */}
+        <h2 className={`titulo-capa mx-auto mb-4 ${letraCapa}`}>
+          <span className="titulo-capa-cima">{phrase.heading}</span>{" "}
+          <span className="titulo-capa-baixo">{firstName}!</span>
         </h2>
 
-        {/* Ring de progresso SVG */}
-        <div className="flex justify-center mb-3">
-          <div className="relative inline-flex items-center justify-center">
-            <svg width={isMobile ? 84 : 112} height={isMobile ? 84 : 112} viewBox="0 0 112 112">
-              <circle cx={56} cy={56} r={R} fill="none" stroke="var(--border)" strokeWidth={7} />
-              <circle
-                cx={56} cy={56} r={R}
-                fill="none"
-                stroke={ringColor}
-                strokeWidth={7}
-                strokeLinecap="round"
-                strokeDasharray={C}
-                strokeDashoffset={ringOffset}
-                transform="rotate(-90 56 56)"
-                style={{ transition: "stroke-dashoffset 1s ease-out" }}
-              />
-            </svg>
-            <div className="absolute flex items-center justify-center">
-              {pct >= PONTUACAO_APROVACAO
-                ? <Trophy className={isMobile ? "h-6 w-6" : "h-8 w-8"} style={{ color: "var(--success)" }} />
-                : <X      className={isMobile ? "h-6 w-6" : "h-8 w-8"} style={{ color: "var(--error)" }} />}
-            </div>
-          </div>
+        <MedidorOxigeno pct={pct} cor={cor} detalhe={`${correctCount} de ${correctCount + wrongCount}`} compacto={isMobile} />
+
+        <p className="mt-3">
+          <span className={`inline-block -rotate-2 rounded-full px-4 py-1 text-xs uppercase tracking-widest text-white ${letraCapa}`} style={{ backgroundColor: cor }}>
+            {aprovado ? "Aprobado" : "A repasar"}
+          </span>
+        </p>
+        <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{phrase.sub}</p>
+
+        <div className="mt-3 flex items-center justify-center gap-4 text-sm font-semibold tabular-nums">
+          <span className="flex items-center gap-1" style={{ color: "var(--text-primary)" }}>
+            <Clock className="h-4 w-4" aria-hidden="true" /> {totalTime}
+            <span className="sr-only">de tiempo</span>
+          </span>
+          <span className="flex items-center gap-1" style={{ color: "var(--success)" }}>
+            <Check className="h-4 w-4" aria-hidden="true" /> {correctCount}
+            <span className="sr-only">correctas</span>
+          </span>
+          <span className="flex items-center gap-1" style={{ color: wrongCount > 0 ? "var(--error)" : "var(--text-muted)" }}>
+            <X className="h-4 w-4" aria-hidden="true" /> {wrongCount}
+            <span className="sr-only">incorrectas</span>
+          </span>
         </div>
 
-        {/* Percentagem */}
-        <p className={`font-black mb-1 tabular-nums ${isMobile ? "text-3xl" : "text-4xl"}`} style={{ color: "var(--text-primary)" }}>
-          {pct}%
-        </p>
-
-        {/* Frase de desempenho */}
-        <p className={`text-sm leading-relaxed ${isMobile ? "mb-4" : "mb-6"}`} style={{ color: "var(--text-secondary)" }}>
-          {phrase.sub}
-        </p>
-
-        {/* Stats */}
-        <div
-          className={`flex justify-around rounded-xl ${isMobile ? "mb-4 py-3" : "mb-8 py-4"}`}
-          style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border)" }}
-        >
-          <div className="text-center">
-            <p className="text-xl font-bold tabular-nums" style={{ color: "var(--success)" }}>{correctCount}</p>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>Correctas</p>
-          </div>
-          <div className="w-px self-stretch" style={{ backgroundColor: "var(--border)" }} />
-          <div className="text-center">
-            <p className="text-xl font-bold tabular-nums" style={{ color: wrongCount > 0 ? "var(--error)" : "var(--text-muted)" }}>
-              {wrongCount}
+        {termos.length > 0 && (
+          <div className="mt-4 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
+            <p className="mb-2 text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+              {wrongCount === 0 ? "Dominaste" : "Para repasar"}
             </p>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>Incorrectas</p>
+            <ul className="flex max-h-24 flex-wrap justify-center gap-1.5 overflow-y-auto">
+              {termos.map((termo) => (
+                <li
+                  key={termo}
+                  className="rounded-full border px-2.5 py-1 text-xs"
+                  style={{
+                    borderColor: wrongCount === 0 ? "var(--success)" : "var(--accent)",
+                    color: "var(--text-primary)",
+                    backgroundColor: `color-mix(in srgb, ${wrongCount === 0 ? "var(--success)" : "var(--accent)"} 12%, transparent)`,
+                  }}
+                >
+                  {termo}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="w-px self-stretch" style={{ backgroundColor: "var(--border)" }} />
-          <div className="text-center">
-            <p className="text-xl font-bold tabular-nums" style={{ color: "var(--text-primary)" }}>{totalTime}</p>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>Tiempo</p>
-          </div>
-        </div>
+        )}
 
-        <div className="flex flex-col gap-2">
+        <div className="mt-5 flex flex-col gap-2">
           <button
             onClick={onRetry}
             data-som="clique"

@@ -16,7 +16,7 @@ import { upsertVideoContent, deletarVideoContent } from "@/lib/actions/content-m
 import { adicionarImagemContent, criarGrupoImagens } from "@/lib/actions/content-atlas";
 import { nomeDoNivel } from "@/lib/brand";
 
-type QuizResumido = { id: string; titulo: string; _count: { questoes: number } };
+type QuizResumido = { id: string; titulo: string; publicado: boolean; _count: { questoes: number } };
 
 type TopicoData = {
   id: string;

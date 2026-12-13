@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/admin";
+import { normalizarTermo } from "@/lib/termo";
 
 function revalidate() {
   revalidatePath("/admin/quizzes", "layout");
@@ -34,6 +35,14 @@ export async function atualizarQuiz(quizId: string, fd: FormData) {
     where: { id: quizId },
     data: { titulo: titulo ?? undefined, descricao, capa_url, publicado },
   });
+  revalidate();
+  revalidatePath(`/admin/quizzes/${quizId}`);
+}
+
+// Botão «Visible / Oculto» no painel do tema: é o mesmo «Publicado» do questionário (vale para todos os temas)
+export async function alternarPublicacaoQuiz(quizId: string, publicado: boolean) {
+  await requireAdmin();
+  await prisma.quiz.update({ where: { id: quizId }, data: { publicado } });
   revalidate();
   revalidatePath(`/admin/quizzes/${quizId}`);
 }
@@ -89,7 +98,7 @@ export async function atualizarQuestao(questaoId: string, quizId: string, fd: Fo
   const enunciado = (fd.get("enunciado") as string | null)?.trim();
   const explicacao = (fd.get("explicacao") as string | null)?.trim() || null;
   const imagem_url = (fd.get("imagem_url") as string | null)?.trim() || null;
-  const termo = (fd.get("termo") as string | null)?.trim() || null;
+  const termo = normalizarTermo(fd.get("termo") as string | null);
 
   await prisma.questao.update({
     where: { id: questaoId },

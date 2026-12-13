@@ -6,43 +6,35 @@ import { HelpCircle, Search } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 import { cascata } from "@/lib/motion";
-import { nomeDoNivel } from "@/lib/brand";
+import { PracticaArmador } from "@/components/student/PracticaArmador";
+import { SIN_FILTRO, filtrarPorTema, temaCoincide, type FiltroPractica } from "@/lib/practica";
 import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import type { Cuestionario } from "@/lib/db/cuestionarios";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
-
-type Filtros = { curso: string; up: string; area: string };
-const SEM_FILTRO: Filtros = { curso: "", up: "", area: "" };
-
-const unicos = (valores: string[]) => [...new Set(valores)].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
 
 export function CuestionariosLista({ cuestionarios, resumos }: {
   cuestionarios: Cuestionario[];
   resumos: Record<string, ResumoTentativas>;
 }) {
-  const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
+  const [filtro, setFiltro] = useState<FiltroPractica>(SIN_FILTRO);
   const [busca, setBusca] = useState("");
 
-  const temas = cuestionarios.flatMap((c) => c.temas);
-  const cursos = unicos(temas.map((t) => t.curso));
-  const ups = unicos(temas.filter((t) => !filtros.curso || t.curso === filtros.curso).map((t) => t.up));
-  const areas = unicos(
-    temas
-      .filter((t) => (!filtros.curso || t.curso === filtros.curso) && (!filtros.up || t.up === filtros.up))
-      .map((t) => t.area),
+  const termo = busca.trim().toLowerCase();
+  const filtrados = filtrarPorTema(cuestionarios, filtro).filter(
+    (c) => !termo || c.titulo.toLowerCase().includes(termo) || c.temas.some((t) => t.titulo.toLowerCase().includes(termo)),
   );
 
-  const termo = busca.trim().toLowerCase();
-  // Um questionário ligado a vários temas aparece se algum deles combina com os três filtros
-  const filtrados = cuestionarios.filter(
-    (c) =>
-      c.temas.some(
-        (t) => (!filtros.curso || t.curso === filtros.curso) && (!filtros.up || t.up === filtros.up) && (!filtros.area || t.area === filtros.area),
-      ) && (!termo || c.titulo.toLowerCase().includes(termo) || c.temas.some((t) => t.titulo.toLowerCase().includes(termo))),
-  );
+  // Grupos «UP · matéria», pelo primeiro tema que combina com o filtro
+  const grupos = new Map<string, Cuestionario[]>();
+  for (const c of filtrados) {
+    const tema = c.temas.find((t) => temaCoincide(t, filtro)) ?? c.temas[0];
+    const clave = `${tema.up} · ${tema.area}`;
+    grupos.set(clave, [...(grupos.get(clave) ?? []), c]);
+  }
+  const ordenados = [...grupos].sort(([a], [b]) => a.localeCompare(b, "es", { numeric: true }));
 
   function limpar() {
-    setFiltros(SEM_FILTRO);
+    setFiltro(SIN_FILTRO);
     setBusca("");
   }
 
@@ -52,6 +44,8 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
 
   return (
     <>
+      <PracticaArmador cuestionarios={cuestionarios} filtro={filtro} onFiltro={setFiltro} />
+
       <div className="relative mb-4">
         <input
           type="text"
@@ -65,12 +59,6 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: "var(--text-muted)" }} />
       </div>
 
-      <div className="flex flex-col gap-2 mb-6">
-        <Filtro rotulo={nomeDoNivel("curso")} opcoes={cursos} valor={filtros.curso} onMudar={(curso) => setFiltros({ curso, up: "", area: "" })} />
-        <Filtro rotulo={nomeDoNivel("disciplina")} opcoes={ups} valor={filtros.up} onMudar={(up) => setFiltros({ ...filtros, up, area: "" })} />
-        <Filtro rotulo={nomeDoNivel("area")} opcoes={areas} valor={filtros.area} onMudar={(area) => setFiltros({ ...filtros, area })} />
-      </div>
-
       {filtrados.length === 0 ? (
         <EstadoVazio
           selo={["sin", "resultados"]} icone={Search}
@@ -78,40 +66,16 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
           acao={<button type="button" onClick={limpar} className={CLASSE_ACAO_VAZIO}>Limpiar filtros</button>}
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {filtrados.map((c, i) => <CuestionarioCard key={c.id} cuestionario={c} resumo={resumos[c.id]} ordem={i} />)}
-        </div>
+        ordenados.map(([grupo, lista]) => (
+          <section key={grupo} className="mb-6">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>{grupo}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {lista.map((c, i) => <CuestionarioCard key={c.id} cuestionario={c} resumo={resumos[c.id]} ordem={i} />)}
+            </div>
+          </section>
+        ))
       )}
     </>
-  );
-}
-
-// Uma fileira de pílulas; com uma opção só não há o que filtrar
-function Filtro({ rotulo, opcoes, valor, onMudar }: { rotulo: string; opcoes: string[]; valor: string; onMudar: (v: string) => void }) {
-  if (opcoes.length < 2) return null;
-  return (
-    <div role="group" aria-label={rotulo} className="flex items-center gap-2 overflow-x-auto scrollbar-none">
-      <span aria-hidden="true" className="w-20 shrink-0 text-xs" style={{ color: "var(--text-muted)" }}>{rotulo}</span>
-      {["", ...opcoes].map((opcao) => {
-        const ativo = opcao === valor;
-        return (
-          <button
-            key={opcao || "todas"}
-            type="button"
-            onClick={() => onMudar(opcao)}
-            aria-pressed={ativo}
-            className="canto-pilula shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
-            style={{
-              borderColor: ativo ? "var(--accent)" : "var(--border)",
-              backgroundColor: ativo ? "var(--accent)" : "var(--bg-elevated)",
-              color: ativo ? "white" : "var(--text-secondary)",
-            }}
-          >
-            {opcao || "Ver todo"}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -142,7 +106,7 @@ function CuestionarioCard({ cuestionario, resumo, ordem }: { cuestionario: Cuest
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
         <div className="min-w-0">
           <p className="truncate text-[11px]" style={{ color: "var(--text-muted)" }}>
-            {tema.up} · {tema.area}{outros > 0 ? ` · +${outros}` : ""}
+            {tema.titulo}{outros > 0 ? ` · +${outros}` : ""}
           </p>
           <p className="mt-0.5 text-sm font-bold leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
             {cuestionario.titulo}

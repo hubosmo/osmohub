@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { comTermoNormalizado } from "@/lib/termo";
 
 // Seção «Cuestionarios» do aluno (ADR 0027): só o que está publicado, tem questões e está ligado a um tema publicado.
 // A classificação (disciplina, UP, área) e a cor vêm dos temas ligados.
@@ -81,5 +82,18 @@ export async function getCuestionario(id: string) {
     buscarUm(id),
     prisma.questao.findMany({ where: { quiz_id: id }, select: { termo: true } }),
   ]);
-  return linha ? { ...paraAluno(linha), questoes: termos } : null;
+  return linha ? { ...paraAluno(linha), questoes: termos.map(comTermoNormalizado) } : null;
+}
+
+// Perguntas de vários questionários juntas, para a prática personalizada (inclui a resposta correta, como na sessão comum)
+export async function getPreguntasDePractica(quizIds: string[]) {
+  const preguntas = await prisma.questao.findMany({
+    where: { quiz_id: { in: quizIds }, quiz: { publicado: true } },
+    orderBy: [{ quiz_id: "asc" }, { ordem: "asc" }],
+    select: {
+      id: true, enunciado: true, tipo: true, imagem_url: true, explicacao: true, termo: true,
+      opcoes: { orderBy: { ordem: "asc" }, select: { id: true, texto: true, imagem_url: true, correta: true } },
+    },
+  });
+  return preguntas.map(comTermoNormalizado);
 }

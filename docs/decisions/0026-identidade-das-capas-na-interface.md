@@ -13,3 +13,7 @@ As capas da Oxígeno usam formas totalmente arredondadas e a fonte New Era Casua
 
 ## Consequências
 A regra de raio do design system ganha uma exceção por marca. Conferir a licença web da New Era Casual, agora usada também nos botões.
+
+## Atualização
+
+A tela de resultado do questionário segue a mesma identidade: nome do aluno no título das capas, medidor em forma de bolha de O₂ no lugar do anel, bolhas nas cores do tema no lugar do confete e os «Términos cubiertos» para repassar.

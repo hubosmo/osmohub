@@ -47,7 +47,7 @@ export default async function ContentPage({
         ...data,
         quizzesVinculados: data.quizzes,
         modelos3d,
-        todosQuizzes: todosQuizzes.map(q => ({ id: q.id, titulo: q.titulo, _count: { questoes: q._count.questoes } })),
+        todosQuizzes: todosQuizzes.map(q => ({ id: q.id, titulo: q.titulo, publicado: q.publicado, _count: { questoes: q._count.questoes } })),
       }} />;
       selectedId = sp.topico;
       selectedType = "topico";

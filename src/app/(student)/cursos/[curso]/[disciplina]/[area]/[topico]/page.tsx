@@ -70,7 +70,7 @@ export default async function TopicoPage({ params }: PageProps) {
     m.arquivo_path ? [{ id: m.id, titulo: m.titulo, descricao: m.descricao, licenca: m.licenca, creditos: m.creditos, pontos: m.pontos, url: urlPublicaDoArquivo(env.NEXT_PUBLIC_SUPABASE_URL, m.arquivo_path) }] : [],
   );
 
-  const hasQuiz = topico._count.quizzes > 0;
+  const hasQuiz = quizzesPublicados.length > 0;
   const hasTables = topico.tabelas_ativo && topico.tabelas && topico.tabelas.length > 0;
   const hasImages = topico.atlas_ativo && (
     (topico.imagens && topico.imagens.length > 0) ||

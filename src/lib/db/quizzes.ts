@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { comTermoNormalizado } from "@/lib/termo";
 
 // Lista todos os quizzes para o painel admin
 export async function listarQuizzes() {
@@ -60,7 +61,7 @@ export async function getQuizzesDoTopico(topicoId: string) {
 
 // Quiz publicado com questões e opções para a sessão do aluno (inclui a resposta correta: só usar no servidor)
 export async function getQuizParaSessao(id: string) {
-  return prisma.quiz.findUnique({
+  const quiz = await prisma.quiz.findUnique({
     where: { id, publicado: true },
     select: {
       id: true,
@@ -83,6 +84,7 @@ export async function getQuizParaSessao(id: string) {
       },
     },
   });
+  return quiz && { ...quiz, questoes: quiz.questoes.map(comTermoNormalizado) };
 }
 
 // Gabarito de um quiz publicado (ids das questões e opções com a marca de correta), para avaliar tentativas no servidor

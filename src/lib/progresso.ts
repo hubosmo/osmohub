@@ -1,4 +1,4 @@
-// Pontuação mínima para considerar um quiz aprovado (o mesmo limiar da tela de resultado: confete e anel verde)
+// Pontuação mínima para considerar um quiz aprovado (o mesmo limiar da tela de resultado: bolhas, selo «Aprobado» e medidor verde)
 export const PONTUACAO_APROVACAO = 70;
 
 export type StatusTopico = "incompleta" | "em-progresso" | "completa";

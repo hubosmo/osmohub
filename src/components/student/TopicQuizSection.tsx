@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OPCIONES_TIEMPO } from "@/lib/practica";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import { Modal } from "@/components/ui/Modal";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
@@ -11,13 +12,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
 import { EstadoVazio } from "@/components/student/EstadoVazio";
 import { HelpCircle } from "lucide-react";
-
-const TIME_OPTIONS = [
-  { label: "5 min",  value: 5 },
-  { label: "10 min", value: 10 },
-  { label: "20 min", value: 20 },
-  { label: "30 min", value: 30 },
-];
 
 type QuizCard = {
   id: string;
@@ -107,7 +101,7 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
   const [attemptsChoice, setAttemptsChoice] = useState<number | null>(null);
   const savedTime = parseInt(storedTime ?? "");
   const savedAttempts = parseInt(storedAttempts ?? "");
-  const selectedTime = timeChoice ?? (TIME_OPTIONS.some(o => o.value === savedTime) ? savedTime : 10);
+  const selectedTime = timeChoice ?? (OPCIONES_TIEMPO.some(o => o.value === savedTime) ? savedTime : 10);
   const selectedAttempts = attemptsChoice ?? (savedAttempts === 1 || savedAttempts === 2 ? savedAttempts : 1);
 
   const termos = [...new Set(
@@ -317,7 +311,7 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
             ¿Cuánto tiempo quieres estudiar?
           </p>
           <div className="flex gap-2 mb-5">
-            {TIME_OPTIONS.map((opt) => (
+            {OPCIONES_TIEMPO.map((opt) => (
               <button
                 key={opt.value}
                 type="button"

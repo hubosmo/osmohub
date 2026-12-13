@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { normalizarTermo } from "@/lib/termo";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { getQuizAdmin } from "@/lib/db/quizzes";
@@ -37,7 +38,7 @@ export default async function QuizEditPage({ params }: Props) {
           tipo: q.tipo,
           imagem_url: q.imagem_url,
           explicacao: q.explicacao,
-          termo: q.termo,
+          termo: normalizarTermo(q.termo),
           ordem: q.ordem,
           opcoes: q.opcoes.map(o => ({
             id: o.id,

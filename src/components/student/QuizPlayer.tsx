@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toggleInSet } from "@/lib/utils";
+import { OPCIONES_TIEMPO } from "@/lib/practica";
 import { useSom } from "@/hooks/useSom";
 import { tocarSom } from "@/lib/sons";
 import { registrarTentativaQuiz } from "@/lib/actions/quiz-tentativas";
@@ -29,16 +30,12 @@ interface Props {
   initialTime?: number;
   initialExclude?: string[];
   initialAttempts?: number;
+  // «Arma tu práctica»: perguntas de vários questionários, na quantidade escolhida e sem gravar tentativa
+  maxPreguntas?: number;
+  practica?: boolean;
 }
 
 // ── Utilitários ────────────────────────────────────────────────────────────────
-
-const TIME_OPTIONS = [
-  { label: "5 min",  value: 5,  questoes: 10 },
-  { label: "10 min", value: 10, questoes: 20 },
-  { label: "20 min", value: 20, questoes: 40 },
-  { label: "30 min", value: 30, questoes: 999 },
-];
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -57,7 +54,7 @@ function formatTime(secs: number) {
 
 // ── Componente principal ───────────────────────────────────────────────────────
 
-export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initialAttempts }: Props) {
+export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initialAttempts, maxPreguntas, practica = false }: Props) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const hasInitialConfig = initialTime !== undefined;
@@ -68,7 +65,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
     quiz.questoes.map(q => q.termo).filter((t): t is string => !!t?.trim())
   )];
 
-  const defaultTimeOpt = TIME_OPTIONS.find(o => o.value === initialTime) ?? TIME_OPTIONS[1];
+  const defaultTimeOpt = OPCIONES_TIEMPO.find(o => o.value === initialTime) ?? OPCIONES_TIEMPO[1];
   const [selectedTime, setSelectedTime]     = useState(defaultTimeOpt);
   const [termosExpanded, setTermosExpanded] = useState(false);
   const [deselectedTermos, setDeselectedTermos] = useState<Set<string>>(new Set(initialExclude ?? []));
@@ -128,7 +125,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
 
   // Grava a tentativa uma única vez ao terminar, qualquer que seja o motivo. Falha aqui não atrapalha o resultado.
   useEffect(() => {
-    if (phase !== "finished" || savedRef.current || questions.length === 0) return;
+    if (practica || phase !== "finished" || savedRef.current || questions.length === 0) return;
     savedRef.current = true;
     registrarTentativaQuiz({
       quizId: quiz.id,
@@ -136,13 +133,13 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
       respostas: [...answersRef.current].map(([questaoId, r]) => ({ questaoId, ...r })),
       tempoSeg: totalTime,
     }).catch(() => {});
-  }, [phase, questions, quiz.id, totalTime]);
+  }, [phase, questions, quiz.id, totalTime, practica]);
 
   function startSession() {
     const pool = deselectedTermos.size > 0
       ? quiz.questoes.filter(q => q.termo && !deselectedTermos.has(q.termo))
       : quiz.questoes;
-    const shuffled = shuffle(pool).slice(0, selectedTime.questoes);
+    const shuffled = shuffle(pool).slice(0, maxPreguntas ?? selectedTime.questoes);
     setQuestions(shuffled);
     setCurrentIdx(0);
     elapsedRef.current = 0;
@@ -247,7 +244,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
 
             <p className="text-sm font-semibold mb-3" style={{ color: "var(--text-primary)" }}>¿Cuánto tiempo quieres estudiar?</p>
             <div className="flex gap-2 mb-6">
-              {TIME_OPTIONS.map((opt) => (
+              {OPCIONES_TIEMPO.map((opt) => (
                 <button key={opt.value} onClick={() => setSelectedTime(opt)} className="btn-capa flex-1 py-2 rounded-full text-sm font-medium transition-all"
                   style={{ border: `2px solid ${selectedTime.value === opt.value ? "var(--accent)" : "var(--border)"}`, backgroundColor: selectedTime.value === opt.value ? "var(--accent)" : "transparent", color: selectedTime.value === opt.value ? "#fff" : "var(--text-secondary)" }}>
                   {opt.label}
@@ -349,13 +346,18 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
   // ── Fase finished ──
   const pct        = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
   const wrongCount = questions.length - correctCount;
+  // Sem resposta (tempo esgotado ou fim antecipado) também conta para repassar
+  const revisar    = wrongCount === 0 ? questions : questions.filter((_, i) => answerHistory[i]?.answerState !== "correct");
+  const termos     = [...new Set(revisar.map((q) => q.termo).filter((t): t is string => !!t))];
   return (
     <QuizFinishedPhase
+      titulo={quiz.titulo}
+      termos={termos}
       pct={pct} correctCount={correctCount} wrongCount={wrongCount}
       totalTime={formatTime(totalTime)}
       onRetry={startSession}
       onBack={() => router.push(backUrl)}
-      textoVoltar={backUrl.startsWith("/cuestionarios") ? "Volver al cuestionario" : "Volver al tema"}
+      textoVoltar={practica ? "Volver a Cuestionarios" : backUrl.startsWith("/cuestionarios") ? "Volver al cuestionario" : "Volver al tema"}
     />
   );
 }

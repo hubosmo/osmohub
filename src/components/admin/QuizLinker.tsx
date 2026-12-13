@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Link2, Unlink, HelpCircle, Search } from "lucide-react";
-import { vincularQuizAoTopico, desvincularQuizDoTopico } from "@/lib/actions/content-quizzes";
+import { vincularQuizAoTopico, desvincularQuizDoTopico, alternarPublicacaoQuiz } from "@/lib/actions/content-quizzes";
+import { PildoraVisibilidad } from "@/components/admin/PildoraVisibilidad";
 
-type QuizResumido = { id: string; titulo: string; _count: { questoes: number } };
+type QuizResumido = { id: string; titulo: string; publicado: boolean; _count: { questoes: number } };
 type QuizVinculado = { quiz: QuizResumido };
 
 interface Props {
@@ -46,6 +47,7 @@ export function QuizLinker({ topicoId, quizzesVinculados, todosQuizzes }: Props)
               <span className="text-xs shrink-0" style={{ color: "var(--text-muted)" }}>
                 {quiz._count.questoes} pregs.
               </span>
+              <QuizVisibilidad quiz={quiz} />
               <form action={desvincularAction(quiz.id)}>
                 <button type="submit" title="Desvincular"
                   className="h-6 w-6 flex items-center justify-center rounded shrink-0"
@@ -55,6 +57,9 @@ export function QuizLinker({ topicoId, quizzesVinculados, todosQuizzes }: Props)
               </form>
             </div>
           ))}
+          <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+            El alumno no ve los cuestionarios ocultos. Este botón vale para todos los temas donde está vinculado.
+          </p>
         </div>
       )}
 
@@ -90,6 +95,11 @@ export function QuizLinker({ topicoId, quizzesVinculados, todosQuizzes }: Props)
                 >
                   <Link2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--text-muted)" }} />
                   <span className="flex-1 text-xs truncate" style={{ color: "var(--text-primary)" }}>{q.titulo}</span>
+                  {!q.publicado && (
+                    <span className="text-[10px] shrink-0 rounded-full border px-2" style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}>
+                      Oculto
+                    </span>
+                  )}
                   <span className="text-[10px] shrink-0" style={{ color: "var(--text-muted)" }}>{q._count.questoes} pregs.</span>
                 </button>
               </form>
@@ -98,5 +108,20 @@ export function QuizLinker({ topicoId, quizzesVinculados, todosQuizzes }: Props)
         )}
       </div>
     </div>
+  );
+}
+
+function QuizVisibilidad({ quiz }: { quiz: QuizResumido }) {
+  const [pendiente, startTransition] = useTransition();
+  const sinPreguntas = quiz._count.questoes === 0;
+
+  return (
+    <PildoraVisibilidad
+      visible={quiz.publicado}
+      pendiente={pendiente}
+      deshabilitado={sinPreguntas && !quiz.publicado}
+      title={quiz.publicado ? "Visible para el alumno — clic para ocultar" : sinPreguntas ? "Agrega preguntas para poder mostrarlo" : "Oculto para el alumno — clic para mostrar"}
+      onClick={() => startTransition(() => alternarPublicacaoQuiz(quiz.id, !quiz.publicado))}
+    />
   );
 }

@@ -79,7 +79,7 @@ export function getTopicoAdmin(id: string) {
       quizzes: {
         orderBy: { ordem: "asc" },
         include: {
-          quiz: { select: { id: true, titulo: true, _count: { select: { questoes: true } } } },
+          quiz: { select: { id: true, titulo: true, publicado: true, _count: { select: { questoes: true } } } },
         },
       },
     },

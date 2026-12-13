@@ -706,3 +706,16 @@ html[data-splash="visto"] .osmo-splash {
 @media (prefers-reduced-motion: no-preference) {
   .bolha-vazio { animation: bolha-vazio 3.6s ease-in-out infinite; }
 }
+
+/* Resultado do questionário: onda do medidor de O₂ e bolhas de comemoração (QuizResultadoVisual) */
+@keyframes onda-resultado { to { translate: -50% 0; } }
+@keyframes bolha-resultado {
+  from { translate: 0 0; opacity: 0; }
+  12%  { opacity: 1; }
+  to   { translate: 0 -110vh; opacity: 0; }
+}
+.bolha-resultado { bottom: -40px; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .onda-resultado { animation: onda-resultado 1.8s linear infinite; }
+  .bolha-resultado { animation-name: bolha-resultado; animation-timing-function: ease-in; animation-fill-mode: both; }
+}
