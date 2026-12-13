@@ -580,6 +580,8 @@ html[data-splash="visto"] .osmo-splash {
 .titulo-capa-cima,
 .titulo-capa-baixo {
   border-radius: 0.55em;
+  /* Suaviza a borda das formas (sem isso a inclinada pode ficar serrilhada, "com dentes") */
+  outline: 1px solid transparent;
 }
 .titulo-capa-cima {
   position: relative;
@@ -604,6 +606,34 @@ html[data-splash="visto"] .osmo-splash {
 @keyframes titulo-capa-desce { from { opacity: 0; translate: 0 -48px; } to { opacity: 1; translate: 0 0; } }
 @keyframes titulo-capa-sobe  { from { opacity: 0; translate: 0 48px; }  to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .titulo-capa-cima  { animation: titulo-capa-desce 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s both; }
-  .titulo-capa-baixo { animation: titulo-capa-sobe 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s both; }
+  .titulo-capa-cima  { animation: titulo-capa-desce 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards; }
+  .titulo-capa-baixo { animation: titulo-capa-sobe 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards; }
+}
+
+/* UPs em formato stories (DisciplinasStories): no celular, duas fileiras que deslizam para o lado;
+   do tablet em diante, grade de até 4 por linha. */
+.stories-ups {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(var(--colunas), var(--largura));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+@media (min-width: 768px) {
+  .stories-ups {
+    gap: 1.25rem;
+    grid-template-columns: repeat(4, minmax(0, 12rem));
+    overflow: visible;
+  }
+}
+
+/* Situación problema: selo no estilo das capas (menor que o título da disciplina) e negrito como marca-texto */
+.titulo-capa.titulo-capa-selo { font-size: 1.15rem; }
+.situacion-texto strong {
+  color: var(--text-primary);
+  background: linear-gradient(transparent 64%, color-mix(in srgb, var(--accent) 45%, transparent) 64%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }

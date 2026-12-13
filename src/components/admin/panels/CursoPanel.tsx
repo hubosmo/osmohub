@@ -20,6 +20,7 @@ type CursoData = {
   fundo_mobile_url: string | null;
   fundo_mobile_url_light: string | null;
   fundo_desfoque: number;
+  exibicao_disciplinas: string;
   publicado: boolean;
   disciplinas: { id: string }[];
 };
@@ -75,6 +76,17 @@ export function CursoPanel({ data }: { data: CursoData }) {
                 className="w-full h-9 px-3 rounded-lg text-sm outline-none"
                 style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
             </div>
+          </div>
+          <div>
+            <label htmlFor="curso-exibicao" className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>
+              Formato de las {nomeDoNivel("disciplina", { plural: true })}
+            </label>
+            <select id="curso-exibicao" name="exibicao_disciplinas" defaultValue={data.exibicao_disciplinas}
+              className="w-full h-9 px-3 rounded-lg text-sm outline-none cursor-pointer"
+              style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }}>
+              <option value="lista">Lista en dos columnas</option>
+              <option value="stories">Portadas verticales (stories)</option>
+            </select>
           </div>
         </AdminSaveForm>
 

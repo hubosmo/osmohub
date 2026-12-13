@@ -1,5 +1,5 @@
 import { Layers } from "lucide-react";
-import { atualizarDisciplinaContent, uploadCapaDisciplina } from "@/lib/actions/content-structure";
+import { atualizarDisciplinaContent, uploadCapaDisciplina, uploadCapaVerticalDisciplina } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
@@ -15,6 +15,8 @@ type DisciplinaData = {
   cor_destaque: string | null;
   capa_url: string | null;
   capa_url_light: string | null;
+  capa_vertical_url: string | null;
+  capa_vertical_url_light: string | null;
   publicado: boolean;
   areas: { id: string }[];
   curso: { id: string; nome: string };
@@ -103,6 +105,9 @@ export function DisciplinaPanel({ data }: { data: DisciplinaData }) {
       </div>
 
       <CapaUploadSection entityId={data.id} capaUrlDark={data.capa_url} capaUrlLight={data.capa_url_light} uploadAction={uploadCapaDisciplina} aspectRatio="1/1" />
+
+      {/* Usada quando o curso mostra as UPs como stories */}
+      <CapaUploadSection entityId={data.id} capaUrlDark={data.capa_vertical_url} capaUrlLight={data.capa_vertical_url_light} uploadAction={uploadCapaVerticalDisciplina} />
     </div>
   );
 }

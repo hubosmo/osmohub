@@ -5,6 +5,8 @@ import { ChevronDown } from "lucide-react";
 import { RichOrPlain } from "@/components/student/RichOrPlain";
 import { textoSemHtml } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { fonteCapa } from "./fonte-capa";
 
 // Cartão "Situación problema" no topo da página da UP (Oxígeno). O texto vem da descrição da UP (HTML do editor).
 // Texto longo começa recolhido, para não empurrar as áreas para baixo, e abre com "Leer completa".
@@ -21,35 +23,38 @@ export function SituacionProblema({ texto }: { texto: string }) {
 
   return (
     <section
-      className="rounded-xl p-5"
-      style={{
-        backgroundColor: "color-mix(in srgb, var(--accent) 6%, var(--bg-surface))",
-        border: "1px solid color-mix(in srgb, var(--accent) 25%, var(--border))",
-        borderLeft: "4px solid var(--accent)",
-      }}
+      // A margem de cima abre espaço para o selo, que fica montado na borda
+      className="relative mt-4 rounded-2xl px-5 pt-9 pb-5"
+      style={{ ...VIDRO_FOSCO, border: "1px solid var(--border)" }}
       aria-labelledby="situacion-problema-titulo"
     >
       <h2
         id="situacion-problema-titulo"
-        className="text-[11px] font-bold uppercase tracking-[0.15em] mb-3"
-        style={{ color: "var(--accent)" }}
+        className={`titulo-capa titulo-capa-selo absolute left-5 top-0 -translate-y-1/2 ${fonteCapa.className}`}
       >
-        Situación problema
+        <span className="titulo-capa-cima">situación</span>{" "}
+        <span className="titulo-capa-baixo">problema</span>
       </h2>
-      <div className="relative">
-        <div
-          className="text-sm overflow-hidden"
-          style={{ color: "var(--text-secondary)", maxHeight: recolhido ? "7.5em" : undefined }}
-        >
-          <RichOrPlain text={texto} />
-        </div>
-        {/* Esmaece o fim do texto recolhido */}
-        {recolhido && (
-          <div
-            className="absolute inset-x-0 bottom-0 h-10 pointer-events-none"
-            style={{ background: "linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 6%, var(--bg-surface)))" }}
-          />
-        )}
+
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-4 top-1 select-none text-7xl font-bold leading-none"
+        style={{ color: "var(--accent)", opacity: 0.22 }}
+      >
+        “
+      </span>
+
+      <div
+        className="situacion-texto relative overflow-hidden text-[15px] leading-[1.8]"
+        style={{
+          color: "var(--text-secondary)",
+          maxHeight: recolhido ? "7.2em" : undefined,
+          // Esmaece o fim do texto recolhido (máscara: o fundo é translúcido, não há cor sólida para cobrir)
+          maskImage: recolhido ? "linear-gradient(to bottom, black 55%, transparent)" : undefined,
+          WebkitMaskImage: recolhido ? "linear-gradient(to bottom, black 55%, transparent)" : undefined,
+        }}
+      >
+        <RichOrPlain text={texto} />
       </div>
       {longo && (
         <button

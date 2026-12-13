@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { enviarImagem } from "@/lib/storage/upload-imagem";
 import { requireAdmin } from "@/lib/auth/admin";
 import { corValida } from "@/lib/brand";
+import { exibicaoValida } from "@/lib/exibicao";
 
 function toSlug(str: string) {
   return str
@@ -67,6 +68,7 @@ export async function atualizarCursoContent(id: string, formData: FormData) {
       descricao: s(formData.get("descricao")) || null,
       icone: s(formData.get("icone")) || null,
       cor_destaque: s(formData.get("cor_destaque")) || null,
+      exibicao_disciplinas: exibicaoValida(s(formData.get("exibicao_disciplinas"))),
       publicado: formData.get("publicado") === "on",
     },
   });
@@ -209,6 +211,15 @@ export async function uploadCapaDisciplina(id: string, formData: FormData) {
   await requireAdmin();
   await uploadCapa("capas", `disciplinas/${id}/capa`, formData, (url, field) =>
     prisma.disciplina.update({ where: { id }, data: { [field]: url } }).then(() => {})
+  );
+}
+
+export async function uploadCapaVerticalDisciplina(id: string, formData: FormData) {
+  await requireAdmin();
+  await uploadCapa("capas", `disciplinas/${id}/capa-vertical`, formData, (url, field) =>
+    prisma.disciplina
+      .update({ where: { id }, data: { [field === "capa_url" ? "capa_vertical_url" : "capa_vertical_url_light"]: url } })
+      .then(() => {})
   );
 }
 

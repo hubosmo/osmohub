@@ -51,6 +51,8 @@ model Curso {
   fundo_mobile_url       String?
   fundo_mobile_url_light String?
   fundo_desfoque         Int     @default(0)
+  // Como as disciplinas (UPs) aparecem dentro dele: "lista" ou "stories" (capas verticais)
+  exibicao_disciplinas String @default("lista")
   ordem          Int      @default(0)
   publicado      Boolean  @default(false)
   criado_em      DateTime @default(now())
@@ -69,6 +71,9 @@ model Disciplina {
   descricao      String?
   capa_url       String?
   capa_url_light String?
+  // Capa 9:16, usada quando o curso mostra as disciplinas como stories
+  capa_vertical_url       String?
+  capa_vertical_url_light String?
   icone          String?
   cor_destaque   String?
   ordem          Int      @default(0)

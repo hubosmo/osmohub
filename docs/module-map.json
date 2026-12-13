@@ -351,6 +351,7 @@
         "src/components/student/SituacionProblema.tsx",
         "src/components/student/CardDestaqueArea.tsx",
         "src/components/student/TituloCapa.tsx",
+        "src/components/student/fonte-capa.ts",
         "src/components/student/CapaReflexo.tsx",
         "src/components/student/AreaTopicos.tsx"
       ],
@@ -954,6 +955,8 @@
         "src/lib/fundos.ts",
         "src/components/admin/panels/FundoUploadSection.tsx",
         "src/components/student/FundoDeTela.tsx",
+        "src/components/student/DisciplinasStories.tsx",
+        "src/lib/exibicao.ts",
         "src/lib/db/exclusao-conteudo.ts",
         "src/components/admin/ExcluirConteudoButton.tsx",
         "src/lib/actions/content-atlas.ts",

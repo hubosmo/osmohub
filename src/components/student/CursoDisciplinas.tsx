@@ -7,6 +7,8 @@ import { ThemeAwareCapa } from "./ThemeAwareCapa";
 import { nomeDoNivel, MARCA } from "@/lib/brand";
 import { TituloCapa } from "./TituloCapa";
 import { CapaReflexo } from "./CapaReflexo";
+import { DisciplinasStories } from "./DisciplinasStories";
+import type { ExibicaoDisciplinas } from "@/lib/exibicao";
 import { textoSemHtml } from "@/lib/utils";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
@@ -19,6 +21,8 @@ type Disciplina = {
   cor_destaque: string | null;
   capa_url: string | null;
   capa_url_light: string | null;
+  capa_vertical_url: string | null;
+  capa_vertical_url_light: string | null;
   _count: { areas: number };
 };
 
@@ -27,9 +31,10 @@ type Props = {
   cursoNome: string;
   accentColor: string;
   disciplinas: Disciplina[];
+  exibicao: ExibicaoDisciplinas;
 };
 
-export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplinas }: Props) {
+export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplinas, exibicao }: Props) {
   const [search, setSearch] = useState("");
 
   const filtered = search.trim()
@@ -102,6 +107,8 @@ export function CursoDisciplinas({ cursoSlug, cursoNome, accentColor, disciplina
               {search ? `Sin resultados para "${search}"` : `Sin ${nomeDoNivel("disciplina", { plural: true, minusculo: true })} disponibles.`}
             </p>
           </div>
+        ) : exibicao === "stories" ? (
+          <DisciplinasStories cursoSlug={cursoSlug} accentColor={accentColor} disciplinas={filtered} />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {filtered.map((disciplina, i) => {

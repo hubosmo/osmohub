@@ -151,6 +151,7 @@ export function getCursoPorSlug(slug: string) {
       capa_url_light: true,
       icone: true,
       cor_destaque: true,
+      exibicao_disciplinas: true,
       disciplinas: {
         where: { publicado: true },
         orderBy: { ordem: "asc" },
@@ -163,6 +164,8 @@ export function getCursoPorSlug(slug: string) {
           cor_destaque: true,
           capa_url: true,
           capa_url_light: true,
+          capa_vertical_url: true,
+          capa_vertical_url_light: true,
           _count: { select: { areas: { where: { publicado: true } } } },
         },
       },

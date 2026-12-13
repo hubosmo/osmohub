@@ -18,7 +18,7 @@ function revalidate() {
 }
 
 // Arquivos de imagem que um item pode ter na pasta dele (só cursos e áreas têm fundos; pedir a remoção dos outros não faz mal)
-const ARQUIVOS = ["capa-dark", "capa-light", ...Object.values(FUNDOS).map((f) => f.arquivo)];
+const ARQUIVOS = ["capa-dark", "capa-light", "capa-vertical-dark", "capa-vertical-light", ...Object.values(FUNDOS).map((f) => f.arquivo)];
 
 export async function resumoExclusaoAction(nivel: NivelConteudo, id: string): Promise<ResumoExclusao | null> {
   await requireAdmin();

@@ -224,6 +224,7 @@ src/components/student/
   RichOrPlain.tsx         → renderiza HTML rico ou texto simples
   TablasSection.tsx       → tabelas interativas com blur-reveal
   ThemeAwareCapa.tsx      → imagem que troca entre capa dark/light
+  fonte-capa.ts           → fonte New Era Casual, usada pelo TituloCapa e pelo selo da SituacionProblema
   TituloCapa.tsx          → nome da disciplina no estilo das capas (New Era Casual, duas formas animadas; recurso `tituloCapa`, só Oxígeno)
   CardDestaqueArea.tsx    → card com a capa da área (página da UP e página da área; compacto no celular)
   CapaReflexo.tsx         → reflexo de luz das capas (hover no computador; no toque passa sozinho ao carregar, um card após o outro)
@@ -471,6 +472,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Logo: `BrandLogo` → `OsmoLogo` | `OxigenoLogo`. Ícones: `IconeDaMarca` em `apple-icon.tsx` e `/icons/pwa-*`; favicon via `metadata.icons`.
 - Cor por nível (Oxígeno): os layouts de `cursos/[curso]`, `[disciplina]` e `[area]` renderizam `student/CorDoCurso.tsx` com a `cor_destaque` do próprio nível (`getCorDoCurso`, `getCorDaDisciplina`, `getCorDaArea` em `lib/db/cursos.ts`). O `<style>` mais interno ganha: vale a cor mais específica (área > UP > disciplina), inclusive nos temas da área. Nível sem cor herda a de cima. O mesmo `<style>` leva `--marca-nivel` com o nome do nível (minúsculas, siglas mantidas), que o logo do `StudentHeader` escreve embaixo do "o₂" (`BrandLogo mostrarNivel` → `OxigenoLogo`, classe `.logo-nivel` em `globals.css`). Assim o nome é sempre o do nível que deu a cor; fora de um curso com cor, não aparece nada.
 - Fundo por curso/disciplina e por área (ADR 0021): `student/FundoDeTela.tsx` é renderizado pelo layout de `cursos/[curso]` (`getFundoDoCurso`), pelo de `[area]` (`getFundoDaArea`) e pelo `DisciplinaAreas` (área selecionada na página da UP); admin em `admin/panels/FundoUploadSection.tsx` (dentro do `CursoPanel` e do `AreaPanel`), constantes em `lib/fundos.ts`.
+- UPs dentro do curso (ADR 0023): `cursos.exibicao_disciplinas` escolhe entre a lista do `CursoDisciplinas` e `student/DisciplinasStories.tsx` (classe `.stories-ups`); a capa vertical é enviada no `DisciplinaPanel` (`uploadCapaVerticalDisciplina`).
 - Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).
 - Nomes dos níveis: `nomeDoNivel(nivel, { plural | quantidade, minusculo })` e `novoNivel(nivel)` ("Nuevo curso" / "Nueva UP"), de `lib/brand.ts`. Osmo: Curso / Materia / Unidad / Tópico; Oxígeno: Disciplina / UP / Área / Tema. Na área do aluno o tópico é sempre "tema" (texto fixo).
 - Situación problema (Oxígeno, `recursos.situacaoProblema`): a `descricao` da disciplina (UP) é salva como HTML pelo `MiniEditor` no `DisciplinaPanel` e aparece no topo da página da UP (`student/SituacionProblema.tsx`, via prop `destaque` do `DisciplinaAreas`). Prévias e busca usam `textoSemHtml` (`lib/utils.ts`).

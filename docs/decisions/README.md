@@ -65,3 +65,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0020](0020-exclusao-em-cascata-com-confirmacao.md) | Exclusão de conteúdo em cascata, com confirmação pelo nome | Aceita |
 | [0021](0021-fundo-por-curso.md) | Fundo de tela próprio por curso/disciplina e por área | Aceita |
 | [0022](0022-key-no-painel-admin.md) | O painel do admin é recriado a cada item selecionado (`key`) | Aceita |
+| [0023](0023-exibicao-das-disciplinas.md) | Formato de exibição das disciplinas (UPs): lista ou stories | Aceita |

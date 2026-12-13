@@ -55,6 +55,7 @@ model Disciplina {
   cor_destaque  String?
   // Na tabela `cursos`: fundo_url, fundo_url_light, fundo_mobile_url, fundo_mobile_url_light, fundo_desfoque (migration 20261212200000, ADR 0021)
   // A tabela `areas` tem os mesmos cinco campos (migration 20261212210000)
+  // `cursos.exibicao_disciplinas` ("lista" | "stories") e `disciplinas.capa_vertical_url` / `_light` (migration 20261212220000, ADR 0023)
   ordem         Int      @default(0)
   publicado     Boolean  @default(false)
   criado_em     DateTime @default(now())

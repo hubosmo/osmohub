@@ -1,9 +1,8 @@
-import localFont from "next/font/local";
+import { fonteCapa } from "./fonte-capa";
 
 // Título no estilo das capas da Oxígeno: duas formas arredondadas com a fonte New Era Casual, a de cima em
 // minúsculas e a de baixo em MAIÚSCULAS. Ao entrar na página, uma desce e a outra sobe até se encaixarem
-// (CSS puro, .titulo-capa em globals.css). preload: false para a fonte só ser baixada onde o título aparece.
-const fonteCapa = localFont({ src: "../../fonts/new-era-casual-bold.ttf", display: "swap", preload: false });
+// (CSS puro, .titulo-capa em globals.css).
 
 // Quebra o nome em duas linhas: a última palavra vai para baixo ("crecimiento y" / "DESARROLLO"). Final curto
 // (ex. "Sociedad II") leva também a palavra anterior. Nome de uma palavra só fica só com a forma de baixo.
