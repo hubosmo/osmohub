@@ -582,8 +582,8 @@ html[data-splash="visto"] .osmo-splash {
 :root { --luz-lilas: rgb(167 139 250); --luz-gelo: rgb(125 211 252); --luz-brilho: white; }
 /* No tema claro os tons são mais fechados, e o brilho não pode ser branco, senão some no fundo */
 :root[data-theme="light"] { --luz-lilas: rgb(124 92 230); --luz-gelo: rgb(14 145 210); --luz-brilho: rgb(124 92 230); }
-:is([data-som="cartao"], .borda-luz) { position: relative; }
-:is([data-som="cartao"], .borda-luz)::after {
+:is([data-som="cartao"], .borda-luz, .busca-campo) { position: relative; }
+:is([data-som="cartao"], .borda-luz, .busca-campo)::after {
   --luz-cor: var(--tema-cor, var(--accent));
   content: "";
   position: absolute;
@@ -615,7 +615,7 @@ html[data-splash="visto"] .osmo-splash {
 }
 :is([data-som="cartao"], .borda-luz):focus-visible::after { opacity: 1; background: var(--luz-cor); animation: none; }
 @media (prefers-reduced-motion: no-preference) {
-  :is([data-som="cartao"], .borda-luz)::after { transition: opacity 0.12s ease; }
+  :is([data-som="cartao"], .borda-luz, .busca-campo)::after { transition: opacity 0.12s ease; }
 }
 /* Sem mouse (celular e tablet): o contorno acende, corre uma vez e apaga, ao abrir a página, um card depois do outro */
 @keyframes luz-uma-vez {
@@ -709,10 +709,20 @@ html[data-splash="visto"] .osmo-splash {
   border: 1px solid var(--border);
   transition: border-color 0.2s, box-shadow 0.2s, translate 0.2s;
 }
+/* Selecionado: o mesmo contorno de luz dos cards, com um halo suave no lugar da borda vermelha cheia */
 .busca-campo:focus-within,
 .busca-campo[data-aberto="true"] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: transparent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-lilas) 14%, transparent);
+}
+.busca-campo:focus-within::after,
+.busca-campo[data-aberto="true"]::after { opacity: 1; }
+/* Com mouse as cores correm enquanto o campo está selecionado; no toque, uma volta só e o contorno fica parado */
+@media (prefers-reduced-motion: no-preference) {
+  .busca-campo:focus-within::after { animation: luz-corre 1.8s linear infinite; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .busca-campo:focus-within::after { animation-iteration-count: 1; }
 }
 .busca-campo > svg { color: var(--text-muted); transition: color 0.2s; }
 .busca-campo:focus-within > svg { color: var(--accent); }
