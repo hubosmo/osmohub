@@ -232,6 +232,8 @@ src/components/student/
   CardDestaqueArea.tsx    → card com a capa da área e o progresso real do aluno (página da UP e página da área; compacto no celular)
   SomDeConclusao.tsx      → toca quando o tema passa a completo na página do tema. Sons em lib/sons.ts; liga/desliga em layout/SomToggle (barra e menu do celular); clique dos botões principais (data-som) em layout/SonsDeClique
   RevelarAoRolar.tsx      → seções da página do tema que surgem ao rolar; BarraDeLeitura.tsx enche no rodapé do caminho
+  PortadaMateria.tsx      → capa gerada dos questionários (cor da área, ícone Phosphor em dois tons dentro de uma bolha, animação no hover) e selo matéria/Cuestionario; imagem enviada no admin tem prioridade
+  BolhasDeMateria.tsx     → bolhas clicáveis por matéria no «Arma tu práctica» (PracticaArmador)
   CuestionariosLista.tsx  → lista de /cuestionarios: filtros, busca e melhor nota
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos e botão conforme o status
@@ -303,6 +305,9 @@ src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item
 src/lib/video/thumbnail.ts      → resolveVideoThumbnail: miniatura de vídeo YouTube/Vimeo/Bunny (servidor)
 src/lib/video/bunny.ts          → parseBunnyUrl, bunnyThumbnailUrl, fetchBunnyDuration (duração via API do Bunny ao salvar o vídeo)
 src/lib/practica.ts             → tempos do questionário e regras de «Arma tu práctica» (filtro por disciplina, UP e matérias; URL da sessão /quizzes/practica/session)
+src/components/student/QuizPlayerAmbiente.tsx → cor e fundo da matéria na tela de perguntas (imagem da área, se houver), progresso em bolhas e teclado (1–5, V, F)
+src/lib/db/materias.ts          → getMateriasDosQuizzes: área, cor e fundo de cada questionário, pelos temas vinculados
+src/lib/cor.ts                  → corLegivel: escurece cores de área claras demais para o texto branco (usada por CorDoCurso e nas capas geradas)
 src/lib/termo.ts                → normalizarTermo: «Término cubierto» sempre com maiúscula inicial (ao gravar e ao ler; preserva pH, mRNA e letras gregas)
 src/lib/motion.ts               → tokens de animação (framer-motion)
 src/lib/auth/admin.ts           → isAdminUser, getAdminUser, requireAdmin (autorização, ADR 0011)

@@ -6,6 +6,15 @@ import { useEffect, useState } from "react";
 
 const DURACAO_MS = 1100;
 
+// Onda na superfície do líquido; fica logo acima dele
+function Onda({ cor, className }: { cor: string; className: string }) {
+  return (
+    <svg className={`onda-resultado absolute bottom-full left-0 w-[200%] ${className}`} viewBox="0 0 200 10" preserveAspectRatio="none" style={{ color: cor }}>
+      <path d="M0 5 Q25 0 50 5 T100 5 T150 5 T200 5 V10 H0Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 // Conta de 0 até o valor; com movimento reduzido, mostra o valor direto
 function useContagem(valor: number) {
   const [atual, setAtual] = useState(0);
@@ -35,11 +44,7 @@ export function MedidorOxigeno({ pct, cor, detalhe, compacto }: { pct: number; c
     >
       {/* Líquido que sobe junto com o número */}
       <div className="absolute inset-x-0 bottom-0" style={{ height: `${atual}%`, backgroundColor: liquido }}>
-        {atual > 0 && atual < 100 && (
-          <svg className="onda-resultado absolute bottom-full left-0 h-2 w-[200%]" viewBox="0 0 200 10" preserveAspectRatio="none" style={{ color: liquido }}>
-            <path d="M0 5 Q25 0 50 5 T100 5 T150 5 T200 5 V10 H0Z" fill="currentColor" />
-          </svg>
-        )}
+        {atual > 0 && atual < 100 && <Onda cor={liquido} className="h-2" />}
       </div>
       {/* Brilho da bolha */}
       <span className="absolute left-[18%] top-[14%] h-3 w-5 -rotate-45 rounded-full" style={{ backgroundColor: "color-mix(in srgb, var(--text-primary) 18%, transparent)" }} />
@@ -75,5 +80,36 @@ export function BolhasSubindo() {
         />
       ))}
     </div>
+  );
+}
+
+// Altura máxima do líquido na bolha pequena: sobra espaço para a onda aparecer também com 100 %
+const NIVEL_MAXIMO = 82;
+
+// Versão pequena do medidor, para os cards: a melhor nota do aluno naquele questionário
+export function BolhaNota({ pct, aprovado }: { pct: number | null; aprovado: boolean }) {
+  const cor = pct === null ? "var(--border)" : aprovado ? "var(--success)" : "var(--error)";
+  const liquido = `color-mix(in srgb, ${cor} 32%, transparent)`;
+
+  return (
+    <span
+      role="img"
+      aria-label={pct === null ? "Pendiente" : `Mejor: ${pct} %`}
+      title={pct === null ? "Pendiente" : `Mejor: ${pct} %`}
+      className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 ${pct === null ? "border-dashed" : ""}`}
+      style={{ borderColor: cor }}
+    >
+      {pct !== null && (
+        // A camada de fora sobe quando o card aparece; a de dentro, de novo ao passar o mouse
+        <span className="bolha-nota-entrada absolute inset-0">
+          <span className="bolha-nota-liquido absolute inset-x-0 bottom-0" style={{ height: `${Math.min(pct, NIVEL_MAXIMO)}%`, backgroundColor: liquido }}>
+            {pct > 0 && <Onda cor={liquido} className="h-2" />}
+          </span>
+        </span>
+      )}
+      <span className="relative text-[11px] font-bold tabular-nums" style={{ color: pct === null ? "var(--text-muted)" : "var(--text-primary)" }}>
+        {pct === null ? "–" : `${pct}%`}
+      </span>
+    </span>
   );
 }

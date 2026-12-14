@@ -66,6 +66,7 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
                 quizzes={(topico.quizzes ?? []).map((j) => j.quiz)}
                 backUrl={backUrl}
                 resumos={resumoQuizzes}
+                materia={topico.area.nome}
               />
             </div>
           )}

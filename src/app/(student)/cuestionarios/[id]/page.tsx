@@ -38,7 +38,7 @@ export default async function CuestionarioPage({ params }: PageProps) {
       </p>
 
       <div className="entra" style={cascata(1)}>
-        <TopicQuizSection quizzes={[cuestionario]} backUrl={`/cuestionarios/${id}`} resumos={resumos} />
+        <TopicQuizSection quizzes={[cuestionario]} backUrl={`/cuestionarios/${id}`} resumos={resumos} materia={primeiro.area} />
       </div>
 
       <section className="entra mt-10" style={cascata(2)}>

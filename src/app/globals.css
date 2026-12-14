@@ -675,13 +675,10 @@ html[data-splash="visto"] .osmo-splash {
   .situacion-texto strong { animation: marca-texto 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.5s backwards; }
 }
 
-/* Botões no estilo das capas da Oxígeno: pílula e fonte New Era Casual. O !important vence estilos em linha
+/* Botões da Oxígeno: pílula, com a fonte do sistema. O !important vence estilos em linha
    (ex.: TopicTour). .btn-capa-solto: botão que na Osmo ocupa o rodapé do card e aqui fica solto, com margem. */
 :root[data-brand="oxigeno"] .btn-capa {
   border-radius: 9999px !important;
-  font-family: var(--font-capa), var(--font-sans), sans-serif !important;
-  font-weight: 400 !important;
-  letter-spacing: 0.02em !important;
 }
 :root[data-brand="oxigeno"] .btn-capa-solto {
   width: calc(100% - 1.5rem);
@@ -718,4 +715,31 @@ html[data-splash="visto"] .osmo-splash {
 @media (prefers-reduced-motion: no-preference) {
   .onda-resultado { animation: onda-resultado 1.8s linear infinite; }
   .bolha-resultado { animation-name: bolha-resultado; animation-timing-function: ease-in; animation-fill-mode: both; }
+}
+
+/* Bolha da melhor nota (BolhaNota): o líquido sobe com a onda quando o card aparece e de novo no hover */
+@keyframes bolha-nota-entrar { from { translate: 0 100%; } }
+@keyframes bolha-nota-encher { from { height: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bolha-nota-entrada { animation: bolha-nota-entrar 1.3s ease-out 0.2s backwards; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .bolha-nota-liquido { animation: bolha-nota-encher 1.3s ease-out; }
+}
+
+/* Bolhas de matéria do «Arma tu práctica»: estouram de leve ao ligar ou desligar (a flutuação é a .bolha-vazio) */
+@keyframes bolha-estoura { 40% { scale: 1.18; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bolha-estoura { animation: bolha-estoura 0.35s ease-out; }
+}
+
+/* Respostas do questionário: a certa solta bolhas, a errada treme de leve (QuizPlayerOpcoes) */
+@keyframes resposta-certa { 40% { scale: 1.03; } }
+@keyframes resposta-errada { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
+@keyframes bolha-estouro { from { translate: 0 0; opacity: 1; } to { translate: var(--x) var(--y); opacity: 0; } }
+.bolha-estouro { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .resposta-certa  { animation: resposta-certa 0.4s ease-out; }
+  .resposta-errada { animation: resposta-errada 0.45s ease-in-out; }
+  .bolha-estouro   { animation: bolha-estouro 0.7s ease-out; }
 }

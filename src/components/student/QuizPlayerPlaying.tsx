@@ -1,10 +1,12 @@
 "use client";
 
-import { Menu, VolumeX, Volume2, Flag, Square, ChevronLeft, ChevronRight } from "lucide-react";
+import { Menu, VolumeX, Volume2, Square, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Opcao, Questao, AnswerState } from "./QuizPlayerOpcoes";
 import { QuestionLayout } from "./QuizPlayerOpcoes";
 import { DROPDOWN, DROPDOWN_ORIGIN, FAST } from "@/lib/motion";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { FundoDaMateria, ProgressoPerguntas, coresDaMateria, useTeclasDeResposta, type EstadoPergunta } from "./QuizPlayerAmbiente";
 
 interface Props {
   q: Questao;
@@ -12,7 +14,12 @@ interface Props {
   prevIdx: number | null;
   isMobile: boolean;
   timerDisplay: string;
-  progress: number;
+  // Último minuto: o cronômetro avisa
+  urgente: boolean;
+  estados: EstadoPergunta[];
+  posicao: number;
+  // Presente quando a explicação espera o aluno terminar de ler
+  onContinuar?: () => void;
   muted: boolean;
   menuOpen: boolean;
   answerState: AnswerState;
@@ -33,17 +40,20 @@ interface Props {
 
 export function QuizPlayingPhase({
   q, prevQ, prevIdx, isMobile,
-  timerDisplay, progress, muted, menuOpen,
+  timerDisplay, urgente, estados, posicao, onContinuar, muted, menuOpen,
   answerState, selectedId, wrongIds, hideCorrect,
   isReviewing, canGoBack, canGoForward,
   onMenuToggle, onMuteToggle, onEndEarly, onAnswer, onGoBack, onGoForward, onClearPrev,
 }: Props) {
+  useTeclasDeResposta(q, answerState === "idle" && !isReviewing && !menuOpen, onAnswer);
+
   return (
     <div
-      className="min-h-screen flex flex-col"
-      style={{ backgroundColor: "var(--bg-base)" }}
+      className="relative isolate min-h-screen flex flex-col"
+      style={{ ...coresDaMateria(q.materia), backgroundColor: "var(--bg-base)" }}
       onClick={() => menuOpen && onMenuToggle()}
     >
+      <FundoDaMateria materia={q.materia} />
       {/* ── Barra superior ── */}
       <div
         className="sticky top-0 z-20 flex items-center gap-3 px-4 h-14"
@@ -56,14 +66,14 @@ export function QuizPlayingPhase({
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: "var(--bg-surface)" }}>
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${progress}%`, backgroundColor: "var(--accent)" }}
-          />
-        </div>
+        <ProgressoPerguntas estados={estados} atual={posicao} />
 
-        <span className="text-sm font-mono tabular-nums shrink-0">{timerDisplay}</span>
+        <span
+          className={`text-sm font-mono tabular-nums shrink-0 ${urgente ? "animate-pulse motion-reduce:animate-none font-bold" : ""}`}
+          style={urgente ? { color: "var(--error)" } : undefined}
+        >
+          {timerDisplay}
+        </span>
 
         <button
           onClick={onGoBack}
@@ -84,20 +94,17 @@ export function QuizPlayingPhase({
         </button>
       </div>
 
-      {/* ── Barra instrução ── */}
-      <div
-        className="sticky top-14 z-20 flex items-center gap-3 px-4 py-3"
-        style={{ backgroundColor: "var(--bg-base)", borderBottom: "1px solid var(--border)" }}
-      >
-        {/* Celular: o enunciado de todos os tipos fica aqui (o layout o oculta); desktop mostra o enunciado no card da esquerda */}
-        <p
-          className="flex-1 text-sm leading-snug max-h-36 overflow-y-auto"
-          style={{ color: isReviewing || !(isMobile || q.tipo === "ESCOLHA_IMAGEM") ? "var(--text-muted)" : "var(--accent)" }}
-        >
-          {isReviewing
-            ? "← Revisando respuesta anterior."
-            : isMobile || q.tipo === "ESCOLHA_IMAGEM" ? q.enunciado : "Responde la pregunta aquí abajo."}
+      {/* ── Matéria e posição ── */}
+      <div className="sticky top-14 z-20 px-4 py-3" style={{ ...VIDRO_FOSCO, borderBottom: "1px solid var(--border)" }}>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--accent)" }}>
+          {q.materia ? `${q.materia.nome} · ` : ""}Pregunta {posicao + 1} de {estados.length}
         </p>
+        {/* Celular: o enunciado de todos os tipos fica aqui (o layout o oculta); no computador ele está no card */}
+        {(isReviewing || isMobile || q.tipo === "ESCOLHA_IMAGEM") && (
+          <p className="mt-1 text-sm leading-snug max-h-36 overflow-y-auto" style={{ color: isReviewing ? "var(--text-muted)" : "var(--text-primary)" }}>
+            {isReviewing ? "← Revisando respuesta anterior." : q.enunciado}
+          </p>
+        )}
       </div>
 
       {/* ── Dropdown menu ── */}
@@ -117,13 +124,6 @@ export function QuizPlayingPhase({
           >
             {muted ? <Volume2 className="h-4 w-4 shrink-0" /> : <VolumeX className="h-4 w-4 shrink-0" />}
             {muted ? "Activar sonidos" : "Silenciar sonidos"}
-          </button>
-          <button
-            className="flex items-center gap-3 w-full px-4 py-3 text-sm transition-colors hover:opacity-80"
-            style={{ color: "var(--text-primary)", borderTop: "1px solid var(--border)" }}
-          >
-            <Flag className="h-4 w-4 shrink-0" />
-            Reportar un problema
           </button>
           <button
             onClick={onEndEarly}
@@ -166,6 +166,20 @@ export function QuizPlayingPhase({
           <QuestionLayout q={q} isMobile={isMobile} answerState={answerState} selectedId={selectedId} wrongIds={wrongIds} onAnswer={onAnswer} hideCorrect={hideCorrect} hideEnunciado />
         </div>
       </div>
+
+      {onContinuar && (
+        <div className="sticky bottom-0 z-20 flex justify-center px-4 py-3" style={{ ...VIDRO_FOSCO, borderTop: "1px solid var(--border)" }}>
+          <button
+            type="button"
+            autoFocus
+            onClick={onContinuar}
+            className="btn-capa w-full max-w-xs cursor-pointer rounded-xl py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: "var(--accent)" }}
+          >
+            {posicao + 1 >= estados.length ? "Ver resultado" : "Continuar"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

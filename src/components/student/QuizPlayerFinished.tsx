@@ -7,6 +7,7 @@ import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import { tocarSom } from "@/lib/sons";
 import { useUser } from "@/components/providers/UserProvider";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { MARCA } from "@/lib/brand";
 import { fonteCapa } from "./fonte-capa";
 import { MedidorOxigeno, BolhasSubindo } from "./QuizResultadoVisual";
@@ -89,7 +90,7 @@ export function QuizFinishedPhase({ titulo, termos, pct, correctCount, wrongCoun
 
       <div
         className={`entra w-full rounded-2xl text-center shadow-xl ${isMobile ? "max-w-[18rem] p-5" : "max-w-sm p-7"}`}
-        style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", position: "relative", zIndex: 50 }}
+        style={{ ...VIDRO_FOSCO, border: "1px solid var(--border)", position: "relative", zIndex: 50 }}
       >
         <p className="mb-3 line-clamp-2 text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
           {titulo}

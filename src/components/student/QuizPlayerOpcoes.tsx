@@ -2,6 +2,8 @@
 
 import React from "react";
 import { AtlasImageViewer } from "@/components/student/AtlasImageViewer";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import type { Materia } from "@/lib/db/materias";
 
 // ── Tipos compartilhados ───────────────────────────────────────────────────────
 
@@ -14,6 +16,8 @@ export type Questao = {
   explicacao: string | null;
   termo: string | null;
   opcoes: Opcao[];
+  // Matéria do questionário de origem: cor e fundo da tela
+  materia?: Materia;
 };
 export type AnswerState = "idle" | "correct" | "wrong";
 
@@ -62,6 +66,32 @@ export function opcaoStyle(
   return { border: "1px solid var(--border)", backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" };
 }
 
+// Movimento da opção escolhida
+function classeResposta(op: Opcao, answerState: AnswerState, selectedId: string | null) {
+  if (op.id !== selectedId || answerState === "idle") return "";
+  return answerState === "correct" ? "resposta-certa" : "resposta-errada";
+}
+
+const ESTOURO = [[-34, -26], [-8, -38], [22, -30], [38, -6], [28, 26], [-30, 20]];
+
+// Bolhas que saem da resposta certa
+function EstouroDeBolhas({ visivel }: { visivel: boolean }) {
+  if (!visivel) return null;
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute right-8 top-1/2">
+      {ESTOURO.map(([x, y]) => (
+        <span
+          key={`${x}${y}`}
+          className="bolha-estouro absolute h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: "var(--success)", "--x": `${x}px`, "--y": `${y}px` } as React.CSSProperties}
+        />
+      ))}
+    </span>
+  );
+}
+
+const ESTILO_LETRA: React.CSSProperties = { backgroundColor: "var(--accent-subtle)", color: "var(--accent)" };
+
 // ── Layout de questão ──────────────────────────────────────────────────────────
 
 export function QuestionLayout({ q, isMobile, answerState, selectedId, wrongIds, onAnswer, hideCorrect, hideEnunciado }: QLProps) {
@@ -105,7 +135,7 @@ export function QuestionLayout({ q, isMobile, answerState, selectedId, wrongIds,
           ) : (
             <div
               className="rounded-2xl p-8 h-full flex flex-col justify-center"
-              style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}
+              style={{ ...VIDRO_FOSCO, border: "1px solid var(--border)" }}
             >
               <p className="text-xl leading-relaxed font-semibold" style={{ color: "var(--accent)" }}>
                 {q.enunciado}
@@ -177,16 +207,17 @@ export function VFOpcoes({ opcoes, answerState, selectedId, onAnswer, wrongIds, 
           key={op.id}
           onClick={() => onAnswer(op)}
           disabled={answerState !== "idle" || (wrongIds?.has(op.id) ?? false)}
-          className="w-full flex items-center gap-4 px-5 py-4 rounded-xl text-sm font-semibold uppercase tracking-wide transition-all text-left"
-          style={opcaoStyle(op, answerState, selectedId, wrongIds, hideCorrect)}
+          className={`relative w-full flex items-center gap-4 px-5 py-4 rounded-xl text-sm font-semibold uppercase tracking-wide transition-all text-left ${classeResposta(op, answerState, selectedId)}`}
+          style={{ ...VIDRO_FOSCO, ...opcaoStyle(op, answerState, selectedId, wrongIds, hideCorrect) }}
         >
           <span
             className="shrink-0 h-8 w-8 rounded-lg flex items-center justify-center text-sm font-bold"
-            style={{ backgroundColor: "rgba(128,128,128,0.12)" }}
+            style={ESTILO_LETRA}
           >
             {letters[i]}
           </span>
           {op.texto}
+          <EstouroDeBolhas visivel={answerState === "correct" && op.id === selectedId} />
         </button>
       ))}
     </div>
@@ -203,16 +234,17 @@ export function MultiOpcoes({ opcoes, answerState, selectedId, onAnswer, wrongId
           key={op.id}
           onClick={() => onAnswer(op)}
           disabled={answerState !== "idle" || (wrongIds?.has(op.id) ?? false)}
-          className="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm text-left transition-all"
-          style={opcaoStyle(op, answerState, selectedId, wrongIds, hideCorrect)}
+          className={`relative w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm text-left transition-all ${classeResposta(op, answerState, selectedId)}`}
+          style={{ ...VIDRO_FOSCO, ...opcaoStyle(op, answerState, selectedId, wrongIds, hideCorrect) }}
         >
           <span
             className="shrink-0 h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold"
-            style={{ backgroundColor: "rgba(128,128,128,0.12)" }}
+            style={ESTILO_LETRA}
           >
             {OPTION_LETTERS[i] ?? String.fromCharCode(65 + i)}
           </span>
           {op.texto}
+          <EstouroDeBolhas visivel={answerState === "correct" && op.id === selectedId} />
         </button>
       ))}
     </div>
@@ -261,7 +293,7 @@ function ImageOpcoesLarge({ opcoes, answerState, selectedId, onAnswer, wrongIds,
           key={op.id}
           onClick={() => onAnswer(op)}
           disabled={answerState !== "idle" || (wrongIds?.has(op.id) ?? false)}
-          className="rounded-2xl overflow-hidden text-left transition-all flex flex-col"
+          className={`rounded-2xl overflow-hidden text-left transition-all flex flex-col ${classeResposta(op, answerState, selectedId)}`}
           style={{
             ...imgOpcaoStyle(op, answerState, selectedId, wrongIds, hideCorrect),
             backgroundColor: "var(--bg-surface)",

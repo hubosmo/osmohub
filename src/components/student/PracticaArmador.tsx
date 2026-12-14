@@ -4,16 +4,18 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Settings, X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { VIDRO_FOSCO, VIDRO_FOSCO_JANELA } from "@/components/ui/vidro-fosco";
 import { LoadingButton } from "@/components/ui/LoadingButton";
-import { nomeDoNivel } from "@/lib/brand";
-import { toggleInSet } from "@/lib/utils";
+import { BolhasDeMateria } from "@/components/student/BolhasDeMateria";
+import { fonteCapa } from "@/components/student/fonte-capa";
+import { MARCA, corValida, nomeDoNivel } from "@/lib/brand";
+import { corLegivel } from "@/lib/cor";
 import { CANTIDADES_PRACTICA, OPCIONES_TIEMPO, temaCoincide, filtrarPorTema, urlDePractica, type FiltroPractica } from "@/lib/practica";
 import type { Cuestionario } from "@/lib/db/cuestionarios";
 
 const unicos = (valores: string[]) => [...new Set(valores)].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
 
-// Card «Arma tu práctica»: a engrenagem abre as opções; o recorte escolhido também filtra a lista de baixo
+// Card «Arma tu práctica»: as bolhas ligam e desligam matérias, a engrenagem abre o resto; o recorte também filtra a lista
 export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
   cuestionarios: Cuestionario[];
   filtro: FiltroPractica;
@@ -33,7 +35,13 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
   const disponibles = filtrarPorTema(cuestionarios, filtro).reduce((total, c) => total + c._count.questoes, 0);
   const preguntas = cantidad === 0 ? disponibles : Math.min(cantidad, disponibles);
 
-  const marcadas = new Set(filtro.materias);
+  // Cada matéria com a sua cor, para as bolhas e o fundo do card
+  const bolhas = materias.map((nome) => {
+    const cor = corValida(temas.find((t) => t.area === nome)?.cor);
+    return { nome, cor: cor ? corLegivel(cor) : "var(--accent)" };
+  });
+  const coresEscolhidas = bolhas.filter((b) => filtro.materias.length === 0 || filtro.materias.includes(b.nome)).map((b) => b.cor);
+  const degrade = [...coresEscolhidas, "transparent"].map((c) => `color-mix(in srgb, ${c} 26%, transparent)`).join(", ");
   const recorte = [filtro.curso, filtro.up, ...filtro.materias].filter(Boolean).join(" · ") || "Todo el contenido";
 
   const comenzar = (
@@ -51,29 +59,45 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
   return (
     <>
       <section
-        className="entra mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--border)] p-4 sm:flex-row sm:items-center"
-        style={VIDRO_FOSCO}
+        className="entra mb-6 rounded-2xl border border-[var(--border)] p-4"
+        style={{ ...VIDRO_FOSCO, backgroundImage: `linear-gradient(115deg, ${degrade})` }}
         aria-labelledby="arma-practica"
       >
-        <div className="min-w-0 flex-1">
-          <h2 id="arma-practica" className="text-base font-bold" style={{ color: "var(--text-primary)" }}>Arma tu práctica</h2>
-          <p className="truncate text-xs" style={{ color: "var(--text-secondary)" }} aria-live="polite">
-            {recorte} · {resumen}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="shrink-0">
+            <h2
+              id="arma-practica"
+              className={`titulo-capa ${MARCA.recursos.tituloCapa ? fonteCapa.className : "font-bold"}`}
+              style={{ fontSize: "1.5rem" }}
+            >
+              <span className="titulo-capa-cima">arma tu</span>{" "}
+              <span className="titulo-capa-baixo">práctica</span>
+            </h2>
+            <p className="mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
+              {bolhas.length > 1 ? "Toca las materias que quieres mezclar" : "Por ahora hay preguntas de una materia"}
+            </p>
+          </div>
+          <BolhasDeMateria materias={bolhas} marcadas={filtro.materias} onMudar={(m) => onFiltro({ ...filtro, materias: m })} />
+        </div>
+
+        <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border)] pt-3 sm:flex-row sm:items-center">
+          <p className="min-w-0 flex-1 truncate text-xs" style={{ color: "var(--text-secondary)" }} aria-live="polite">
+            <strong style={{ color: "var(--text-primary)" }}>{resumen}</strong> · {recorte}
           </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfigurando(true)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent)] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-white"
+              aria-label="Configurar práctica"
+              title="Configurar práctica"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+            <div className="flex-1 sm:w-40 sm:flex-none">{comenzar}</div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setConfigurando(true)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent)] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-white"
-            aria-label="Configurar práctica"
-            title="Configurar práctica"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
-          <div className="flex-1 sm:w-40 sm:flex-none">{comenzar}</div>
-        </div>
-    </section>
+      </section>
 
       {/* Fora do card: o vidro fosco prenderia a janela dentro dele */}
       <Modal
@@ -82,7 +106,7 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
         label="Configurar práctica"
         maxWidth="max-w-lg"
         panelClassName="p-5"
-        panelStyle={{ maxHeight: "90dvh", overflowY: "auto" }}
+        panelStyle={{ ...VIDRO_FOSCO_JANELA, maxHeight: "90dvh", overflowY: "auto" }}
       >
         <div className="mb-1 flex items-start justify-between gap-3">
           <h3 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>Arma tu práctica</h3>
@@ -103,15 +127,6 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
           <Pildora activa={!filtro.up} onClick={() => onFiltro({ ...filtro, up: "", materias: [] })}>Ver todo</Pildora>
           {ups.map((up) => (
             <Pildora key={up} activa={filtro.up === up} onClick={() => onFiltro({ ...filtro, up, materias: [] })}>{up}</Pildora>
-          ))}
-        </Fila>
-        {/* Matérias aceitam várias marcadas */}
-        <Fila rotulo={nomeDoNivel("area")}>
-          <Pildora activa={filtro.materias.length === 0} onClick={() => onFiltro({ ...filtro, materias: [] })}>Ver todo</Pildora>
-          {materias.map((materia) => (
-            <Pildora key={materia} activa={marcadas.has(materia)} onClick={() => onFiltro({ ...filtro, materias: [...toggleInSet(marcadas, materia)] })}>
-              {materia}
-            </Pildora>
           ))}
         </Fila>
         <Fila rotulo="Preguntas">

@@ -213,7 +213,8 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
         if (questaoAtual) answersRef.current.set(questaoAtual.id, { opcaoId: opcao.id, tentativas: newUsed });
         setAnswerHistory(prev => ({ ...prev, [currentIdx]: { selectedId: opcao.id, answerState: "wrong", wrongIds: finalWrongIds } }));
         setAnswerState("wrong");
-        setTimeout(advanceQuestion, 2200);
+        // Com explicação, a tela espera o botão «Continuar»
+        if (!questaoAtual?.explicacao) setTimeout(advanceQuestion, 2200);
       }
     }
   }, [answerState, muted, attemptsUsed, maxAttempts, wrongIds, currentIdx, advanceQuestion]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -325,7 +326,10 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
         prevIdx={isReviewing ? null : prevIdx}
         isMobile={isMobile}
         timerDisplay={formatTime(Math.max(0, selectedTime.value * 60 - elapsed))}
-        progress={questions.length > 0 ? (currentIdx / questions.length) * 100 : 0}
+        urgente={selectedTime.value * 60 - elapsed <= 60}
+        estados={questions.map((_, i) => answerHistory[i]?.answerState === "correct" ? "correct" : answerHistory[i] ? "wrong" : null)}
+        posicao={historyIdx ?? currentIdx}
+        onContinuar={!isReviewing && answerState === "wrong" && answerHistory[currentIdx] && questions[currentIdx]?.explicacao ? advanceQuestion : undefined}
         muted={muted} menuOpen={menuOpen}
         answerState={dispAnswer} selectedId={dispSelected} wrongIds={dispWrongIds}
         hideCorrect={hideCorrect}

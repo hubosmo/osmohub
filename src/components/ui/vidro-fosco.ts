@@ -7,3 +7,10 @@ export const VIDRO_FOSCO: CSSProperties = {
   backdropFilter: "blur(12px)",
   WebkitBackdropFilter: "blur(12px)",
 };
+
+// Janelas (popups): vidro mais opaco que o dos cards, porque atrás há o véu escuro da janela e no tema claro o texto
+// precisa continuar legível
+export const VIDRO_FOSCO_JANELA: CSSProperties = {
+  ...VIDRO_FOSCO,
+  backgroundColor: "color-mix(in srgb, var(--bg-elevated) 80%, transparent)",
+};

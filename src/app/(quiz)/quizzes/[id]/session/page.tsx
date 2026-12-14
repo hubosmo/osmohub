@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getQuizParaSessao } from "@/lib/db/quizzes";
+import { getMateriasDosQuizzes } from "@/lib/db/materias";
 import { QuizPlayer } from "@/components/student/QuizPlayer";
 import { safeInternalPath } from "@/lib/safe-redirect";
 
@@ -16,6 +17,7 @@ export default async function QuizSessionPage({ params, searchParams }: Props) {
 
   if (!quiz || quiz.questoes.length === 0) notFound();
 
+  const materia = (await getMateriasDosQuizzes([id])).get(id)?.[0];
   const backUrl = safeInternalPath(back, "/cursos");
   const initialTime     = time     ? parseInt(time)     : undefined;
   const initialExclude  = exclude  ? exclude.split("|") : undefined;
@@ -23,7 +25,7 @@ export default async function QuizSessionPage({ params, searchParams }: Props) {
 
   return (
     <QuizPlayer
-      quiz={quiz}
+      quiz={{ ...quiz, questoes: quiz.questoes.map((q) => ({ ...q, materia })) }}
       backUrl={backUrl}
       initialTime={initialTime}
       initialExclude={initialExclude}

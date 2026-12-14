@@ -1,4 +1,5 @@
 import { corValida } from "@/lib/brand";
+import { corLegivel } from "@/lib/cor";
 
 // Pinta a interface inteira (botões, links, o "o₂" do logo) com a cor do curso aberto.
 // Na Oxígeno cada disciplina tem a sua cor (manual da marca, "Variaciones"). Os layouts de /cursos/[curso],
@@ -10,8 +11,10 @@ import { corValida } from "@/lib/brand";
 // Junto com a cor vai o nome do nível (--marca-nivel), que o logo escreve embaixo do "o₂" (ex. "biología"),
 // como nas variações do manual. Como está no mesmo <style>, o nome sempre é o do nível que deu a cor.
 export function CorDoCurso({ cor, nome }: { cor: string | null; nome?: string | null }) {
-  const c = corValida(cor);
-  if (!c) return null;
+  const escolhida = corValida(cor);
+  if (!escolhida) return null;
+  // Cores claras demais são escurecidas para o texto branco de botões e selos continuar legível
+  const c = corLegivel(escolhida);
   const rotulo = nome ? `\n  --marca-nivel: "${textoCss(rotuloDoLogo(nome))}";` : "";
   const css = `:root:root[data-brand], :root:root[data-brand][data-theme="light"] {
   --accent: ${c};

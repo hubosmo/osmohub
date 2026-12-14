@@ -91,7 +91,7 @@ export async function getPreguntasDePractica(quizIds: string[]) {
     where: { quiz_id: { in: quizIds }, quiz: { publicado: true } },
     orderBy: [{ quiz_id: "asc" }, { ordem: "asc" }],
     select: {
-      id: true, enunciado: true, tipo: true, imagem_url: true, explicacao: true, termo: true,
+      id: true, quiz_id: true, enunciado: true, tipo: true, imagem_url: true, explicacao: true, termo: true,
       opcoes: { orderBy: { ordem: "asc" }, select: { id: true, texto: true, imagem_url: true, correta: true } },
     },
   });

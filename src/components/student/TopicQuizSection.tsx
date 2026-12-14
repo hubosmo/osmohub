@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { PortadaMateria, SeloMateria } from "@/components/student/PortadaMateria";
+import { BolhaNota } from "@/components/student/QuizResultadoVisual";
+import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import { OPCIONES_TIEMPO } from "@/lib/practica";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import { Modal } from "@/components/ui/Modal";
+import { VIDRO_FOSCO_JANELA } from "@/components/ui/vidro-fosco";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
 import { toggleInSet } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -24,12 +28,14 @@ type QuizCard = {
 };
 
 interface Props {
+  // Nome da área: define o ícone e o selo da capa gerada
+  materia: string;
   quizzes: QuizCard[];
   backUrl: string;
   resumos?: Record<string, ResumoTentativas>;
 }
 
-export function TopicQuizSection({ quizzes, backUrl, resumos }: Props) {
+export function TopicQuizSection({ quizzes, backUrl, resumos, materia }: Props) {
   const publicados = quizzes.filter((q) => q.publicado);
 
   if (publicados.length === 0) {
@@ -38,7 +44,7 @@ export function TopicQuizSection({ quizzes, backUrl, resumos }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      {publicados.map((quiz) => <QuizCardView key={quiz.id} quiz={quiz} backUrl={backUrl} resumo={resumos?.[quiz.id]} />)}
+      {publicados.map((quiz) => <QuizCardView key={quiz.id} quiz={quiz} materia={materia} backUrl={backUrl} resumo={resumos?.[quiz.id]} />)}
     </div>
   );
 }
@@ -86,7 +92,7 @@ function TermChips({
   );
 }
 
-function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: string; resumo?: ResumoTentativas }) {
+function QuizCardView({ quiz, materia, backUrl, resumo }: { quiz: QuizCard; materia: string; backUrl: string; resumo?: ResumoTentativas }) {
   const router = useRouter();
   const [configOpen, setConfigOpen] = useState(false);
   const [saveScope, setSaveScope] = useState<"this" | "default">("this");
@@ -137,14 +143,10 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
       </p>
 
       {/* ── Card ── */}
-      <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
-        {/* Cover */}
-        <div
-          className="relative h-36"
-          style={{ backgroundColor: "var(--bg-elevated)" }}
-        >
-          {/* Fondo: imagen cropped + oscurecida */}
-          {quiz.capa_url && (
+      <div className="group rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
+        {/* Capa: a gerada da matéria; imagem enviada no admin, se houver, vale no lugar */}
+        <div className="relative h-44 overflow-hidden">
+          {quiz.capa_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={quiz.capa_url}
@@ -152,21 +154,24 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
               className="absolute inset-0 w-full h-full object-cover"
               style={{ filter: "brightness(0.55)" }}
             />
+          ) : (
+            <PortadaMateria materia={materia} />
           )}
 
-          {/* Engrenagem: cor de destaque */}
+          {/* Engrenagem sobre a capa */}
           <button
             type="button"
             onClick={() => setConfigOpen(true)}
-            className="absolute top-3 right-3 h-8 w-8 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
-            style={{ backgroundColor: "var(--accent)" }}
+            className="absolute top-3 right-3 h-9 w-9 rounded-full flex items-center justify-center border transition-opacity hover:opacity-80"
+            style={{ backgroundColor: "rgba(0,0,0,0.35)", borderColor: "rgba(255,255,255,0.5)" }}
             aria-label="Configurar sesión"
           >
             <Settings className="h-4 w-4 text-white" />
           </button>
 
           {/* Fila inferior: thumbnail + badge + título */}
-          <div className="absolute bottom-3 left-3 right-12 flex items-end gap-3">
+          {/* Sem imagem, a direita fica livre para a bolha com o ícone */}
+          <div className={`absolute bottom-3 left-3 flex items-end gap-3 ${quiz.capa_url ? "right-12" : "right-32"}`}>
             {quiz.capa_url && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -176,14 +181,12 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
                 style={{ border: "2px solid rgba(255,255,255,0.25)", backgroundColor: "rgba(255,255,255,0.08)" }}
               />
             )}
-            <div>
-              <span
-                className="inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded mb-1.5"
-                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-              >
-                Cuestionario
-              </span>
-              <p className="text-sm font-semibold text-white leading-snug">{quiz.titulo}</p>
+            <div className="min-w-0">
+              <SeloMateria materia={materia} />
+              <p className="mt-2 text-sm font-semibold text-white leading-snug">{quiz.titulo}</p>
+              <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.8)" }}>
+                {quiz._count.questoes} pregunta{quiz._count.questoes !== 1 ? "s" : ""}
+              </p>
             </div>
           </div>
         </div>
@@ -191,14 +194,15 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
         {/* Historial del alumno */}
         {resumo && (
           <div
-            className="flex items-center justify-between gap-3 px-4 py-2 text-xs"
+            className="flex items-center gap-3 px-4 py-2 text-xs"
             style={{ backgroundColor: "var(--bg-surface)", borderTop: "1px solid var(--border)", color: "var(--text-secondary)" }}
           >
-            <span>Último resultado: <strong style={{ color: "var(--text-primary)" }}>{resumo.ultima}%</strong></span>
-            <span>
+            <BolhaNota pct={resumo.melhor} aprovado={resumo.melhor >= PONTUACAO_APROVACAO} />
+            <p>
               Mejor: <strong style={{ color: "var(--text-primary)" }}>{resumo.melhor}%</strong>
+              {" · "}último: <strong style={{ color: "var(--text-primary)" }}>{resumo.ultima}%</strong>
               {" · "}{resumo.total} {resumo.total === 1 ? "intento" : "intentos"}
-            </span>
+            </p>
           </div>
         )}
 
@@ -266,19 +270,21 @@ function QuizCardView({ quiz, backUrl, resumo }: { quiz: QuizCard; backUrl: stri
         label={quiz.titulo}
         maxWidth="max-w-lg"
         panelClassName="overflow-hidden"
-        panelStyle={{ maxHeight: "90dvh", overflowY: "auto" }}
+        panelStyle={{ ...VIDRO_FOSCO_JANELA, maxHeight: "90dvh", overflowY: "auto" }}
       >
         {/* Capa */}
-        {quiz.capa_url && (
-          <div className="relative h-28 overflow-hidden shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* A capa se desfaz por máscara, sem cor chapada por cima, para o vidro continuar atrás */}
+        <div
+          className="relative h-28 overflow-hidden shrink-0"
+          style={{ maskImage: "linear-gradient(to bottom, black 40%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, black 40%, transparent)" }}
+        >
+          {quiz.capa_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={quiz.capa_url} alt="" className="w-full h-full object-cover" />
-            <div
-              className="absolute inset-0"
-              style={{ background: "linear-gradient(to bottom, transparent 30%, var(--bg-surface))" }}
-            />
-          </div>
-        )}
+          ) : (
+            <PortadaMateria materia={materia} />
+          )}
+        </div>
 
         <div className="px-5 pb-6 pt-4">
           {/* Header */}

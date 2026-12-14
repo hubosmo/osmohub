@@ -56,7 +56,7 @@ export function QuizPanel({ data }: { data: QuizData }) {
           <div>
             <input type="hidden" name="capa_url" value={capaUrl} />
             <QuizImagePicker quizId={data.id} value={capaUrl} onChange={setCapaUrl} label="Portada del card"
-              sugerencia="Recomendado: imagen cuadrada 1×1 (ej. 1080×1080 px). Deja lo importante al centro y sin texto: en los encabezados se recorta arriba y abajo."
+              sugerencia="Opcional: sin imagen se usa la portada de la materia. Recomendado: imagen cuadrada 1×1 (ej. 1080×1080 px). Deja lo importante al centro y sin texto: en los encabezados se recorta arriba y abajo."
             />
           </div>
           <label className="flex items-center gap-2 cursor-pointer">
