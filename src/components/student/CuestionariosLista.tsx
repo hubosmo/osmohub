@@ -51,18 +51,19 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
     <>
       <PracticaArmador cuestionarios={cuestionarios} filtro={filtro} onFiltro={setFiltro} />
 
-      <div className="relative mb-4">
+      {/* .busca-campo: o mesmo contorno de luz da busca do início quando o campo está selecionado */}
+      <label className="busca-campo canto-pilula mb-4 flex items-center gap-3 rounded-lg px-4" style={{ backgroundColor: "var(--bg-surface)" }}>
+        <Search className="h-4 w-4 shrink-0 pointer-events-none" />
         <input
           type="text"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar cuestionario o tema..."
           aria-label="Buscar cuestionario o tema"
-          className="canto-pilula w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm outline-none transition-colors focus:border-[var(--accent)]"
-          style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-sm outline-none"
+          style={{ color: "var(--text-primary)" }}
         />
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: "var(--text-muted)" }} />
-      </div>
+      </label>
 
       {filtrados.length === 0 ? (
         <EstadoVazio

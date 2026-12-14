@@ -15,7 +15,7 @@ import type { Cuestionario } from "@/lib/db/cuestionarios";
 
 const unicos = (valores: string[]) => [...new Set(valores)].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
 
-// Card «Arma tu práctica»: as bolhas ligam e desligam matérias, a engrenagem abre o resto; o recorte também filtra a lista
+// Card «Arma tu práctica»: as bolhas escolhem matérias, a engrenagem abre o resto; o recorte também filtra a lista
 export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
   cuestionarios: Cuestionario[];
   filtro: FiltroPractica;
@@ -40,8 +40,9 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
     const cor = corValida(temas.find((t) => t.area === nome)?.cor);
     return { nome, cor: cor ? corLegivel(cor) : "var(--accent)" };
   });
-  const coresEscolhidas = bolhas.filter((b) => filtro.materias.length === 0 || filtro.materias.includes(b.nome)).map((b) => b.cor);
-  const degrade = [...coresEscolhidas, "transparent"].map((c) => `color-mix(in srgb, ${c} 26%, transparent)`).join(", ");
+  // O card é de vidro, neutro; só ao escolher matérias um brilho da cor delas aparece no canto das bolhas
+  const escolhidas = bolhas.filter((b) => filtro.materias.includes(b.nome)).map((b) => `color-mix(in srgb, ${b.cor} 18%, transparent)`);
+  const brilho = escolhidas.length > 0 ? `radial-gradient(ellipse 65% 140% at 100% 0%, ${[...escolhidas, "transparent"].join(", ")})` : undefined;
   const recorte = [filtro.curso, filtro.up, ...filtro.materias].filter(Boolean).join(" · ") || "Todo el contenido";
 
   const comenzar = (
@@ -59,8 +60,8 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
   return (
     <>
       <section
-        className="entra mb-6 rounded-2xl border border-[var(--border)] p-4"
-        style={{ ...VIDRO_FOSCO, backgroundImage: `linear-gradient(115deg, ${degrade})` }}
+        className="borda-luz entra mb-6 rounded-2xl border border-[var(--border)] p-4"
+        style={{ ...VIDRO_FOSCO, backgroundImage: brilho }}
         aria-labelledby="arma-practica"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -74,7 +75,7 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
               <span className="titulo-capa-baixo">práctica</span>
             </h2>
             <p className="mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
-              {bolhas.length > 1 ? "Toca las materias que quieres mezclar" : "Por ahora hay preguntas de una materia"}
+              {bolhas.length <= 1 ? "Por ahora hay preguntas de una materia" : filtro.materias.length === 0 ? "Toca una materia para practicar solo esa" : "Toca otra para mezclarlas"}
             </p>
           </div>
           <BolhasDeMateria materias={bolhas} marcadas={filtro.materias} onMudar={(m) => onFiltro({ ...filtro, materias: m })} />
