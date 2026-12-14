@@ -51,7 +51,7 @@ Os textos são rascunhos em espanhol, para ajustar.
 | 3 | O problema | Identificação | «Apuntes sueltos, videos por todos lados y no saber qué entra.» |
 | 4 | Como se estuda | Mostrar o método | Quatro passos de um tema real: mira el video explicativo (didático, não interativo) → lee el artículo → explora el atlas → ponte a prueba. Uma captura por passo |
 | 5 | Por dentro | Prova concreta | Situación problema da UP, questionário com nota em bolha de O₂, «Arma tu práctica», Mi plan, progresso, uso no celular |
-| 6 | Conteúdo | Transparência | **Montado** (`#contenido`): botões filtram a disciplina e mostram as capas stories das UPs. A quantidade é a cadastrada no banco (publicadas ou não, dentro de disciplina publicada); a não publicada aparece apagada como «Próximamente», só com nome e capa. Tocar numa capa abre um popup com a situação problema e as áreas |
+| 6 | Conteúdo | Transparência | **Montado** (`#contenido`): botões filtram a disciplina e mostram as capas stories das UPs. A quantidade é a cadastrada no banco (publicadas ou não, dentro de disciplina publicada); a não publicada aparece apagada como «Próximamente», só com nome e capa. Tocar numa capa abre um popup: no computador a capa cresce ao lado do texto, no celular sobe de baixo; mostra a situação problema como na plataforma, o que há na UP (vídeos, artigos, questionários) e as áreas |
 | 7 | Alunos | Prova social | Depoimentos reais de alunos, sobretudo de Crecimiento y Desarrollo, com autorização |
 | 8 | Preços | Decisão | Por disciplina: mensal ou anual, com a economia do anual |
 | 9 | Perguntas | Tirar objeções | Como pago, por quanto tempo tenho acesso, funciona no celular, posso baixar, reembolso, é oficial da UNR |

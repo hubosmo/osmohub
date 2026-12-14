@@ -592,6 +592,10 @@
         "src/components/marketing/FiltroDeMaterias.tsx",
         "src/components/marketing/CartaoDaUnidade.tsx",
         "src/components/marketing/DetalheDaUnidade.tsx",
+        "src/components/marketing/CapaDaUnidade.tsx",
+        "src/components/marketing/ResumoDaUnidade.tsx",
+        "src/components/marketing/useVooDaCapa.ts",
+        "src/components/student/EsferaDaMateria.tsx",
         "src/components/marketing/montar-materias.ts",
         "src/lib/db/portada.ts"
       ],

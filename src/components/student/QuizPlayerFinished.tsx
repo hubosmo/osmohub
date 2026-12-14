@@ -98,8 +98,8 @@ export function QuizFinishedPhase({ titulo, termos, pct, correctCount, wrongCoun
 
         {/* Saudação no estilo das capas */}
         <h2 className={`titulo-capa mx-auto mb-4 ${letraCapa}`}>
-          <span className="titulo-capa-cima">{phrase.heading}</span>{" "}
-          <span className="titulo-capa-baixo">{firstName}!</span>
+          <span className="titulo-capa-cima"><span className="texto-reflexo">{phrase.heading}</span></span>{" "}
+          <span className="titulo-capa-baixo"><span className="texto-reflexo">{firstName}!</span></span>
         </h2>
 
         <MedidorOxigeno pct={pct} cor={cor} detalhe={`${correctCount} de ${correctCount + wrongCount}`} compacto={isMobile} />

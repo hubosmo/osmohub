@@ -24,7 +24,22 @@ export function getConteudoPublico() {
           areas: {
             where: { publicado: true },
             orderBy: { ordem: "asc" },
-            select: { id: true, nome: true, cor_destaque: true, _count: { select: { topicos: { where: { publicado: true } } } } },
+            select: {
+              id: true,
+              nome: true,
+              cor_destaque: true,
+              // Só para contar o que há: nada disso vai para o navegador
+              topicos: {
+                where: { publicado: true },
+                select: {
+                  video_ativo: true,
+                  artigo_ativo: true,
+                  video: { select: { id: true } },
+                  artigo: { select: { id: true } },
+                  quizzes: { where: { quiz: { publicado: true } }, select: { quiz_id: true } },
+                },
+              },
+            },
           },
         },
       },

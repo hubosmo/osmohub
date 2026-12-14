@@ -1,7 +1,6 @@
 "use client";
 
-import { createElement } from "react";
-import { iconeDaMateria } from "@/components/student/PortadaMateria";
+import { EsferaDaMateria } from "@/components/student/EsferaDaMateria";
 
 interface Props {
   materias: { nome: string; cor: string }[];
@@ -37,18 +36,7 @@ export function BolhasDeMateria({ materias, marcadas, onMudar }: Props) {
             style={{ animationDelay: `${i * 0.5}s` }}
           >
             {/* key: troca ao ligar/desligar para o estouro tocar de novo */}
-            <span
-              key={String(ativa)}
-              className="bolha-estoura relative flex h-14 w-14 items-center justify-center rounded-full border-2 transition-colors group-hover/bolha:brightness-110"
-              style={{
-                borderColor: ativa ? "rgba(255,255,255,0.7)" : "var(--border)",
-                background: ativa ? `linear-gradient(to top right, color-mix(in srgb, ${cor} 55%, black), ${cor})` : "var(--bg-elevated)",
-                color: ativa ? "white" : "var(--text-muted)",
-              }}
-            >
-              <span className="absolute left-[18%] top-[13%] h-1.5 w-3 -rotate-45 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.5)" }} />
-              {createElement(iconeDaMateria(nome), { className: "h-7 w-7", weight: "duotone", "aria-hidden": true })}
-            </span>
+            <EsferaDaMateria key={String(ativa)} nome={nome} cor={cor} ativa={ativa} />
             <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight" style={{ color: ativa ? "var(--text-primary)" : "var(--text-muted)" }}>
               {nome}
             </span>

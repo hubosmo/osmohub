@@ -72,8 +72,8 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
               className={`titulo-capa ${MARCA.recursos.tituloCapa ? fonteCapa.className : "font-bold"}`}
               style={{ fontSize: "1.5rem" }}
             >
-              <span className="titulo-capa-cima">arma tu</span>{" "}
-              <span className="titulo-capa-baixo">práctica</span>
+              <span className="titulo-capa-cima"><span className="texto-reflexo">arma tu</span></span>{" "}
+              <span className="titulo-capa-baixo"><span className="texto-reflexo">práctica</span></span>
             </h2>
             <p className="mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
               {bolhas.length <= 1 ? "Por ahora hay preguntas de una materia" : filtro.materias.length === 0 ? "Toca una materia para practicar solo esa" : "Toca otra para mezclarlas"}

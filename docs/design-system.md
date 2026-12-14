@@ -18,6 +18,15 @@ Fonte dos tokens: `src/app/globals.css` (variáveis em `:root.dark` / `:root.lig
 
 Montserrat (carregada em `app/layout.tsx`). Títulos 700, subtítulos 600, corpo 400, labels e UI 500. Rótulos em maiúsculas levam `tracking-wide` ou `tracking-widest`.
 
+**Título capa** (`TituloCapa`, só com `MARCA.recursos.tituloCapa`): duas formas arredondadas na fonte das capas, a de cima em minúsculas e a de baixo em MAIÚSCULAS. Todo título capa tem o reflexo nas letras: o texto de cada forma vai dentro de `<span className="texto-reflexo">` (o `TituloCapa` já faz isso). Variantes, pelo nome com que são pedidas:
+
+| Nome | Classe | Onde |
+|---|---|---|
+| Título capa | `.titulo-capa` | Título de tela ou seção («lo que vas a / ESTUDIAR») |
+| Título capa de número | `.titulo-capa-numero` | Palavra pequena em cima e número grande embaixo («up / 01»). Pronto para uso; nenhuma tela usa hoje |
+| Selo | `.titulo-capa-selo` | Versão pequena montada na borda de um cartão («situación / PROBLEMA») |
+| Chamada | `.titulo-capa-chamada` | Título principal da página inicial, com a de baixo maior |
+
 ## 3. Raio de borda
 
 | Elemento | Classe | Observação |

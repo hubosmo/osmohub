@@ -1,44 +1,70 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { fonteCapa } from "@/components/student/fonte-capa";
-import { nomeDoNivel } from "@/lib/brand";
-import type { UnidadePublica } from "@/lib/db/portada";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { BOTTOM_SHEET, OVERLAY, SHEET_TRANSITION, SMOOTH } from "@/lib/motion";
+import { CapaDaUnidade } from "./CapaDaUnidade";
+import { ResumoDaUnidade } from "./ResumoDaUnidade";
+import { useVooDaCapa } from "./useVooDaCapa";
+import type { UnidadeDaPortada } from "./montar-materias";
 
-// Popup de uma unidade: a situação problema e o que ela tem
-export function DetalheDaUnidade({ unidade, materia, aberto, onFechar }: { unidade: UnidadePublica | null; materia: string; aberto: boolean; onFechar: () => void }) {
+export type Escolhida = { unidade: UnidadeDaPortada; origem: DOMRect };
+
+// Popup de uma unidade. No computador a capa sai do cartão e cresce ao lado do texto; no celular sobe de baixo
+export function DetalheDaUnidade({ escolhida, cor, aberto, onFechar }: { escolhida: Escolhida | null; cor: string; aberto: boolean; onFechar: () => void }) {
+  const celular = useIsMobile();
+  const { pousar, voltar } = useVooDaCapa(celular ? null : escolhida?.origem ?? null);
+  const unidade = escolhida?.unidade;
+
+  const botao = (
+    <Link href="/cadastro" className="btn-capa block rounded-xl px-6 py-3 text-center text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90" style={{ backgroundColor: "var(--accent)" }}>
+      Empezar gratis
+    </Link>
+  );
+
+  function fechar() {
+    voltar();
+    onFechar();
+  }
+
   return (
-    <Modal open={aberto} onClose={onFechar} label={unidade?.nome ?? materia} maxWidth="max-w-lg" blurBackdrop>
+    <Modal
+      open={aberto}
+      onClose={fechar}
+      label={unidade?.nome ?? ""}
+      maxWidth={celular ? "max-w-none" : "max-w-3xl"}
+      // No computador o painel só esmaece: movendo ou escalando, atrapalharia o voo da capa
+      panelVariants={celular ? BOTTOM_SHEET : OVERLAY}
+      transition={celular ? SHEET_TRANSITION : SMOOTH}
+      containerClassName={celular ? "items-end p-0" : undefined}
+      panelClassName={celular ? "rounded-b-none" : undefined}
+      panelStyle={{ borderColor: `color-mix(in srgb, ${cor} 55%, var(--border))`, boxShadow: `0 0 60px color-mix(in srgb, ${cor} 25%, transparent)` }}
+      blurBackdrop
+    >
       {unidade && (
-        <div className="relative max-h-[85dvh] overflow-y-auto p-6">
-          <button type="button" onClick={onFechar} aria-label="Cerrar" className="absolute right-4 top-4 cursor-pointer p-1 transition-opacity hover:opacity-70" style={{ color: "var(--text-muted)" }}>
+        <div className="relative flex max-h-[90dvh] flex-col md:flex-row">
+          <button type="button" onClick={fechar} aria-label="Cerrar" className="absolute right-3 top-3 z-20 cursor-pointer p-2 transition-opacity hover:opacity-70" style={{ color: "var(--text-muted)" }}>
             <X size={18} />
           </button>
-          <p className="pr-8 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{materia}</p>
-          <h3 className={`${fonteCapa.className} mt-1 text-4xl`} style={{ color: "var(--text-primary)" }}>{unidade.nome}</h3>
 
-          {unidade.publicado ? (
-            <>
-              {unidade.descricao && (
-                <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{unidade.descricao}</p>
-              )}
-              {unidade.areas.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {unidade.areas.map((area) => (
-                    <li key={area.id} className="canto-pilula rounded-lg border px-3 py-1.5 text-xs font-semibold" style={{ borderColor: area.cor_destaque ?? "var(--border)", color: "var(--text-primary)" }}>
-                      {area.nome} · {area._count.topicos === 0 ? "próximamente" : `${area._count.topicos} ${nomeDoNivel("topico", { quantidade: area._count.topicos, minusculo: true })}`}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : (
-            <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>Estamos preparando este contenido. Muy pronto vas a poder estudiarlo aquí.</p>
-          )}
+          {/* O nome da matéria e o número da unidade já vêm na capa, então o texto fica com o espaço todo */}
+          <div className="flex shrink-0 flex-col items-center md:w-[18.25rem] md:items-stretch md:gap-3 md:py-5 md:pl-5">
+            <div ref={pousar} className="relative z-10 mt-4 aspect-[9/16] w-28 overflow-hidden rounded-2xl md:mt-0 md:w-full">
+              <CapaDaUnidade unidade={unidade} cor={cor} />
+            </div>
+            <div className="hidden md:block">{botao}</div>
+          </div>
 
-          <Link href="/cadastro" className="btn-capa mt-6 block rounded-xl px-6 py-3 text-center text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90" style={{ backgroundColor: "var(--accent)" }}>
-            Empezar gratis
-          </Link>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 pt-1 md:pb-5 md:pt-9 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+            {unidade.publicado ? (
+              <ResumoDaUnidade unidade={unidade} />
+            ) : (
+              <p className="entra text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>Estamos preparando este contenido. Muy pronto vas a poder estudiarlo aquí.</p>
+            )}
+          </div>
+
+          {/* No celular o botão fica preso embaixo, sempre à vista */}
+          <div className="p-5 pt-3 md:hidden">{botao}</div>
         </div>
       )}
     </Modal>

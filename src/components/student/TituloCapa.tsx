@@ -16,8 +16,8 @@ export function TituloCapa({ nome, className = "", como: Titulo = "h1" }: { nome
   const [cima, baixo] = partirNome(nome);
   return (
     <Titulo className={`titulo-capa ${fonteCapa.className} ${className}`}>
-      {cima && <span className="titulo-capa-cima">{cima}</span>}{" "}
-      <span className="titulo-capa-baixo">{baixo}</span>
+      {cima && <span className="titulo-capa-cima"><span className="texto-reflexo">{cima}</span></span>}{" "}
+      <span className="titulo-capa-baixo"><span className="texto-reflexo">{baixo}</span></span>
     </Titulo>
   );
 }

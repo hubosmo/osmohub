@@ -712,6 +712,8 @@ html[data-splash="visto"] .osmo-splash {
 }
 /* Na chamada da página inicial, a parte de baixo é o destaque */
 .titulo-capa-chamada .titulo-capa-baixo { font-size: 1.45em; }
+/* Título capa de número («up» pequeno em cima, «01» grande embaixo) */
+.titulo-capa-numero .titulo-capa-baixo { font-size: 2.2em; line-height: 1; }
 /* Reflexo nas letras (design system, seção 6): um brilho azul gelo e lilás atravessa o texto uma única vez. Uso:
    <span className="texto-reflexo">. `--letra` é a cor do texto naquele lugar e `--atraso`, quando ele passa */
 .texto-reflexo {
@@ -736,6 +738,9 @@ html[data-splash="visto"] .osmo-splash {
   .titulo-capa-baixo { animation: titulo-capa-sobe 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards; }
 }
 
+/* Numa seção que ainda não apareceu (RevelarAoRolar), o título espera: tirar a animação faz ela rodar na chegada */
+.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo) { animation: none; }
+
 /* UPs em formato stories (DisciplinasStories): no celular, duas fileiras que deslizam para o lado;
    do tablet em diante, grade de até 4 por linha. */
 .stories-ups {
@@ -750,7 +755,7 @@ html[data-splash="visto"] .osmo-splash {
 @media (min-width: 768px) {
   .stories-ups {
     gap: 1.25rem;
-    grid-template-columns: repeat(var(--colunas-desktop, 4), minmax(0, 12rem));
+    grid-template-columns: repeat(var(--colunas-desktop, 4), minmax(0, var(--largura-desktop, 12rem)));
     overflow: visible;
   }
 }

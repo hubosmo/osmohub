@@ -32,8 +32,8 @@ export function SituacionProblema({ texto }: { texto: string }) {
         id="situacion-problema-titulo"
         className={`titulo-capa titulo-capa-selo absolute left-5 top-0 -translate-y-1/2 ${fonteCapa.className}`}
       >
-        <span className="titulo-capa-cima">situación</span>{" "}
-        <span className="titulo-capa-baixo">problema</span>
+        <span className="titulo-capa-cima"><span className="texto-reflexo">situación</span></span>{" "}
+        <span className="titulo-capa-baixo"><span className="texto-reflexo">problema</span></span>
       </h2>
 
       <span

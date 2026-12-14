@@ -50,8 +50,8 @@ export function EstadoVazio({ selo, texto, icone: Icone = BookOpen, cor = "var(-
         className={`titulo-capa titulo-capa-selo ${MARCA.recursos.tituloCapa ? fonteCapa.className : "font-bold"}`}
         style={{ "--accent": cor === "var(--accent)" ? undefined : cor } as CSSProperties}
       >
-        <span className="titulo-capa-cima">{selo[0]}</span>{" "}
-        <span className="titulo-capa-baixo">{selo[1]}</span>
+        <span className="titulo-capa-cima"><span className="texto-reflexo">{selo[0]}</span></span>{" "}
+        <span className="titulo-capa-baixo"><span className="texto-reflexo">{selo[1]}</span></span>
       </p>
 
       <p className="max-w-sm text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{texto}</p>
