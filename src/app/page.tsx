@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { BarraPublica } from "@/components/marketing/BarraPublica";
 import { Abertura } from "@/components/marketing/Abertura";
+import { SecaoConteudo } from "@/components/marketing/SecaoConteudo";
 import { FundoPublico } from "@/components/marketing/FundoPublico";
 import { MARCA } from "@/lib/brand";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
@@ -14,8 +15,12 @@ export default async function HomePage() {
     <div className="flex min-h-screen flex-col">
       <FundoPublico />
       <BarraPublica />
-      <main className="flex flex-1 items-center">
-        <Abertura />
+      <main className="flex-1">
+        {/* A chamada ocupa a primeira tela inteira (menos a barra) */}
+        <div className="flex min-h-[calc(100dvh-4rem)] items-center">
+          <Abertura />
+        </div>
+        <SecaoConteudo />
       </main>
       {MARCA.portada.aviso && (
         <footer className="border-t border-[var(--border)] px-4 py-5 text-center text-xs" style={{ ...VIDRO_FOSCO, color: "var(--text-secondary)" }}>

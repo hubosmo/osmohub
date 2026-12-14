@@ -72,11 +72,13 @@ Regras:
 
 **Vidro fosco** (superfície semitransparente sobre um fundo com imagem ou sobre a página): usar `VIDRO_FOSCO` de `components/ui/vidro-fosco.ts` no `style`. Hoje: boas-vindas do dashboard, menu lateral do celular e barras de navegação (breadcrumb) de todas as telas do aluno e barra superior do header (numa camada `absolute`, para não prender os menus). Barra nova desse tipo também usa. Popup com vidro usa `VIDRO_FOSCO_JANELA` (mais opaco, por causa do véu escuro); hoje: configuração do questionário no tópico e do «Arma tu práctica». Não repetir `backdropFilter` à mão.
 
-**Contorno de luz** ([ADR 0028](decisions/0028-contorno-de-luz-e-reflexo-nos-cards.md)): vem de `globals.css` para card clicável (`data-som="cartao"`), card que só tem botão dentro (`.borda-luz`) e campo de busca (`.busca-campo`, quando selecionado). Não criar `hover:border-*` nem borda de foco própria nesses elementos; `--tema-cor` troca a cor inicial.
+**Contorno de luz** ([ADR 0028](decisions/0028-contorno-de-luz-e-reflexo-nos-cards.md)): vem de `globals.css` para card clicável (`data-som="cartao"`), card que só tem botão dentro (`.borda-luz`) e campo de busca (`.busca-campo`, quando selecionado), também usado nos campos de login e cadastro (`AuthInput`). Não criar `hover:border-*` nem borda de foco própria nesses elementos; `--tema-cor` troca a cor inicial.
 
 **Reflexo nas capas:** usar `components/student/CapaReflexo.tsx` (o card pai tem a classe `group`; `ordem` = posição na lista), só sobre imagem. No computador passa no hover; no toque passa sozinho ao carregar.
 
 **Responsividade:** prefixos (`sm:`, `md:`, `lg:`) para ajustes só de aparência; `useIsMobile()` quando muda estrutura ou comportamento ([ADR 0002](decisions/0002-viewport-via-hook.md)).
+
+**Reflexo nas letras** (`.texto-reflexo`, em `globals.css`): um brilho azul gelo e lilás atravessa o texto **uma vez**, ao entrar. É para título ou nome que se quer destacar, não para texto corrido nem botão; no máximo alguns por tela, em sequência. Envolver só o texto (`<span className="texto-reflexo">`), nunca o elemento que tem fundo. `--letra` informa a cor normal do texto (padrão `--text-primary`) e `--atraso` quando passa, para esperar a entrada do elemento. Com «reduzir movimento» não anima. Em uso: chamada e legenda do átomo na página inicial. O logo animado da Oxígeno tem o mesmo reflexo, desenhado no próprio SVG (`OxigenoLogo`).
 
 ## 7. Textos
 

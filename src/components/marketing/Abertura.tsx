@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { fonteCapa } from "@/components/student/fonte-capa";
 import { MARCA } from "@/lib/brand";
@@ -16,7 +16,7 @@ export function Abertura() {
       <div className={`flex flex-col items-center gap-6 text-center ${comAtomo ? "md:items-start md:text-left" : ""}`}>
         {MARCA.recursos.tituloCapa ? (
           <h1 id="chamada" className={`titulo-capa titulo-capa-chamada ${fonteCapa.className}`} style={{ fontSize: "clamp(2.2rem, 8vw, max(3.6rem, min(4.6rem, 4.6vw - 1.4rem)))" }}>
-            <span className="titulo-capa-cima">{cima}</span> <span className="titulo-capa-baixo">{baixo}</span>
+            <span className="titulo-capa-cima"><span className="texto-reflexo">{cima}</span></span> <span className="titulo-capa-baixo"><span className="texto-reflexo">{baixo}</span></span>
           </h1>
         ) : (
           <h1 id="chamada" className="entra text-4xl font-bold leading-tight sm:text-5xl" style={{ color: "var(--text-primary)" }}>
@@ -30,7 +30,9 @@ export function Abertura() {
             {disciplinas.nomes.map((nome, i) => (
               <Fragment key={nome}>
                 {i > 0 && " + "}
-                <span className="marca-nome whitespace-nowrap lowercase">{nome}</span>
+                <span className="marca-nome whitespace-nowrap lowercase">
+                  <span className="texto-reflexo" style={{ "--vez": i } as CSSProperties}>{nome}</span>
+                </span>
               </Fragment>
             ))}
             <span className="whitespace-nowrap" style={{ color: "var(--text-muted)" }}>, {disciplinas.ano}</span>

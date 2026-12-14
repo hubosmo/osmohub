@@ -5,10 +5,10 @@ import { useReducedMotion } from "framer-motion";
 import type { Icon } from "@phosphor-icons/react";
 import { BookOpenTextIcon, DeviceMobileIcon, ExamIcon, FolderStarIcon, ImagesIcon, MonitorPlayIcon, NotebookIcon, TargetIcon } from "@phosphor-icons/react/dist/ssr";
 import type { RecursoDoAtomo } from "@/lib/brand";
-import { NIVEIS, TEMPO_INICIAL, estiloDaBolha, inclinacaoDoNivel } from "./atomo-geometria";
+import { NIVEIS, TEMPO_INICIAL, anelDoNivel, caminhoDoAnel, estiloDaBolha, opacidadeDoNome } from "./atomo-geometria";
 import { NucleoDoAtomo } from "./NucleoDoAtomo";
 import { OrbitasDoAtomo } from "./OrbitasDoAtomo";
-import { CartaoDoRecurso } from "./CartaoDoRecurso";
+import { LegendaDoRecurso } from "./LegendaDoRecurso";
 import { EsferaDoRecurso } from "./EsferaDoRecurso";
 
 // Átomo em que cada elétron é um recurso da plataforma: bolhas que percorrem três órbitas inclinadas, passando pela
@@ -61,18 +61,24 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
       if (antes !== null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
       antes = agora;
       bolhas.current.forEach((bolha, i) => {
-        if (bolha) Object.assign(bolha.style, estiloDaBolha(lugares[i], tempo.current, i === ativo));
+        if (!bolha) return;
+        Object.assign(bolha.style, estiloDaBolha(lugares[i], tempo.current, i === ativo));
+        const nome = bolha.querySelector<HTMLElement>("[data-nome]");
+        if (nome) nome.style.opacity = opacidadeDoNome(lugares[i], tempo.current, i === ativo, recursos[i].rotulo.length);
       });
       orbitas.current.forEach((grupo, i) => {
-        grupo?.setAttribute("transform", `rotate(${inclinacaoDoNivel(i % NIVEIS.length, tempo.current).toFixed(2)})`);
+        const nivel = i % NIVEIS.length;
+        const { inclinacao, b } = anelDoNivel(nivel, tempo.current);
+        const caminho = caminhoDoAnel(NIVEIS[nivel].a, b);
+        grupo?.setAttribute("transform", `rotate(${inclinacao.toFixed(2)})`);
+        grupo?.querySelectorAll("path").forEach((traco) => traco.setAttribute("d", caminho));
       });
       quadro = requestAnimationFrame(girar);
     };
     quadro = requestAnimationFrame(girar);
     return () => cancelAnimationFrame(quadro);
-  }, [ativo, reduzir, lugares]);
+  }, [ativo, reduzir, lugares, recursos]);
 
-  const atual = recursos[ativo];
 
   function escolher(i: number) {
     setAtivo(i);
@@ -80,7 +86,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center gap-8 2xl:max-w-[42rem]">
+    <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center gap-6 2xl:max-w-[42rem]">
       <div className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
         {/* Clarão atrás do átomo e poeira */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
@@ -103,7 +109,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
                 <span key={String(escolhido)} className="bolha-estoura block h-full w-full rounded-full group-hover/bolha:brightness-110">
                   <EsferaDoRecurso icone={ICONES[recurso.id]} destacada={escolhido} className="h-full w-full" />
                 </span>
-                <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)" }} aria-hidden="true">
+                <span data-nome className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)", opacity: opacidadeDoNome(lugares[i], TEMPO_INICIAL, escolhido, recurso.rotulo.length) }} aria-hidden="true">
                   {recurso.rotulo}
                 </span>
               </button>
@@ -112,7 +118,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
         })}
       </div>
 
-      <CartaoDoRecurso recursos={recursos} ativo={ativo} icone={ICONES[atual.id]} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} onEscolher={escolher} />
+      <LegendaDoRecurso recursos={recursos} ativo={ativo} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} onEscolher={escolher} />
     </div>
   );
 }

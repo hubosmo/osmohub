@@ -1,5 +1,5 @@
 import { useId, type RefObject } from "react";
-import { NIVEIS, TEMPO_INICIAL, inclinacaoDoNivel } from "./atomo-geometria";
+import { NIVEIS, TEMPO_INICIAL, anelDoNivel, caminhoDoAnel } from "./atomo-geometria";
 
 // Os anéis dos dois níveis: um fio apagado e, por cima, a mesma luz do contorno dos cards (destaque, lilás, azul gelo
 // e brilho) correndo por ele. A parte de cima é mais apagada, para dar profundidade.
@@ -20,7 +20,7 @@ const LUZ = [
 // Desenhados em duas camadas, para darem a volta no núcleo: cada anel é cortado pelo próprio eixo maior (assim o
 // arco atravessa a esfera sem emenda), com um lado por trás dele e o outro pela frente. Na frente o fio é mais
 // claro e grosso, senão some sobre a esfera da mesma cor.
-// `grupos` recebe os grupos que o átomo inclina a cada quadro (os de trás e depois os da frente)
+// `grupos` recebe os grupos que o átomo inclina e redesenha a cada quadro (os de trás e depois os da frente)
 export function OrbitasDoAtomo({ metade, grupos }: { metade: "atras" | "frente"; grupos: RefObject<(SVGGElement | null)[]> }) {
   const id = useId();
   const frente = metade === "frente";
@@ -42,10 +42,11 @@ export function OrbitasDoAtomo({ metade, grupos }: { metade: "atras" | "frente";
       </clipPath>
 
       <g mask={`url(#${id}-profundidade)`}>
-        {NIVEIS.map(({ a, b }, nivel) => {
-          const caminho = `M ${-a} 0 A ${a} ${b} 0 1 1 ${a} 0 A ${a} ${b} 0 1 1 ${-a} 0`;
+        {NIVEIS.map(({ a }, nivel) => {
+          const { inclinacao, b } = anelDoNivel(nivel, TEMPO_INICIAL);
+          const caminho = caminhoDoAnel(a, b);
           return (
-            <g key={a} ref={(el) => { grupos.current[primeiro + nivel] = el; }} transform={`rotate(${inclinacaoDoNivel(nivel, TEMPO_INICIAL).toFixed(2)})`}>
+            <g key={a} ref={(el) => { grupos.current[primeiro + nivel] = el; }} transform={`rotate(${inclinacao.toFixed(2)})`}>
               <g clipPath={`url(#${id}-metade)`} fill="none" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 1.4px var(--accent))" }}>
                 <path d={caminho} strokeWidth="2.4" style={{ stroke: "color-mix(in srgb, var(--accent) 12%, transparent)" }} />
                 <path d={caminho} strokeWidth={frente ? 0.55 : 0.35} style={{ stroke: frente ? "color-mix(in srgb, var(--accent) 55%, white)" : "color-mix(in srgb, var(--accent) 60%, transparent)" }} />

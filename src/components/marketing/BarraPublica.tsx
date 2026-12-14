@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
+import { MARCA } from "@/lib/brand";
 
 // Barra do site público: marca à esquerda, acesso à direita
 export function BarraPublica() {
@@ -10,6 +11,11 @@ export function BarraPublica() {
       <div className="mx-auto flex h-16 max-w-6xl 2xl:max-w-[84rem] items-center justify-between gap-3 px-4 lg:px-8">
         <BrandLogo width={120} animated />
         <nav aria-label="Acceso" className="flex items-center gap-1.5 sm:gap-3">
+          {MARCA.portada.disciplinas && (
+            <a href="#contenido" className="canto-pilula hidden rounded-lg px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-70 sm:inline-block" style={{ color: "var(--text-primary)" }}>
+              Contenido
+            </a>
+          )}
           <ThemeToggle />
           <Link href="/login" className="canto-pilula rounded-lg px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-70" style={{ color: "var(--text-primary)" }}>
             Ingresar

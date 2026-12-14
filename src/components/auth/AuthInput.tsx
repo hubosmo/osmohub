@@ -39,7 +39,6 @@ export function AuthInput({
   // Cores das telas de login: tokens --auth-* em globals.css (por marca e tema)
   const inputBg    = "var(--auth-campo)";
   const textColor  = "var(--auth-campo-texto)";
-  const borderDefault = "var(--auth-campo-borda)";
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -50,12 +49,12 @@ export function AuthInput({
       >
         {label}
       </label>
-      <div className="relative">
-        <Icon
-          size={16}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ color: "var(--auth-icone)" }}
-        />
+      {/* Mesmo campo da busca: contorno de luz ao selecionar (ADR 0028) e pílula na Oxígeno */}
+      <div
+        className="busca-campo canto-pilula rounded-lg"
+        style={{ "--campo-borda": "var(--auth-campo-borda)", "--campo-icone": "var(--auth-icone)" } as React.CSSProperties}
+      >
+        <Icon size={16} className="absolute left-[1.125rem] top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           id={id}
           type={inputType}
@@ -63,11 +62,10 @@ export function AuthInput({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`w-full rounded-lg pl-10 py-3 outline-none transition-colors${isPassword ? " auth-password-input" : ""}`}
+          className={`block w-full rounded-[inherit] pl-11 py-3 outline-none${isPassword ? " auth-password-input" : ""}`}
           style={{
             paddingRight: isPassword ? "2.75rem" : "1.25rem",
             backgroundColor: inputBg,
-            border: `1.5px solid ${borderDefault}`,
             color: textColor,
             colorScheme: isDark ? "dark" : "light",
             // Lido pelo CSS do autofill (globals.css): cobre o fundo azul-claro que o Chrome aplica ao sugerir/preencher
@@ -76,16 +74,8 @@ export function AuthInput({
             fontSize: pontosGrandes ? "1.25rem" : "0.875rem",
             letterSpacing: pontosGrandes ? "0.1em" : undefined,
             lineHeight: "1.25rem",
-            // Altura fixa (linha 1.25rem + padding 2×0.75rem + borda 2×1.5px): a fonte maior dos pontos não pode crescer o campo
-            height: "calc(2.75rem + 3px)",
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = "var(--accent)";
-            e.currentTarget.style.boxShadow = "0 0 0 3px var(--accent-subtle)";
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = borderDefault;
-            e.currentTarget.style.boxShadow = "";
+            // Altura fixa (linha 1.25rem + padding 2×0.75rem): a fonte maior dos pontos não pode crescer o campo
+            height: "2.75rem",
           }}
         />
         {isPassword && (

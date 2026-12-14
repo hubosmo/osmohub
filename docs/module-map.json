@@ -582,16 +582,22 @@
         "src/components/marketing/BarraPublica.tsx",
         "src/components/marketing/Abertura.tsx",
         "src/components/marketing/AtomoDeRecursos.tsx",
-        "src/components/marketing/CartaoDoRecurso.tsx",
+        "src/components/marketing/LegendaDoRecurso.tsx",
         "src/components/marketing/EsferaDoRecurso.tsx",
         "src/components/marketing/NucleoDoAtomo.tsx",
         "src/components/marketing/OrbitasDoAtomo.tsx",
         "src/components/marketing/atomo-geometria.ts",
-        "src/components/marketing/FundoPublico.tsx"
+        "src/components/marketing/FundoPublico.tsx",
+        "src/components/marketing/SecaoConteudo.tsx",
+        "src/components/marketing/FiltroDeMaterias.tsx",
+        "src/components/marketing/CartaoDaUnidade.tsx",
+        "src/components/marketing/DetalheDaUnidade.tsx",
+        "src/components/marketing/montar-materias.ts",
+        "src/lib/db/portada.ts"
       ],
       "depends_on": [],
       "used_by": [],
-      "tables": [],
+      "tables": ["cursos", "disciplinas", "areas", "topicos"],
       "notes": "Textos por marca em lib/brand.ts (portada). Aluno com sessão é redirecionado para /dashboard."
     },
     "content.quiz": {

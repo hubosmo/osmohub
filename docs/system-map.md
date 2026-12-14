@@ -44,7 +44,7 @@
 ## 2. Hierarquia de Rotas
 
 ```
-/ (página pública: app/page.tsx + components/marketing; aluno com sessão vai para /dashboard; ver docs/site-publico.md)
+/ (página pública: app/page.tsx + components/marketing; seção #contenido com filtro por disciplina e UPs, lida por lib/db/portada.ts; aluno com sessão vai para /dashboard; ver docs/site-publico.md)
 ├── /login
 ├── /cadastro
 ├── /verificar-email

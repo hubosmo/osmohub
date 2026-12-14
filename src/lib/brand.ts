@@ -67,7 +67,8 @@ export interface Marca {
   // Página inicial pública (components/marketing). `titulo` são as duas linhas da chamada, a segunda em destaque;
   // `atomo` são os recursos mostrados como elétrons ao lado (vazio = sem átomo); `aviso` vai no rodapé
   portada: {
-    // Para quem é, escrito sob a chamada: as disciplinas grifadas e o ano (null = sem essa linha)
+    // Para quem é, escrito sob a chamada: as disciplinas grifadas e o ano (null = sem essa linha
+    // nem a seção de conteúdo, que lê as matérias e unidades do banco)
     disciplinas: { nomes: string[]; ano: string } | null;
     titulo: [string, string];
     texto: string;
