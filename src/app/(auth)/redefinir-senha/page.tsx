@@ -84,7 +84,7 @@ export default function RedefinirSenhaPage() {
           )}
 
           <LoadingButton type="submit" loading={loading} loadingText="Guardando…" disabled={!senha || naoConferem}>
-            Guardar contraseña →
+            Guardar contraseña <span className="btn-seta" aria-hidden="true">→</span>
           </LoadingButton>
         </form>
       </div>

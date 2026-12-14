@@ -29,6 +29,10 @@ const PAUSA_APOS_TOQUE_MS = 9000;
 export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   const [ativo, setAtivo] = useState(0);
   const [tocado, setTocado] = useState(false);
+  // Elétron sob o mouse: o átomo para, para ele ser fácil de clicar
+  const [sobre, setSobre] = useState<number | null>(null);
+  // Depois do primeiro clique o convite da legenda some
+  const [descobriu, setDescobriu] = useState(false);
   const reduzir = useReducedMotion();
   // Onde cada recurso fica: o nível (vem da marca) e a vez dele entre os do mesmo nível
   const lugares = useMemo(
@@ -44,13 +48,13 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   const tempo = useRef(TEMPO_INICIAL);
 
   useEffect(() => {
-    if (reduzir) return;
+    if (reduzir || sobre !== null) return;
     const espera = setTimeout(() => {
       setAtivo((i) => (i + 1) % recursos.length);
       setTocado(false);
     }, tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS);
     return () => clearTimeout(espera);
-  }, [ativo, tocado, reduzir, recursos.length]);
+  }, [ativo, tocado, sobre, reduzir, recursos.length]);
 
   // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro
   useEffect(() => {
@@ -58,13 +62,14 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     let quadro = 0;
     let antes: number | null = null;
     const girar = (agora: number) => {
-      if (antes !== null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
+      if (antes !== null && sobre === null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
       antes = agora;
       bolhas.current.forEach((bolha, i) => {
         if (!bolha) return;
         Object.assign(bolha.style, estiloDaBolha(lugares[i], tempo.current, i === ativo));
+        if (i === sobre) Object.assign(bolha.style, { zIndex: "40", opacity: "1", filter: "none" });
         const nome = bolha.querySelector<HTMLElement>("[data-nome]");
-        if (nome) nome.style.opacity = opacidadeDoNome(lugares[i], tempo.current, i === ativo, recursos[i].rotulo.length);
+        if (nome) nome.style.opacity = i === sobre ? "1" : opacidadeDoNome(lugares[i], tempo.current, i === ativo, recursos[i].rotulo.length);
       });
       orbitas.current.forEach((grupo, i) => {
         const nivel = i % NIVEIS.length;
@@ -77,12 +82,13 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     };
     quadro = requestAnimationFrame(girar);
     return () => cancelAnimationFrame(quadro);
-  }, [ativo, reduzir, lugares, recursos]);
+  }, [ativo, sobre, reduzir, lugares, recursos]);
 
 
   function escolher(i: number) {
     setAtivo(i);
     setTocado(true);
+    setDescobriu(true);
   }
 
   // Um pouco acima do centro e com a legenda encostada no quadro: os elétrons já deixam folga embaixo
@@ -105,12 +111,23 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
           const escolhido = i === ativo;
           return (
             <span key={recurso.id} ref={(el) => { bolhas.current[i] = el; }} className="absolute left-1/2 top-1/2 h-[max(12cqw,2.75rem)] w-[max(12cqw,2.75rem)]" style={estiloDaBolha(lugares[i], TEMPO_INICIAL, false)}>
-              <button type="button" onClick={() => escolher(i)} aria-pressed={escolhido} aria-label={recurso.nome} className="group/bolha block h-full w-full rounded-full">
+              <button
+                type="button"
+                onClick={() => escolher(i)}
+                onPointerEnter={(e) => { if (e.pointerType === "mouse") setSobre(i); }}
+                onPointerLeave={() => setSobre(null)}
+                aria-pressed={escolhido}
+                aria-label={recurso.nome}
+                className="group/bolha block h-full w-full cursor-pointer rounded-full"
+              >
                 {/* key: ao ser escolhida, a bolha estoura de novo */}
-                <span key={String(escolhido)} className="bolha-estoura block h-full w-full rounded-full group-hover/bolha:brightness-110">
-                  <EsferaDoRecurso icone={ICONES[recurso.id]} destacada={escolhido} className="h-full w-full" />
+                {/* No hover ela cresce e ganha o anel branco, um anúncio da aparência de escolhida */}
+                <span className="block h-full w-full rounded-full transition-[scale,box-shadow] duration-200 group-hover/bolha:scale-[1.18] group-hover/bolha:[box-shadow:0_0_0_3px_white,0_0_26px_white]">
+                  <span key={String(escolhido)} className="bolha-estoura block h-full w-full rounded-full group-hover/bolha:brightness-110">
+                    <EsferaDoRecurso icone={ICONES[recurso.id]} destacada={escolhido} className="h-full w-full" />
+                  </span>
                 </span>
-                <span data-nome className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)", opacity: opacidadeDoNome(lugares[i], TEMPO_INICIAL, escolhido, recurso.rotulo.length) }} aria-hidden="true">
+                <span data-nome className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap transition-[scale] duration-200 group-hover/bolha:scale-125 text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)", opacity: opacidadeDoNome(lugares[i], TEMPO_INICIAL, escolhido, recurso.rotulo.length) }} aria-hidden="true">
                   {recurso.rotulo}
                 </span>
               </button>
@@ -119,7 +136,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
         })}
       </div>
 
-      <LegendaDoRecurso recursos={recursos} ativo={ativo} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} onEscolher={escolher} />
+      <LegendaDoRecurso recursos={recursos} ativo={ativo} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} pausado={sobre !== null} convidar={!descobriu} onEscolher={escolher} />
     </div>
   );
 }

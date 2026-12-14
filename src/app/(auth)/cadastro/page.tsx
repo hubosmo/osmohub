@@ -134,7 +134,7 @@ export default function CadastroPage() {
             className="btn-capa w-full rounded-lg py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ backgroundColor: "var(--accent)" }}
           >
-            {loading ? "Creando cuenta..." : "Crear cuenta →"}
+            {loading ? "Creando cuenta..." : <>Crear cuenta <span className="btn-seta" aria-hidden="true">→</span></>}
           </button>
 
           <AuthGoogleOption label="Registrarse con Google" />

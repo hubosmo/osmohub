@@ -825,6 +825,33 @@ html[data-splash="visto"] .osmo-splash {
   margin: 0.75rem;
 }
 
+/* Hover padrão dos botões de ação, «subir e acender»: com mouse o botão sobe e solta um brilho da cor de destaque
+   (forte no principal, o de texto branco; fraco no secundário, que também acende a borda). No clique, afunda (vale
+   também no toque). Sem camada do Tailwind, vence os `hover:opacity-*` e `hover:brightness-*` antigos */
+.btn-capa {
+  --brilho-botao: 28%;
+  transition: translate 0.18s ease, scale 0.12s ease, box-shadow 0.18s ease, opacity 0.18s, filter 0.18s,
+    background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+.btn-capa.text-white { --brilho-botao: 70%; }
+@media (hover: hover) {
+  .btn-capa:hover:not(:disabled) {
+    opacity: 1;
+    filter: brightness(1.07);
+    box-shadow: 0 0 20px 1px color-mix(in srgb, var(--tema-cor, var(--accent)) var(--brilho-botao), transparent);
+  }
+  /* !important: a borda do secundário vem em linha */
+  .btn-capa:not(.text-white):hover:not(:disabled) { border-color: var(--accent) !important; }
+  .btn-seta { display: inline-block; transition: translate 0.18s ease; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-capa:hover:not(:disabled) { translate: 0 -2px; }
+  .btn-capa:hover:not(:disabled) .btn-seta { translate: 3px 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn-capa:active:not(:disabled) { translate: 0 1px; scale: 0.98; }
+}
+
 /* Menus e campos de busca em pílula (Oxígeno), como os botões. A barrinha lateral do item ativo não cabe na pílula. */
 :root[data-brand="oxigeno"] .canto-pilula { border-radius: 9999px !important; }
 :root[data-brand="oxigeno"] .traco-lateral { display: none; }

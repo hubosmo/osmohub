@@ -17,7 +17,7 @@ export function DetalheDaUnidade({ escolhida, cor, aberto, onFechar }: { escolhi
   const unidade = escolhida?.unidade;
 
   const botao = (
-    <Link href="/cadastro" className="btn-capa block rounded-xl px-6 py-3 text-center text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90" style={{ backgroundColor: "var(--accent)" }}>
+    <Link href="/cadastro" className="btn-capa block rounded-xl px-6 py-3 text-center text-sm font-bold uppercase tracking-wide text-white" style={{ backgroundColor: "var(--accent)" }}>
       Empezar gratis
     </Link>
   );

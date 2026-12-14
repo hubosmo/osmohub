@@ -96,7 +96,7 @@ export default function LoginPage() {
           )}
 
           <LoadingButton type="submit" loading={loading} loadingText="Entrando…">
-            Entrar →
+            Entrar <span className="btn-seta" aria-hidden="true">→</span>
           </LoadingButton>
 
           <AuthGoogleOption label="Entrar con Google" />

@@ -20,7 +20,7 @@ export function BarraPublica() {
           <Link href="/login" className="canto-pilula rounded-lg px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-70" style={{ color: "var(--text-primary)" }}>
             Ingresar
           </Link>
-          <Link href="/cadastro" className="btn-capa hidden rounded-lg px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-block" style={{ backgroundColor: "var(--accent)" }}>
+          <Link href="/cadastro" className="btn-capa hidden rounded-lg px-4 py-2 text-sm font-semibold text-white sm:inline-block" style={{ backgroundColor: "var(--accent)" }}>
             Empezar
           </Link>
         </nav>

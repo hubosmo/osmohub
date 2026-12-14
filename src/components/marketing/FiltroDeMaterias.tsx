@@ -46,10 +46,12 @@ export function FiltroDeMaterias({ materias, titulo }: { materias: MateriaDaPort
                 type="button"
                 aria-pressed={i === indice}
                 onClick={() => setIndice(i)}
-                className="btn-capa cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors"
-                style={i === indice
-                  ? { backgroundColor: "var(--accent)", borderColor: "var(--accent)", color: "white" }
-                  : { backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-secondary)" }}
+                className="btn-capa cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                style={{
+                  backgroundColor: i === indice ? "var(--accent)" : "var(--bg-surface)",
+                  borderColor: i === indice ? "var(--accent)" : "var(--border)",
+                  color: i === indice ? "white" : "var(--text-secondary)",
+                }}
               >
                 {m.nome}
               </button>

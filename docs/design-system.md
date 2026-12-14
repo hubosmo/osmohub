@@ -18,7 +18,7 @@ Fonte dos tokens: `src/app/globals.css` (variáveis em `:root.dark` / `:root.lig
 
 Montserrat (carregada em `app/layout.tsx`). Títulos 700, subtítulos 600, corpo 400, labels e UI 500. Rótulos em maiúsculas levam `tracking-wide` ou `tracking-widest`.
 
-**Título capa** (`TituloCapa`, só com `MARCA.recursos.tituloCapa`): duas formas arredondadas na fonte das capas, a de cima em minúsculas e a de baixo em MAIÚSCULAS. Todo título capa tem o reflexo nas letras: o texto de cada forma vai dentro de `<span className="texto-reflexo">` (o `TituloCapa` já faz isso). Variantes, pelo nome com que são pedidas:
+**Título capa** (`TituloCapa`, só com `MARCA.recursos.tituloCapa`): duas formas arredondadas na fonte das capas, a de cima em minúsculas e a de baixo em MAIÚSCULAS. Todo título capa tem o reflexo nas letras: o texto de cada forma vai dentro de `<span className="texto-reflexo">` (o `TituloCapa` já faz isso). O reflexo é exclusivo de título e nome em destaque: botão não tem. Variantes, pelo nome com que são pedidas:
 
 | Nome | Classe | Onde |
 |---|---|---|
@@ -69,7 +69,9 @@ Regras:
 
 ## 6. Padrões de interação
 
-**Botão de ação (primário e secundário):** usar `components/ui/LoadingButton.tsx` (`variant="primary" | "secondary"`). Primário: fundo `--accent`, texto branco, `rounded-lg`, `font-semibold`, `py-3`, hover com brilho, `active:scale-[0.98]`. Secundário: transparente, borda `--border`, texto `--text-secondary`, mesmo raio e altura.
+**Hover dos botões** (`.btn-capa`, em `globals.css`): «subir e acender». Sobe 2px com brilho uniforme em volta, na cor de destaque (forte se o texto é branco, fraco no secundário, que acende a borda) e afunda no clique. Seta no texto vai dentro de `<span className="btn-seta">`. Não escrever hover próprio em botão de ação.
+
+**Botão de ação (primário e secundário):** usar `components/ui/LoadingButton.tsx` (`variant="primary" | "secondary"`). Primário: fundo `--accent`, texto branco, `rounded-lg`, `font-semibold`, `py-3`. Secundário: transparente, borda `--border`, texto `--text-secondary`, mesmo raio e altura.
 
 **Estado de carregamento de ação** (login, "Volver al tema", salvar): `<LoadingButton loading={...} loadingText="Entrando…">`. Ao ficar `loading`, o botão desabilita, mostra o spinner e troca o texto por um gerúndio, com opacidade reduzida. Nunca deixar o clique sem resposta visual. Em botões novos de ação, não escrever `<button>` + `Loader2` à mão.
 

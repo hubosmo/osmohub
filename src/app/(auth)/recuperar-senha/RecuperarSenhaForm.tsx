@@ -97,7 +97,7 @@ export function RecuperarSenhaForm({ linkVencido }: { linkVencido: boolean }) {
               )}
 
               <LoadingButton type="submit" loading={loading} loadingText="Enviando…" disabled={!email.trim()}>
-                Enviar enlace →
+                Enviar enlace <span className="btn-seta" aria-hidden="true">→</span>
               </LoadingButton>
 
               <p className="text-center text-sm" style={{ color: textSub }}>
