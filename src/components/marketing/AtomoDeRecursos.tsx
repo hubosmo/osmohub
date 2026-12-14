@@ -85,8 +85,9 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     setTocado(true);
   }
 
+  // Um pouco acima do centro e com a legenda encostada no quadro: os elétrons já deixam folga embaixo
   return (
-    <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center gap-6 2xl:max-w-[42rem]">
+    <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center md:-translate-y-12 2xl:max-w-[42rem]">
       <div className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
         {/* Clarão atrás do átomo e poeira */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
