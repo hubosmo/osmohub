@@ -388,6 +388,8 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [ ] Lista `/cuestionarios` com filtro por disciplina, UP e matéria, busca e melhor nota do aluno (implementado, falta testar)
 - [ ] Página do questionário com «Temas relacionados», usando o player que já existe (implementado, falta testar)
 - [ ] Item «Cuestionarios» no header e no menu do celular (implementado, falta testar)
+- [x] Capa gerada por matéria, tela de perguntas e de resultado com a identidade da matéria
+- [x] Contorno de luz nos cards e buscas, reflexo nas imagens ([ADR 0028](decisions/0028-contorno-de-luz-e-reflexo-nos-cards.md))
 
 ### 13.2 Simulacros
 - [ ] Migration: alcance opcional do questionário (UP ou disciplina), nos dois bancos

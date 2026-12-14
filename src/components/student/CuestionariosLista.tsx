@@ -52,7 +52,7 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
       <PracticaArmador cuestionarios={cuestionarios} filtro={filtro} onFiltro={setFiltro} />
 
       {/* .busca-campo: o mesmo contorno de luz da busca do início quando o campo está selecionado */}
-      <label className="busca-campo canto-pilula mb-4 flex items-center gap-3 rounded-lg px-4" style={{ backgroundColor: "var(--bg-surface)" }}>
+      <label className="busca-campo canto-pilula entra mb-4 flex items-center gap-3 rounded-lg px-4" style={{ backgroundColor: "var(--bg-surface)", ...cascata(3) }}>
         <Search className="h-4 w-4 shrink-0 pointer-events-none" />
         <input
           type="text"
@@ -72,11 +72,11 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
           acao={<button type="button" onClick={limpar} className={CLASSE_ACAO_VAZIO}>Limpiar filtros</button>}
         />
       ) : (
-        ordenados.map(([grupo, lista]) => (
+        ordenados.map(([grupo, lista], g) => (
           <section key={grupo} className="mb-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>{grupo}</h2>
+            <h2 className="entra mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)", ...cascata(4 + g) }}>{grupo}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              {lista.map((c, i) => <CuestionarioCard key={c.id} cuestionario={c} resumo={resumos[c.id]} ordem={i} />)}
+              {lista.map((c, i) => <CuestionarioCard key={c.id} cuestionario={c} resumo={resumos[c.id]} ordem={5 + g + i} />)}
             </div>
           </section>
         ))

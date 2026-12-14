@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { listarCuestionarios } from "@/lib/db/cuestionarios";
 import { getResumoTentativas, type ResumoTentativas } from "@/lib/db/tentativas";
 import { CuestionariosLista } from "@/components/student/CuestionariosLista";
+import { cascata } from "@/lib/motion";
 
 export const metadata: Metadata = { title: "Cuestionarios" };
 
@@ -16,7 +17,7 @@ export default async function CuestionariosPage() {
   return (
     <div className="mx-auto max-w-3xl py-4">
       <h1 className="entra mb-1 text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Cuestionarios</h1>
-      <p className="mb-6 text-sm" style={{ color: "var(--text-muted)" }}>Pon a prueba lo que estudiaste, sin buscar tema por tema.</p>
+      <p className="entra mb-6 text-sm" style={{ color: "var(--text-muted)", ...cascata(1) }}>Pon a prueba lo que estudiaste, sin buscar tema por tema.</p>
       <CuestionariosLista cuestionarios={cuestionarios} resumos={resumos} />
     </div>
   );

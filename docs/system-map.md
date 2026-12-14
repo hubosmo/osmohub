@@ -232,14 +232,14 @@ src/components/student/
   CardDestaqueArea.tsx    → card com a capa da área e o progresso real do aluno (página da UP e página da área; compacto no celular)
   SomDeConclusao.tsx      → toca quando o tema passa a completo na página do tema. Sons em lib/sons.ts; liga/desliga em layout/SomToggle (barra e menu do celular); clique dos botões principais (data-som) em layout/SonsDeClique
   RevelarAoRolar.tsx      → seções da página do tema que surgem ao rolar; BarraDeLeitura.tsx enche no rodapé do caminho
-  PortadaMateria.tsx      → capa gerada dos questionários (cor da área, ícone Phosphor em dois tons dentro de uma bolha, animação no hover) e selo matéria/Cuestionario; imagem enviada no admin tem prioridade
-  BolhasDeMateria.tsx     → bolhas clicáveis por matéria no «Arma tu práctica» (PracticaArmador)
+  PortadaMateria.tsx      → capa gerada dos questionários (cor da área, ícone Phosphor em dois tons dentro de uma bolha, animação no hover) e selo matéria/Cuestionario; imagem enviada no admin tem prioridade. O ícone sai do nome da área (lista `ICONES`; sem combinação, ponto de interrogação)
+  BolhasDeMateria.tsx     → círculos por matéria no «Arma tu práctica» (PracticaArmador): tocar fica só com aquela, os toques seguintes somam ou tiram
   CuestionariosLista.tsx  → lista de /cuestionarios: filtros, busca e melhor nota
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos e botão conforme o status
   ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
   AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)
-  CapaReflexo.tsx         → reflexo de luz das capas (hover no computador; no toque passa sozinho ao carregar, um card após o outro)
+  CapaReflexo.tsx         → reflexo colorido sobre as imagens (hover no computador; no toque passa sozinho ao carregar, um card após o outro). Cores e o contorno de luz dos cards em globals.css (ADR 0028)
   TodosCursos.tsx         → grade de todos os cursos (2 por linha no celular)
   TopicAtlasSection.tsx   → orquestra AtlasCarousel + AtlasImageViewer
   TopicSearch.tsx         → busca dentro de um tópico

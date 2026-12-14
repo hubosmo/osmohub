@@ -52,7 +52,7 @@ Regras:
 - Troca de página é só fade-in (`PageTransition`). Não usar `AnimatePresence` em volta de `children` de página ([ADR 0007](decisions/0007-transicao-de-pagina-fade-simples.md)).
 - `AnimatePresence` é para elementos que ficam montados até a saída terminar (modais, menus, acordeões).
 - Respeitar `prefers-reduced-motion` em animações novas.
-- Botão de ação leva a classe `.btn-capa` (na Oxígeno: pílula, com a fonte do sistema). Todo botão já toca a bolha; card clicável leva `data-som="cartao"` (bolha dupla e, no hover, o contorno animado de `globals.css`; não criar `hover:border-*` próprio. Card que não é link, mas tem botão dentro, usa a classe `.borda-luz` para o mesmo contorno. Reflexo, só sobre imagem: `CapaReflexo`), botão dentro de card `data-som="clique"` e trecho com som próprio `data-som="nenhum"`. Menus e campos de busca levam `.canto-pilula`; caixas de conteúdo mantêm cantos suaves.
+- Botão de ação leva a classe `.btn-capa` (na Oxígeno: pílula, com a fonte do sistema). Todo botão já toca a bolha; card clicável leva `data-som="cartao"` (bolha dupla e contorno de luz, ver seção 6), botão dentro de card `data-som="clique"` e trecho com som próprio `data-som="nenhum"`. Menus e campos de busca levam `.canto-pilula`; caixas de conteúdo mantêm cantos suaves.
 - Sem conteúdo ou busca vazia: usar `student/EstadoVazio`, nunca um parágrafo solto; dar uma saída quando houver.
 - Sons só por `tocarSom` (`lib/sons.ts`), que respeita o botão «Sonido».
 - Entrada em cascata por CSS: classe `.entra` com `--ordem` no elemento (`globals.css`); usada nas telas do aluno (`cascata(n)` de `lib/motion.ts`). Junto dela: `.barra-enche`, `.anel-enche`, `.selo-salta`, `.traco-cresce`.
@@ -72,7 +72,9 @@ Regras:
 
 **Vidro fosco** (superfície semitransparente sobre um fundo com imagem ou sobre a página): usar `VIDRO_FOSCO` de `components/ui/vidro-fosco.ts` no `style`. Hoje: boas-vindas do dashboard, menu lateral do celular e barras de navegação (breadcrumb) de todas as telas do aluno e barra superior do header (numa camada `absolute`, para não prender os menus). Barra nova desse tipo também usa. Popup com vidro usa `VIDRO_FOSCO_JANELA` (mais opaco, por causa do véu escuro); hoje: configuração do questionário no tópico e do «Arma tu práctica». Não repetir `backdropFilter` à mão.
 
-**Reflexo nas capas:** usar `components/student/CapaReflexo.tsx` (o card pai tem a classe `group`; `ordem` = posição na lista). No computador passa no hover; no toque passa sozinho ao carregar.
+**Contorno de luz** ([ADR 0028](decisions/0028-contorno-de-luz-e-reflexo-nos-cards.md)): vem de `globals.css` para card clicável (`data-som="cartao"`), card que só tem botão dentro (`.borda-luz`) e campo de busca (`.busca-campo`, quando selecionado). Não criar `hover:border-*` nem borda de foco própria nesses elementos; `--tema-cor` troca a cor inicial.
+
+**Reflexo nas capas:** usar `components/student/CapaReflexo.tsx` (o card pai tem a classe `group`; `ordem` = posição na lista), só sobre imagem. No computador passa no hover; no toque passa sozinho ao carregar.
 
 **Responsividade:** prefixos (`sm:`, `md:`, `lg:`) para ajustes só de aparência; `useIsMobile()` quando muda estrutura ou comportamento ([ADR 0002](decisions/0002-viewport-via-hook.md)).
 

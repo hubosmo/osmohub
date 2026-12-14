@@ -9,6 +9,7 @@ import { LoadingButton } from "@/components/ui/LoadingButton";
 import { BolhasDeMateria } from "@/components/student/BolhasDeMateria";
 import { fonteCapa } from "@/components/student/fonte-capa";
 import { MARCA, corValida, nomeDoNivel } from "@/lib/brand";
+import { cascata } from "@/lib/motion";
 import { corLegivel } from "@/lib/cor";
 import { CANTIDADES_PRACTICA, OPCIONES_TIEMPO, temaCoincide, filtrarPorTema, urlDePractica, type FiltroPractica } from "@/lib/practica";
 import type { Cuestionario } from "@/lib/db/cuestionarios";
@@ -61,7 +62,7 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
     <>
       <section
         className="borda-luz entra mb-6 rounded-2xl border border-[var(--border)] p-4"
-        style={{ ...VIDRO_FOSCO, backgroundImage: brilho }}
+        style={{ ...VIDRO_FOSCO, backgroundImage: brilho, ...cascata(2) }}
         aria-labelledby="arma-practica"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

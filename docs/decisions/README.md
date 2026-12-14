@@ -70,3 +70,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0025](0025-sons-e-animacoes.md) | Sons e animações nas telas do aluno | Aceita |
 | [0026](0026-identidade-das-capas-na-interface.md) | Identidade das capas na interface (Oxígeno) e telas sem conteúdo | Aceita |
 | [0027](0027-secoes-proprias-para-questionarios-atlas-e-simulacoes.md) | Seções próprias para questionários, Atlas 3D e simulações | Aceita |
+| [0028](0028-contorno-de-luz-e-reflexo-nos-cards.md) | Contorno de luz nos cards e reflexo só sobre imagem | Aceita |

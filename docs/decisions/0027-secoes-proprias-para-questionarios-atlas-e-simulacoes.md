@@ -33,5 +33,6 @@ Depois: montar simulado sorteando questões dos questionários dos temas.
 ## Prática personalizada («Arma tu práctica»)
 
 - A disciplina, UP e matéria de um questionário vêm dos temas vinculados: não há campos próprios no questionário, para a informação não se repetir nem se contradizer.
+- As matérias são escolhidas nos círculos do card, como atalho: com todas valendo, tocar fica só com aquela; os toques seguintes somam ou tiram; sem nenhuma marcada, voltam todas. O recorte também filtra a lista.
 - A prática junta as perguntas dos questionários publicados do recorte, com quantidade e tempo escolhidos, em `/quizzes/practica/session`.
 - Nesta versão ela **não grava tentativa**: o histórico é por questionário (`quiz_tentativas`), e guardá-lo exigiria migration nos dois bancos.
