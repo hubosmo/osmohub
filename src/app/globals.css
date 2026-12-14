@@ -637,6 +637,31 @@ html[data-splash="visto"] .osmo-splash {
   }
 }
 
+/* Átomo da página inicial: a luz corre pelas órbitas (OrbitasDoAtomo); o núcleo (NucleoDoAtomo) respira.
+   No cartão (CartaoDoRecurso), o texto troca depressa e o ponto atual enche até a próxima troca */
+@keyframes atomo-troca { from { opacity: 0.4; translate: 0 6px; } }
+@keyframes atomo-tempo { from { scale: 0 1; } }
+@keyframes atomo-luz { to { stroke-dashoffset: -100; } }
+@keyframes atomo-respira { 50% { scale: 1.08; } }
+@keyframes atomo-clarao { 50% { opacity: 1; scale: 1.18; } }
+@media (prefers-reduced-motion: no-preference) {
+  .atomo-luz { animation-name: atomo-luz; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .atomo-cartao .capa-reflexo { animation: capa-reflexo-varrer 1s ease-in-out both; }
+  .atomo-troca { animation: atomo-troca 0.2s ease-out; }
+  .atomo-tempo { animation-name: atomo-tempo; animation-timing-function: linear; }
+  .atomo-respira { animation: atomo-respira 4.5s ease-in-out infinite; }
+  .atomo-clarao { animation: atomo-clarao 4.5s ease-in-out infinite; }
+}
+
+/* Fundo da página inicial (FundoPublico); as imagens vêm da marca, em variáveis */
+/* Desfoque leve; o elemento é maior que a tela para as bordas não ficarem esmaecidas */
+.fundo-publico { background: var(--fundo-escuro) center / cover no-repeat; filter: blur(4px); inset: -16px; }
+:root[data-theme="light"] .fundo-publico { background-image: var(--fundo-claro); }
+@media (max-width: 767px) {
+  .fundo-publico { background-image: var(--fundo-escuro-mobile); }
+  :root[data-theme="light"] .fundo-publico { background-image: var(--fundo-claro-mobile); }
+}
+
 /* Título no estilo das capas (TituloCapa): duas formas que se encaixam, uma vinda de cima e outra de baixo */
 .titulo-capa {
   display: flex;
@@ -674,6 +699,8 @@ html[data-splash="visto"] .osmo-splash {
   margin-top: -0.22em;
   padding-top: 0.24em;
 }
+/* Na chamada da página inicial, a parte de baixo é o destaque */
+.titulo-capa-chamada .titulo-capa-baixo { font-size: 1.45em; }
 @keyframes titulo-capa-desce { from { opacity: 0; translate: 0 -48px; } to { opacity: 1; translate: 0 0; } }
 @keyframes titulo-capa-sobe  { from { opacity: 0; translate: 0 48px; }  to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {

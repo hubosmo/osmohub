@@ -1,39 +1,27 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/auth/session";
+import { BarraPublica } from "@/components/marketing/BarraPublica";
+import { Abertura } from "@/components/marketing/Abertura";
+import { FundoPublico } from "@/components/marketing/FundoPublico";
+import { MARCA } from "@/lib/brand";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
-export default function HomePage() {
+// Página inicial pública (docs/site-publico.md). Aluno com sessão vai direto para a plataforma.
+export default async function HomePage() {
+  if (await getSessionUser()) redirect("/dashboard");
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-8 p-8">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="text-6xl font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>
-          <span style={{ color: "var(--accent)" }}>⊙</span> OSMO
-        </div>
-        <p className="text-lg tracking-widest uppercase" style={{ color: "var(--text-secondary)" }}>
-          Ciências que Conectam
-        </p>
-      </div>
-
-      <div className="flex gap-4">
-        <Link
-          href="/login"
-          className="px-6 py-3 rounded-lg font-semibold transition-colors"
-          style={{
-            backgroundColor: "var(--accent)",
-            color: "var(--text-inverse)",
-          }}
-        >
-          Entrar
-        </Link>
-        <Link
-          href="/cadastro"
-          className="px-6 py-3 rounded-lg font-semibold border transition-colors"
-          style={{
-            borderColor: "var(--border)",
-            color: "var(--text-primary)",
-          }}
-        >
-          Criar conta
-        </Link>
-      </div>
-    </main>
+    <div className="flex min-h-screen flex-col">
+      <FundoPublico />
+      <BarraPublica />
+      <main className="flex flex-1 items-center">
+        <Abertura />
+      </main>
+      {MARCA.portada.aviso && (
+        <footer className="border-t border-[var(--border)] px-4 py-5 text-center text-xs" style={{ ...VIDRO_FOSCO, color: "var(--text-secondary)" }}>
+          {MARCA.portada.aviso}
+        </footer>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import type { Icon } from "@phosphor-icons/react";
+import { BookOpenTextIcon, DeviceMobileIcon, ExamIcon, FolderStarIcon, ImagesIcon, MonitorPlayIcon, NotebookIcon, TargetIcon } from "@phosphor-icons/react/dist/ssr";
+import type { RecursoDoAtomo } from "@/lib/brand";
+import { NIVEIS, TEMPO_INICIAL, estiloDaBolha, inclinacaoDoNivel } from "./atomo-geometria";
+import { NucleoDoAtomo } from "./NucleoDoAtomo";
+import { OrbitasDoAtomo } from "./OrbitasDoAtomo";
+import { CartaoDoRecurso } from "./CartaoDoRecurso";
+import { EsferaDoRecurso } from "./EsferaDoRecurso";
+
+// Átomo em que cada elétron é um recurso da plataforma: bolhas que percorrem três órbitas inclinadas, passando pela
+// frente e por trás do núcleo. O giro não para; a apresentação avança sozinha e tocar numa bolha mostra a dela.
+
+const ICONES: Record<RecursoDoAtomo["id"], Icon> = {
+  video: MonitorPlayIcon, articulo: BookOpenTextIcon, atlas: ImagesIcon, cuestionario: ExamIcon, practica: TargetIcon, plan: FolderStarIcon,
+  cuaderno: NotebookIcon, celular: DeviceMobileIcon,
+};
+
+// Poeira em volta, em posições e tamanhos diferentes (% do quadro, px, desfoque): ajuda a dar profundidade
+const POEIRA = [[12, 18, 10, 2], [86, 12, 6, 1], [92, 66, 12, 3], [8, 74, 7, 1], [68, 94, 8, 2], [32, 6, 5, 0]];
+
+const VOLTA_MS = 36000;
+const PASSO_MS = 3800;
+const PAUSA_APOS_TOQUE_MS = 9000;
+
+export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
+  const [ativo, setAtivo] = useState(0);
+  const [tocado, setTocado] = useState(false);
+  const reduzir = useReducedMotion();
+  // Onde cada recurso fica: o nível (vem da marca) e a vez dele entre os do mesmo nível
+  const lugares = useMemo(
+    () => recursos.map((recurso, i) => ({
+      nivel: recurso.nivel - 1,
+      posicao: recursos.slice(0, i).filter((r) => r.nivel === recurso.nivel).length,
+      total: recursos.filter((r) => r.nivel === recurso.nivel).length,
+    })),
+    [recursos],
+  );
+  const bolhas = useRef<(HTMLSpanElement | null)[]>([]);
+  const orbitas = useRef<(SVGGElement | null)[]>([]);
+  const tempo = useRef(TEMPO_INICIAL);
+
+  useEffect(() => {
+    if (reduzir) return;
+    const espera = setTimeout(() => {
+      setAtivo((i) => (i + 1) % recursos.length);
+      setTocado(false);
+    }, tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS);
+    return () => clearTimeout(espera);
+  }, [ativo, tocado, reduzir, recursos.length]);
+
+  // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro
+  useEffect(() => {
+    if (reduzir) return;
+    let quadro = 0;
+    let antes: number | null = null;
+    const girar = (agora: number) => {
+      if (antes !== null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
+      antes = agora;
+      bolhas.current.forEach((bolha, i) => {
+        if (bolha) Object.assign(bolha.style, estiloDaBolha(lugares[i], tempo.current, i === ativo));
+      });
+      orbitas.current.forEach((grupo, i) => {
+        grupo?.setAttribute("transform", `rotate(${inclinacaoDoNivel(i % NIVEIS.length, tempo.current).toFixed(2)})`);
+      });
+      quadro = requestAnimationFrame(girar);
+    };
+    quadro = requestAnimationFrame(girar);
+    return () => cancelAnimationFrame(quadro);
+  }, [ativo, reduzir, lugares]);
+
+  const atual = recursos[ativo];
+
+  function escolher(i: number) {
+    setAtivo(i);
+    setTocado(true);
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center gap-8 2xl:max-w-[42rem]">
+      <div className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
+        {/* Clarão atrás do átomo e poeira */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
+        {POEIRA.map(([x, y, lado, desfoque]) => (
+          <span key={`${x}-${y}`} aria-hidden="true" className="pointer-events-none absolute rounded-full" style={{ left: `${x}%`, top: `${y}%`, width: lado, height: lado, filter: `blur(${desfoque}px)`, backgroundColor: "color-mix(in srgb, var(--accent) 65%, transparent)", boxShadow: "0 0 10px var(--accent)" }} />
+        ))}
+
+        <OrbitasDoAtomo metade="atras" grupos={orbitas} />
+
+        <NucleoDoAtomo />
+        <OrbitasDoAtomo metade="frente" grupos={orbitas} />
+
+        {/* Bolhas no mesmo desenho das bolhas de matéria (BolhasDeMateria) */}
+        {recursos.map((recurso, i) => {
+          const escolhido = i === ativo;
+          return (
+            <span key={recurso.id} ref={(el) => { bolhas.current[i] = el; }} className="absolute left-1/2 top-1/2 h-[max(12cqw,2.75rem)] w-[max(12cqw,2.75rem)]" style={estiloDaBolha(lugares[i], TEMPO_INICIAL, false)}>
+              <button type="button" onClick={() => escolher(i)} aria-pressed={escolhido} aria-label={recurso.nome} className="group/bolha block h-full w-full rounded-full">
+                {/* key: ao ser escolhida, a bolha estoura de novo */}
+                <span key={String(escolhido)} className="bolha-estoura block h-full w-full rounded-full group-hover/bolha:brightness-110">
+                  <EsferaDoRecurso icone={ICONES[recurso.id]} destacada={escolhido} className="h-full w-full" />
+                </span>
+                <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)" }} aria-hidden="true">
+                  {recurso.rotulo}
+                </span>
+              </button>
+            </span>
+          );
+        })}
+      </div>
+
+      <CartaoDoRecurso recursos={recursos} ativo={ativo} icone={ICONES[atual.id]} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} onEscolher={escolher} />
+    </div>
+  );
+}

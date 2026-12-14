@@ -403,3 +403,14 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 
 ### 13.4 Simulaciones
 - [ ] Lista e página da simulação no lugar do «muy pronto» (depende da Fase 6)
+
+---
+
+## Fase 14 — Site público e venda ([proposta](site-publico.md), [ADR 0029](decisions/0029-venda-da-oxigeno-planos-e-pagamento.md))
+
+- [x] Definir planos e meios de pagamento
+- [ ] Controle de acesso por disciplina, amostra grátis e acesso pelo admin (hoje todo cadastro vê tudo)
+- [ ] Página de venda em `/`, depoimentos e textos legais (hoje `/` é um rascunho em português)
+- [ ] Mercado Pago (assinatura e pagamento único), «Mi suscripción» e botão de arrependimento
+- [ ] Pix pelo Asaas para alunos do Brasil
+- [ ] Medição de conversão

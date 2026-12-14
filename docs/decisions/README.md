@@ -71,3 +71,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0026](0026-identidade-das-capas-na-interface.md) | Identidade das capas na interface (Oxígeno) e telas sem conteúdo | Aceita |
 | [0027](0027-secoes-proprias-para-questionarios-atlas-e-simulacoes.md) | Seções próprias para questionários, Atlas 3D e simulações | Aceita |
 | [0028](0028-contorno-de-luz-e-reflexo-nos-cards.md) | Contorno de luz nos cards e reflexo só sobre imagem | Aceita |
+| [0029](0029-venda-da-oxigeno-planos-e-pagamento.md) | Venda da Oxígeno: mensal ou anual por disciplina, Mercado Pago e Pix (Asaas) | Aceita |

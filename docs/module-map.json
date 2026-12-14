@@ -574,6 +574,26 @@
       ],
       "notes": "CustomHtml usa iframe com sandbox='allow-scripts'. Comunicação via postMessage para registrar conclusão."
     },
+    "marketing.site": {
+      "status": "in_progress",
+      "description": "Página inicial pública e de venda (docs/site-publico.md)",
+      "files": [
+        "src/app/page.tsx",
+        "src/components/marketing/BarraPublica.tsx",
+        "src/components/marketing/Abertura.tsx",
+        "src/components/marketing/AtomoDeRecursos.tsx",
+        "src/components/marketing/CartaoDoRecurso.tsx",
+        "src/components/marketing/EsferaDoRecurso.tsx",
+        "src/components/marketing/NucleoDoAtomo.tsx",
+        "src/components/marketing/OrbitasDoAtomo.tsx",
+        "src/components/marketing/atomo-geometria.ts",
+        "src/components/marketing/FundoPublico.tsx"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "tables": [],
+      "notes": "Textos por marca em lib/brand.ts (portada). Aluno com sessão é redirecionado para /dashboard."
+    },
     "content.quiz": {
       "status": "done",
       "description": "Player de quiz nos modos prática e simulado",

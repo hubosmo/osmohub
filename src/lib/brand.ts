@@ -16,6 +16,15 @@ interface NomeDoNivel {
   feminino: boolean;
 }
 
+// Recurso da plataforma desenhado como elétron na página inicial. `camada` 1 = órbita de dentro, 2 = de fora
+export interface RecursoDoAtomo {
+  id: "video" | "articulo" | "atlas" | "cuestionario" | "practica" | "plan" | "cuaderno" | "celular";
+  nivel: 1 | 2; // camada do átomo: como no oxigênio, 2 elétrons na de dentro e 6 na de fora
+  rotulo: string; // o que cabe dentro da bolha
+  nome: string;
+  texto: string;
+}
+
 export interface Marca {
   id: MarcaId;
   nome: string;
@@ -54,6 +63,16 @@ export interface Marca {
     disciplina: NomeDoNivel;
     area: NomeDoNivel;
     topico: NomeDoNivel;
+  };
+  // Página inicial pública (components/marketing). `titulo` são as duas linhas da chamada, a segunda em destaque;
+  // `atomo` são os recursos mostrados como elétrons ao lado (vazio = sem átomo); `aviso` vai no rodapé
+  portada: {
+    // Para quem é, escrito sob a chamada: as disciplinas grifadas e o ano (null = sem essa linha)
+    disciplinas: { nomes: string[]; ano: string } | null;
+    titulo: [string, string];
+    texto: string;
+    atomo: RecursoDoAtomo[];
+    aviso: string | null;
   };
   recursos: {
     // A cor de destaque de toda a interface muda para a cor do curso aberto (na Oxígeno, cada disciplina tem a sua)
@@ -101,6 +120,13 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Unidad", plural: "Unidades", feminino: true },
       topico: { singular: "Tópico", plural: "Tópicos", feminino: false },
     },
+    portada: {
+      disciplinas: null,
+      titulo: ["Ciencias", "que conectan"],
+      texto: "Videos, artículos interactivos y simulaciones para estudiar ciencias de la salud.",
+      atomo: [],
+      aviso: null,
+    },
     recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
   },
   oxigeno: {
@@ -134,6 +160,23 @@ const MARCAS: Record<MarcaId, Marca> = {
       disciplina: { singular: "UP", plural: "UPs", feminino: true },
       area: { singular: "Área", plural: "Áreas", feminino: true },
       topico: { singular: "Tema", plural: "Temas", feminino: false },
+    },
+    portada: {
+      disciplinas: { nomes: ["Crecimiento y Desarrollo", "Nutrición"], ano: "1er año" },
+      titulo: ["Medicina UNR,", "UP por UP"],
+      texto: "Deja de juntar apuntes sueltos. Cada situación problema explicada, ordenada y lista para practicar.",
+      // Oito bolhas (os elétrons do oxigênio): 2 no nível de dentro, os principais, e 6 no de fora (components/marketing/AtomoDeRecursos)
+      atomo: [
+        { id: "video", nivel: 1, rotulo: "Videos", nome: "Videos explicativos", texto: "Cada tema explicado en video, de forma didáctica, para que lo entiendas con más facilidad." },
+        { id: "cuestionario", nivel: 1, rotulo: "Cuestionarios", nome: "Cuestionarios", texto: "Pregunta por pregunta, con explicación cuando te equivocas y tu mejor nota guardada." },
+        { id: "cuaderno", nivel: 2, rotulo: "Cuaderno", nome: "Cuaderno del alumno", texto: "Contenido actualizado de acuerdo con el Cuaderno del Alumno de la UNR, UP por UP." },
+        { id: "articulo", nivel: 2, rotulo: "Artículos", nome: "Artículos y resúmenes", texto: "El texto de cada tema, ordenado y claro, con tablas de repaso y resúmenes en PDF para descargar." },
+        { id: "atlas", nivel: 2, rotulo: "Atlas", nome: "Atlas e imágenes 3D", texto: "Imágenes de cada estructura y modelos 3D que puedes girar y explorar, para aprender a reconocerla." },
+        { id: "practica", nivel: 2, rotulo: "Práctica", nome: "Arma tu práctica", texto: "Elige materias, cantidad de preguntas y tiempo, y practica a tu medida." },
+        { id: "plan", nivel: 2, rotulo: "Mi plan", nome: "Mi plan", texto: "Guarda temas en carpetas y sigue tu avance en cada UP." },
+        { id: "celular", nivel: 2, rotulo: "Celular", nome: "En tu celular", texto: "Estudia desde el celular o la computadora, donde estés, con tu avance guardado." },
+      ],
+      aviso: "Curso independiente de preparación. No es un sitio oficial de la Universidad Nacional de Rosario.",
     },
     recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true },
   },

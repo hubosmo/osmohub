@@ -44,7 +44,7 @@
 ## 2. Hierarquia de Rotas
 
 ```
-/ (marketing — landing)
+/ (página pública: app/page.tsx + components/marketing; aluno com sessão vai para /dashboard; ver docs/site-publico.md)
 ├── /login
 ├── /cadastro
 ├── /verificar-email
