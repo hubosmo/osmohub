@@ -143,7 +143,7 @@ function QuizCardView({ quiz, materia, backUrl, resumo }: { quiz: QuizCard; mate
       </p>
 
       {/* ── Card ── */}
-      <div className="group rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
+      <div className="borda-luz group rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
         {/* Capa: a gerada da matéria; imagem enviada no admin, se houver, vale no lugar */}
         <div className="relative h-44 overflow-hidden">
           {quiz.capa_url ? (

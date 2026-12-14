@@ -6,6 +6,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { CapaReflexo } from "./CapaReflexo";
 import { cascata } from "@/lib/motion";
+import type { CSSProperties } from "react";
 
 interface CardDestaqueAreaProps {
   titulo: string;
@@ -30,8 +31,8 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, completos, 
 
   return (
     <div
-      className="entra group rounded-2xl overflow-hidden mb-6 flex flex-row"
-      style={{ border: "1px solid var(--border)", minHeight: isMobile ? undefined : 168, ...VIDRO_FOSCO, ...cascata(2) }}
+      className="borda-luz entra group rounded-2xl overflow-hidden mb-6 flex flex-row"
+      style={{ border: "1px solid var(--border)", minHeight: isMobile ? undefined : 168, ...VIDRO_FOSCO, ...cascata(2), "--tema-cor": accentColor } as CSSProperties}
     >
       <div
         className="relative shrink-0 overflow-hidden border-r"

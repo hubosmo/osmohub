@@ -104,7 +104,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
     <Link
       href={destino}
       data-som="cartao"
-      className="group block rounded-xl border overflow-hidden no-underline transition-colors border-[var(--border)] hover:border-[var(--accent)]"
+      className="group block rounded-xl border overflow-hidden no-underline border-[var(--border)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5"
       style={VIDRO_FOSCO}
     >
       <div className="flex" style={{ minHeight: isMobile ? undefined : 168 }}>

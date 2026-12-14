@@ -11,10 +11,9 @@ export function CapaReflexo({ ordem = 0 }: { ordem?: number }) {
   return (
     <div
       aria-hidden
-      className="capa-reflexo pointer-events-none absolute inset-y-0 left-0 -translate-x-full skew-x-[-20deg] transition-transform duration-1000 ease-in-out group-hover:translate-x-[200%]"
+      className="capa-reflexo pointer-events-none absolute inset-y-0 left-0 -translate-x-full skew-x-[-20deg] transition-transform duration-700 ease-in-out group-hover:translate-x-[500%]"
       style={{
-        background: "linear-gradient(to right, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%)",
-        width: "60%",
+        width: "42%",
         animationDelay: `${atraso}ms`,
       }}
     />

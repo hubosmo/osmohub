@@ -49,7 +49,7 @@ export default async function CuestionarioPage({ params }: PageProps) {
               <Link
                 href={tema.path}
                 data-som="cartao"
-                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] px-4 py-3 no-underline transition-colors hover:border-[var(--accent)]"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] px-4 py-3 no-underline transition-transform duration-200 motion-safe:hover:-translate-y-0.5"
                 style={{ backgroundColor: "var(--bg-surface)" }}
               >
                 <span className="min-w-0">

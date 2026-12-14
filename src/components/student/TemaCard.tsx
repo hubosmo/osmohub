@@ -50,7 +50,7 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
     <Link
       href={href}
       data-som="cartao"
-      className="entra group flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--tema-cor)] transition-colors no-underline"
+      className="entra group flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl border border-[var(--border)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 no-underline"
       style={{ ...VIDRO_FOSCO, ...cascata(ordem), "--tema-cor": accentColor } as CSSProperties}
     >
       <span

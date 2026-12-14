@@ -97,7 +97,7 @@ function CuestionarioCard({ cuestionario, resumo, ordem }: { cuestionario: Cuest
     <Link
       href={`/cuestionarios/${cuestionario.id}`}
       data-som="cartao"
-      className="entra group flex overflow-hidden rounded-xl border border-[var(--border)] no-underline transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+      className="entra group flex overflow-hidden rounded-xl border border-[var(--border)] no-underline transition-all duration-150 hover:-translate-y-0.5"
       style={{ ...VIDRO_FOSCO, ...cascata(ordem) }}
     >
       <div className="relative flex w-24 shrink-0 items-end justify-center overflow-hidden">

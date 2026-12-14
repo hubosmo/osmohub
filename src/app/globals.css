@@ -558,12 +558,76 @@ html[data-splash="visto"] .osmo-splash {
 
 /* Reflexo das capas (CapaReflexo): em tela de toque não há hover, então ele passa sozinho uma vez ao carregar,
    um card depois do outro (o atraso vem inline). O hover do computador continua com a transição normal. */
+/* Mesmas cores da borda de luz, bem suaves. Os tons não mudam com o tema: a capa é a mesma nos dois */
+.capa-reflexo {
+  background: linear-gradient(to right,
+    transparent,
+    color-mix(in srgb, var(--tema-cor, var(--accent)) 11%, transparent) 25%,
+    rgb(167 139 250 / 0.11) 40%,
+    rgb(255 255 255 / 0.07) 50%,
+    rgb(125 211 252 / 0.11) 62%,
+    transparent);
+}
 @keyframes capa-reflexo-varrer {
   from { translate: -100% 0; }
-  to   { translate: 200% 0; }
+  to   { translate: 500% 0; }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
-  .capa-reflexo { animation: capa-reflexo-varrer 1.1s ease-in-out both; }
+  .capa-reflexo { animation: capa-reflexo-varrer 0.9s ease-in-out both; }
+}
+
+/* Contorno de luz dos cards: os clicáveis (data-som="cartao") e os que só têm um botão dentro (.borda-luz). No hover, as cores correm pelo contorno (sem mouse, uma vez só ao abrir a página); o reflexo passa só
+   sobre a imagem (CapaReflexo). Começa na cor de destaque (ou na da matéria, quando o card define --tema-cor) e passa para
+   o lilás e o azul gelo, os tons frios que o vidro fosco reflete */
+:root { --luz-lilas: rgb(167 139 250); --luz-gelo: rgb(125 211 252); --luz-brilho: white; }
+/* No tema claro os tons são mais fechados, e o brilho não pode ser branco, senão some no fundo */
+:root[data-theme="light"] { --luz-lilas: rgb(124 92 230); --luz-gelo: rgb(14 145 210); --luz-brilho: rgb(124 92 230); }
+:is([data-som="cartao"], .borda-luz) { position: relative; }
+:is([data-som="cartao"], .borda-luz)::after {
+  --luz-cor: var(--tema-cor, var(--accent));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  /* Quadro de 1px: a máscara recorta o miolo. O degradê tem o dobro da largura e repete, para correr sem emenda */
+  padding: 1px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--luz-cor) 40%, transparent),
+    color-mix(in srgb, var(--luz-lilas) 36%, transparent) 30%,
+    color-mix(in srgb, var(--luz-brilho) 40%, transparent) 45%,
+    color-mix(in srgb, var(--luz-gelo) 36%, transparent) 65%,
+    color-mix(in srgb, var(--luz-cor) 40%, transparent)) 0 0 / 200% 100%;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@keyframes luz-corre { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (hover: hover) {
+  /* A borda do próprio card some, senão as duas linhas juntas parecem uma borda grossa (!important: vem inline) */
+  :is([data-som="cartao"], .borda-luz):hover { border-color: transparent !important; }
+  :is([data-som="cartao"], .borda-luz):hover::after { opacity: 1; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is([data-som="cartao"], .borda-luz):hover::after { animation: luz-corre 1.8s linear infinite; }
+}
+:is([data-som="cartao"], .borda-luz):focus-visible::after { opacity: 1; background: var(--luz-cor); animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-som="cartao"], .borda-luz)::after { transition: opacity 0.12s ease; }
+}
+/* Sem mouse (celular e tablet): o contorno acende, corre uma vez e apaga, ao abrir a página, um card depois do outro */
+@keyframes luz-uma-vez {
+  from { opacity: 0; background-position: 200% 0; }
+  20%, 75% { opacity: 1; }
+  to { opacity: 0; background-position: 0 0; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  :is([data-som="cartao"], .borda-luz)::after {
+    animation: luz-uma-vez 1.8s ease-in-out both;
+    animation-delay: calc(450ms + min(var(--ordem, 0), 8) * 180ms);
+  }
 }
 
 /* Título no estilo das capas (TituloCapa): duas formas que se encaixam, uma vinda de cima e outra de baixo */
