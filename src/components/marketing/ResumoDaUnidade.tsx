@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from "react";
 import { BookOpen, ClipboardCheck, PlayCircle } from "lucide-react";
 import { EsferaDaMateria } from "@/components/student/EsferaDaMateria";
 import { SituacionProblema } from "@/components/student/SituacionProblema";
@@ -6,8 +7,10 @@ import { cascata } from "@/lib/motion";
 import { textoSemHtml } from "@/lib/utils";
 import type { UnidadeDaPortada } from "./montar-materias";
 
-// O miolo do popup: situação problema (como dentro da plataforma), o que há para estudar e as áreas
-export function ResumoDaUnidade({ unidade }: { unidade: UnidadeDaPortada }) {
+// O miolo do popup: situação problema (como dentro da plataforma), o que há para estudar e as áreas. No celular a
+// `capa` vem aqui, ao lado da situação, e sai quando o texto é aberto, para ele usar a largura toda
+export function ResumoDaUnidade({ unidade, capa }: { unidade: UnidadeDaPortada; capa?: ReactNode }) {
+  const [textoAberto, setTextoAberto] = useState(false);
   const { videos, artigos, questionarios } = unidade.conteudo;
   const itens = [
     { icone: PlayCircle, total: videos, nome: videos === 1 ? "video" : "videos" },
@@ -17,9 +20,16 @@ export function ResumoDaUnidade({ unidade }: { unidade: UnidadeDaPortada }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {unidade.situacao && (MARCA.recursos.situacaoProblema
-        ? <SituacionProblema texto={unidade.situacao} />
-        : <p className="entra text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{textoSemHtml(unidade.situacao)}</p>)}
+      <div className="flex gap-3">
+        {capa && !textoAberto && <div className={unidade.situacao ? "entra-lado mt-4 shrink-0" : "entra-lado mx-auto"}>{capa}</div>}
+        {unidade.situacao && (
+          <div className="flex min-w-0 flex-1 flex-col">
+            {MARCA.recursos.situacaoProblema
+              ? <SituacionProblema texto={unidade.situacao} compacto={Boolean(capa)} onAlternar={setTextoAberto} />
+              : <p className="entra text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{textoSemHtml(unidade.situacao)}</p>}
+          </div>
+        )}
+      </div>
 
       {itens.length > 0 && (
         <ul className="entra flex flex-wrap gap-x-4 gap-y-2" style={cascata(2)}>

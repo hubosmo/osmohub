@@ -43,11 +43,11 @@ export function Abertura() {
           {texto}
         </p>
 
-        <div className="entra flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row" style={cascata(6)}>
-          <Link href="/cadastro" className="btn-capa w-full rounded-xl px-8 py-3.5 text-center text-sm font-bold uppercase tracking-wide text-white sm:w-auto" style={{ backgroundColor: "var(--accent)" }}>
+        <div className="entra flex w-full items-center gap-1 sm:w-auto sm:gap-3" style={cascata(6)}>
+          <Link href="/cadastro" className="btn-capa flex-1 whitespace-nowrap rounded-xl px-4 py-3.5 text-center text-sm font-bold uppercase tracking-wide text-white sm:flex-none sm:px-8" style={{ backgroundColor: "var(--accent)" }}>
             Probá gratis
           </Link>
-          <Link href="/login" className="breadcrumb-link text-sm font-semibold">
+          <Link href="/login" className="breadcrumb-link shrink-0 whitespace-nowrap px-3 py-3 text-sm font-semibold sm:px-4">
             Ya tengo cuenta
           </Link>
         </div>

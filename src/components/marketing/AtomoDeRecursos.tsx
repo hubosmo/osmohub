@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 import type { Icon } from "@phosphor-icons/react";
 import { BookOpenTextIcon, DeviceMobileIcon, ExamIcon, FolderStarIcon, ImagesIcon, MonitorPlayIcon, NotebookIcon, TargetIcon } from "@phosphor-icons/react/dist/ssr";
 import { MARCA, type RecursoDoAtomo } from "@/lib/brand";
@@ -50,19 +50,22 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   const bolhas = useRef<(HTMLSpanElement | null)[]>([]);
   const orbitas = useRef<(SVGGElement | null)[]>([]);
   const tempo = useRef(TEMPO_INICIAL);
+  // Fora da tela o átomo para de girar e de avançar, para não gastar bateria
+  const quadroDoAtomo = useRef<HTMLDivElement>(null);
+  const naTela = useInView(quadroDoAtomo);
 
   useEffect(() => {
-    if (reduzir || sobre !== null) return;
+    if (reduzir || sobre !== null || !naTela) return;
     const espera = setTimeout(() => {
       setAtivo((i) => (i + 1) % recursos.length);
       setTocado(false);
     }, tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS);
     return () => clearTimeout(espera);
-  }, [ativo, tocado, sobre, reduzir, recursos.length]);
+  }, [ativo, tocado, sobre, reduzir, naTela, recursos.length]);
 
   // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro
   useEffect(() => {
-    if (reduzir) return;
+    if (reduzir || !naTela) return;
     let quadro = 0;
     let antes: number | null = null;
     const girar = (agora: number) => {
@@ -86,7 +89,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     };
     quadro = requestAnimationFrame(girar);
     return () => cancelAnimationFrame(quadro);
-  }, [ativo, sobre, reduzir, lugares, recursos]);
+  }, [ativo, sobre, reduzir, naTela, lugares, recursos]);
 
 
   function escolher(i: number) {
@@ -100,7 +103,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     // O popup fica fora da coluna: ela está deslocada (translate), e um elemento fixed ficaria preso dentro dela
     <>
       <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center md:-translate-y-12 2xl:max-w-[42rem]">
-        <div className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
+        <div ref={quadroDoAtomo} className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
           {/* Clarão atrás do átomo e poeira */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
           {POEIRA.map(([x, y, lado, desfoque]) => (

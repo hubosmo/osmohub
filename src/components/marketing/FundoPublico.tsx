@@ -10,7 +10,7 @@ export function FundoPublico() {
   return (
     <div
       aria-hidden="true"
-      className="fundo-publico pointer-events-none fixed -z-10"
+      className="fundo-publico fundo-desfocado pointer-events-none fixed -z-10"
       style={{
         "--fundo-escuro": url(fundoEscuro),
         "--fundo-escuro-mobile": url(fundoEscuroMobile),

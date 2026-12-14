@@ -22,6 +22,13 @@ export function DetalheDaUnidade({ escolhida, cor, aberto, onFechar }: { escolhi
     </Link>
   );
 
+  // No celular a capa é pequena e vai ao lado da situação problema
+  const capaNoCelular = celular && unidade ? (
+    <div className="aspect-[9/16] w-24 overflow-hidden rounded-xl">
+      <CapaDaUnidade unidade={unidade} cor={cor} />
+    </div>
+  ) : undefined;
+
   function fechar() {
     voltar();
     onFechar();
@@ -48,18 +55,23 @@ export function DetalheDaUnidade({ escolhida, cor, aberto, onFechar }: { escolhi
           </button>
 
           {/* O nome da matéria e o número da unidade já vêm na capa, então o texto fica com o espaço todo */}
-          <div className="flex shrink-0 flex-col items-center md:w-[18.25rem] md:items-stretch md:gap-3 md:py-5 md:pl-5">
-            <div ref={pousar} className="relative z-10 mt-4 aspect-[9/16] w-28 overflow-hidden rounded-2xl md:mt-0 md:w-full">
-              <CapaDaUnidade unidade={unidade} cor={cor} />
+          {!celular && (
+            <div className="flex w-[18.25rem] shrink-0 flex-col gap-3 py-5 pl-5">
+              <div ref={pousar} className="relative z-10 aspect-[9/16] w-full overflow-hidden rounded-2xl">
+                <CapaDaUnidade unidade={unidade} cor={cor} />
+              </div>
+              {botao}
             </div>
-            <div className="hidden md:block">{botao}</div>
-          </div>
+          )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 pt-1 md:pb-5 md:pt-9 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 pt-10 md:pb-5 md:pt-9 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
             {unidade.publicado ? (
-              <ResumoDaUnidade unidade={unidade} />
+              <ResumoDaUnidade unidade={unidade} capa={capaNoCelular} />
             ) : (
-              <p className="entra text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>Estamos preparando este contenido. Muy pronto vas a poder estudiarlo aquí.</p>
+              <div className="flex items-center gap-3">
+                {capaNoCelular && <div className="shrink-0">{capaNoCelular}</div>}
+                <p className="entra text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>Estamos preparando este contenido. Muy pronto vas a poder estudiarlo aquí.</p>
+              </div>
             )}
           </div>
 

@@ -16,6 +16,14 @@ interface NomeDoNivel {
   feminino: boolean;
 }
 
+// Um passo de «como se estuda» na página inicial. `captura` é a imagem da tela, em public/ (null = lugar reservado)
+export interface PassoDoMetodo {
+  id: "video" | "articulo" | "atlas" | "cuestionario";
+  acao: string;
+  texto: string;
+  captura: string | null;
+}
+
 // Recurso da plataforma desenhado como elétron na página inicial. `camada` 1 = órbita de dentro, 2 = de fora
 export interface RecursoDoAtomo {
   id: "video" | "articulo" | "atlas" | "cuestionario" | "practica" | "plan" | "cuaderno" | "celular";
@@ -74,6 +82,8 @@ export interface Marca {
     texto: string;
     atomo: RecursoDoAtomo[];
     aviso: string | null;
+    // Seção «como se estuda» (null = sem a seção)
+    metodo: { titulo: string; passos: PassoDoMetodo[] } | null;
     // Easter egg: popup aberto ao clicar no núcleo do átomo (null = núcleo só decorativo)
     segredo: {
       titulo: string;
@@ -137,6 +147,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       texto: "Videos, artículos interactivos y simulaciones para estudiar ciencias de la salud.",
       atomo: [],
       aviso: null,
+      metodo: null,
       segredo: null,
     },
     recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
@@ -189,6 +200,15 @@ const MARCAS: Record<MarcaId, Marca> = {
         { id: "celular", nivel: 2, rotulo: "Celular", nome: "En tu celular", texto: "Estudia desde el celular o la computadora, donde estés, con tu avance guardado." },
       ],
       aviso: "Curso independiente de preparación. No es un sitio oficial de la Universidad Nacional de Rosario.",
+      metodo: {
+        titulo: "así se estudia",
+        passos: [
+          { id: "video", acao: "Mirá el video", texto: "Cada tema explicado de forma simple, para entenderlo antes de memorizar.", captura: null },
+          { id: "articulo", acao: "Leé el artículo", texto: "El texto ordenado, con las tablas para repasar.", captura: null },
+          { id: "atlas", acao: "Explorá el atlas", texto: "Las imágenes de cada estructura para reconocerlas.", captura: null },
+          { id: "cuestionario", acao: "Ponete a prueba", texto: "Preguntas con explicación cuando te equivocás y tu mejor nota guardada.", captura: null },
+        ],
+      },
       segredo: {
         titulo: "por qué Oxígeno",
         elemento: { numero: 8, simbolo: "O", nome: "Oxígeno", massa: "15,999" },

@@ -35,7 +35,7 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
     <div className="relative flex min-h-screen overflow-hidden">
       {/* ── BACKGROUNDS ── */}
       {/* Mobile */}
-      <div className="absolute inset-0 lg:hidden" style={{ backgroundImage: bgMobile, backgroundSize: "cover", backgroundPosition: "center top" }} />
+      <div className="fundo-desfocado absolute lg:hidden" style={{ backgroundImage: bgMobile, backgroundSize: "cover", backgroundPosition: "center top" }} />
       {/* Com o véu na tela inteira este degradê somaria uma segunda camada e apagaria a imagem no celular */}
       {!login.veuTelaInteira && <div className="absolute inset-0 lg:hidden pointer-events-none" style={{
         background: isDark
@@ -43,7 +43,7 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
           : "linear-gradient(to bottom, rgba(230,240,255,0.35) 0%, rgba(230,240,255,0.60) 50%, rgba(230,240,255,0.78) 100%)",
       }} />}
       {/* Desktop */}
-      <div className="absolute inset-0 hidden lg:block" style={{ backgroundImage: bgDesktop, backgroundSize: "cover", backgroundPosition: "center" }} />
+      <div className="fundo-desfocado absolute hidden lg:block" style={{ backgroundImage: bgDesktop, backgroundSize: "cover", backgroundPosition: "center" }} />
       {login.veuTelaInteira && <div className="absolute inset-0 pointer-events-none" style={veuInteiro} />}
 
       {/* ── REFLEXO: faixa de luz em diagonal; desce ao abrir e alterna de posição a cada troca de tela ── */}

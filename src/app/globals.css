@@ -665,8 +665,10 @@ html[data-splash="visto"] .osmo-splash {
 }
 
 /* Fundo da página inicial (FundoPublico); as imagens vêm da marca, em variáveis */
-/* Desfoque leve; o elemento é maior que a tela para as bordas não ficarem esmaecidas */
-.fundo-publico { background: var(--fundo-escuro) center / cover no-repeat; filter: blur(4px); inset: -16px; }
+/* Desfoque leve da arte, na página inicial e nas telas de login; o elemento é maior que a tela para as bordas não
+   ficarem esmaecidas */
+.fundo-desfocado { filter: blur(4px); inset: -16px; }
+.fundo-publico { background: var(--fundo-escuro) center / cover no-repeat; }
 :root[data-theme="light"] .fundo-publico { background-image: var(--fundo-claro); }
 @media (max-width: 767px) {
   .fundo-publico { background-image: var(--fundo-escuro-mobile); }
@@ -738,8 +740,9 @@ html[data-splash="visto"] .osmo-splash {
   .titulo-capa-baixo { animation: titulo-capa-sobe 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards; }
 }
 
-/* Numa seção que ainda não apareceu (RevelarAoRolar), o título espera: tirar a animação faz ela rodar na chegada */
-.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo) { animation: none; }
+/* Numa seção que ainda não apareceu (RevelarAoRolar), o título e os cartões esperam: tirar a animação faz ela rodar
+   na chegada */
+.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo, .entra) { animation: none; }
 
 /* UPs em formato stories (DisciplinasStories): no celular, duas fileiras que deslizam para o lado;
    do tablet em diante, grade de até 4 por linha. */
@@ -797,6 +800,8 @@ html[data-splash="visto"] .osmo-splash {
     no-repeat 0 88% / 100% 0.22em;
 }
 @keyframes entra { from { opacity: 0; translate: 0 14px; } }
+/* Dois cartões lado a lado que se encontram: cada um diz de que lado vem em --de */
+@keyframes entra-lado { from { opacity: 0; translate: var(--de, -24px) 0; } }
 @keyframes marca-desenha { from { background-size: 0% 0.22em; } }
 @keyframes barra-enche { from { width: 0; } }
 @keyframes marca-texto { from { background-size: 0% 100%; } }
@@ -806,6 +811,7 @@ html[data-splash="visto"] .osmo-splash {
 @media (prefers-reduced-motion: no-preference) {
   /* Cascata: cada bloco define --ordem */
   .entra { animation: entra 0.4s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--ordem, 0) * 60ms) backwards; }
+  .entra-lado { animation: entra-lado 0.45s cubic-bezier(0.23, 1, 0.32, 1) 0.18s backwards; }
   .marca-nome  { animation: marca-desenha 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
   .barra-enche { animation: barra-enche 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
   .selo-salta  { animation: selo-salta 0.45s cubic-bezier(0.23, 1, 0.32, 1) 0.8s backwards; }

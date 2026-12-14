@@ -30,7 +30,7 @@ export function LegendaDoRecurso({ recursos, ativo, duracaoMs, tocado, pausado, 
 
       <div className="flex justify-center">
         {recursos.map((recurso, i) => (
-          <button key={recurso.id} type="button" onClick={() => onEscolher(i)} aria-label={recurso.nome} aria-current={i === ativo} className="flex h-7 items-center px-1">
+          <button key={recurso.id} type="button" onClick={() => onEscolher(i)} aria-label={recurso.nome} aria-current={i === ativo} className="-my-1.5 flex h-10 items-center px-2 md:my-0 md:h-7 md:px-1">
             <span className={`block h-1.5 overflow-hidden rounded-full transition-[width] duration-300 ${i === ativo ? "w-7" : "w-1.5"}`} style={{ backgroundColor: "color-mix(in srgb, var(--text-primary) 28%, transparent)" }}>
               {i === ativo && (
                 <span key={`${tocado}-${pausado}`} className="atomo-tempo block h-full origin-left rounded-full" style={{ backgroundColor: "var(--accent)", animationDuration: `${duracaoMs}ms`, animationPlayState: pausado ? "paused" : "running" }} />
