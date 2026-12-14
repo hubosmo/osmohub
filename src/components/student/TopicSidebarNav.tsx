@@ -105,10 +105,10 @@ export function TopicSidebarNav({ sections }: Props) {
             fontWeight: isActive(s.id) ? 600 : 400,
           }}
         >
-          <span style={{ color: isActive(s.id) ? "var(--accent)" : "var(--text-muted)" }}>
+          <span className="shrink-0" style={{ color: isActive(s.id) ? "var(--accent)" : "var(--text-muted)" }}>
             {s.icon}
           </span>
-          {s.label}
+          <span className="min-w-0 truncate">{s.label}</span>
           {s.done && <Check className="h-3.5 w-3.5 ml-auto shrink-0" style={{ color: "var(--success)" }} aria-label="Completado" />}
         </button>
       ))}
@@ -131,7 +131,7 @@ export function TopicSidebarNav({ sections }: Props) {
           className="h-4 w-4 shrink-0"
           style={{ color: isActive("continua") ? "var(--accent)" : "var(--text-muted)" }}
         />
-        Continúa tu aprendizaje
+        <span className="min-w-0 truncate">Continúa tu aprendizaje</span>
       </button>
     </div>
   );

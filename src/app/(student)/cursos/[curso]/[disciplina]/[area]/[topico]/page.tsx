@@ -122,7 +122,7 @@ export default async function TopicoPage({ params }: PageProps) {
 
         {/* Sidebar esquerda — sticky abaixo do breadcrumb (48px) */}
         <aside
-          className="hidden lg:flex flex-col shrink-0 w-52 sticky self-start py-8 pr-6 gap-0.5"
+          className="hidden lg:flex flex-col shrink-0 w-60 sticky self-start py-8 pr-4 gap-0.5"
           style={{ top: 48 }}
         >
           <TopicSidebarNav sections={sections} />
