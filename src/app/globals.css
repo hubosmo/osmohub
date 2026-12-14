@@ -558,19 +558,26 @@ html[data-splash="visto"] .osmo-splash {
 
 /* Reflexo das capas (CapaReflexo): em tela de toque não há hover, então ele passa sozinho uma vez ao carregar,
    um card depois do outro (o atraso vem inline). O hover do computador continua com a transição normal. */
-/* Mesmas cores da borda de luz, bem suaves. Os tons não mudam com o tema: a capa é a mesma nos dois */
+/* Mesmas cores da borda de luz, bem suaves. O degradê tem o dobro da largura da faixa e desliza enquanto ela passa: o
+   vermelho (ou a cor da matéria) começa atrás e termina na frente, e os tons claros ficam para trás, o que dá a sensação
+   de movimento. A máscara esfuma as pontas. Os tons não mudam com o tema: a capa é a mesma nos dois */
 .capa-reflexo {
+  --reflexo-cor: color-mix(in srgb, var(--tema-cor, var(--accent)) 9%, transparent);
   background: linear-gradient(to right,
-    transparent,
-    color-mix(in srgb, var(--tema-cor, var(--accent)) 11%, transparent) 25%,
-    rgb(167 139 250 / 0.11) 40%,
-    rgb(255 255 255 / 0.07) 50%,
-    rgb(125 211 252 / 0.11) 62%,
-    transparent);
+    var(--reflexo-cor) 17%,
+    rgb(167 139 250 / 0.11) 28%,
+    rgb(255 255 255 / 0.09) 39%,
+    rgb(125 211 252 / 0.13) 50%,
+    rgb(255 255 255 / 0.09) 61%,
+    rgb(167 139 250 / 0.11) 72%,
+    var(--reflexo-cor) 83%) 0 0 / 200% 100%;
+  mask-image: linear-gradient(to right, transparent, black 28%, black 72%, transparent);
+  transition-property: translate, background-position;
 }
+.group:hover .capa-reflexo { background-position: 100% 0; }
 @keyframes capa-reflexo-varrer {
-  from { translate: -100% 0; }
-  to   { translate: 500% 0; }
+  from { translate: -100% 0; background-position: 0 0; }
+  to   { translate: 500% 0; background-position: 100% 0; }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   .capa-reflexo { animation: capa-reflexo-varrer 0.9s ease-in-out both; }
@@ -707,13 +714,12 @@ html[data-splash="visto"] .osmo-splash {
    (o hover continua funcionando). Com "reduzir movimento" ligado nada anima. */
 .busca-campo {
   border: 1px solid var(--border);
-  transition: border-color 0.2s, box-shadow 0.2s, translate 0.2s;
+  transition: border-color 0.2s, translate 0.2s;
 }
-/* Selecionado: o mesmo contorno de luz dos cards, com um halo suave no lugar da borda vermelha cheia */
+/* Selecionado: o mesmo contorno de luz dos cards, no lugar da borda vermelha cheia */
 .busca-campo:focus-within,
 .busca-campo[data-aberto="true"] {
   border-color: transparent;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-lilas) 14%, transparent);
 }
 .busca-campo:focus-within::after,
 .busca-campo[data-aberto="true"]::after { opacity: 1; }
