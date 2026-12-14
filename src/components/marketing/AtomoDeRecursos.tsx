@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { Icon } from "@phosphor-icons/react";
 import { BookOpenTextIcon, DeviceMobileIcon, ExamIcon, FolderStarIcon, ImagesIcon, MonitorPlayIcon, NotebookIcon, TargetIcon } from "@phosphor-icons/react/dist/ssr";
-import type { RecursoDoAtomo } from "@/lib/brand";
+import { MARCA, type RecursoDoAtomo } from "@/lib/brand";
 import { NIVEIS, TEMPO_INICIAL, anelDoNivel, caminhoDoAnel, estiloDaBolha, opacidadeDoNome } from "./atomo-geometria";
 import { NucleoDoAtomo } from "./NucleoDoAtomo";
+import { SegredoDoNucleo } from "./SegredoDoNucleo";
 import { OrbitasDoAtomo } from "./OrbitasDoAtomo";
 import { LegendaDoRecurso } from "./LegendaDoRecurso";
 import { EsferaDoRecurso } from "./EsferaDoRecurso";
@@ -33,6 +34,9 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   const [sobre, setSobre] = useState<number | null>(null);
   // Depois do primeiro clique o convite da legenda some
   const [descobriu, setDescobriu] = useState(false);
+  // Easter egg do núcleo: de onde o popup sai, e se está aberto
+  const [origem, setOrigem] = useState<{ x: number; y: number } | null>(null);
+  const [segredoAberto, setSegredoAberto] = useState(false);
   const reduzir = useReducedMotion();
   // Onde cada recurso fica: o nível (vem da marca) e a vez dele entre os do mesmo nível
   const lugares = useMemo(
@@ -93,50 +97,57 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
 
   // Um pouco acima do centro e com a legenda encostada no quadro: os elétrons já deixam folga embaixo
   return (
-    <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center md:-translate-y-12 2xl:max-w-[42rem]">
-      <div className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
-        {/* Clarão atrás do átomo e poeira */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
-        {POEIRA.map(([x, y, lado, desfoque]) => (
-          <span key={`${x}-${y}`} aria-hidden="true" className="pointer-events-none absolute rounded-full" style={{ left: `${x}%`, top: `${y}%`, width: lado, height: lado, filter: `blur(${desfoque}px)`, backgroundColor: "color-mix(in srgb, var(--accent) 65%, transparent)", boxShadow: "0 0 10px var(--accent)" }} />
-        ))}
+    // O popup fica fora da coluna: ela está deslocada (translate), e um elemento fixed ficaria preso dentro dela
+    <>
+      <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center md:-translate-y-12 2xl:max-w-[42rem]">
+        <div className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
+          {/* Clarão atrás do átomo e poeira */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
+          {POEIRA.map(([x, y, lado, desfoque]) => (
+            <span key={`${x}-${y}`} aria-hidden="true" className="pointer-events-none absolute rounded-full" style={{ left: `${x}%`, top: `${y}%`, width: lado, height: lado, filter: `blur(${desfoque}px)`, backgroundColor: "color-mix(in srgb, var(--accent) 65%, transparent)", boxShadow: "0 0 10px var(--accent)" }} />
+          ))}
 
-        <OrbitasDoAtomo metade="atras" grupos={orbitas} />
+          <OrbitasDoAtomo metade="atras" grupos={orbitas} />
 
-        <NucleoDoAtomo />
-        <OrbitasDoAtomo metade="frente" grupos={orbitas} />
+          <NucleoDoAtomo
+            rotulo={MARCA.portada.segredo?.titulo}
+            onAbrir={MARCA.portada.segredo ? (centro) => { setOrigem(centro); setSegredoAberto(true); } : undefined}
+          />
+          <OrbitasDoAtomo metade="frente" grupos={orbitas} />
 
-        {/* Bolhas no mesmo desenho das bolhas de matéria (BolhasDeMateria) */}
-        {recursos.map((recurso, i) => {
-          const escolhido = i === ativo;
-          return (
-            <span key={recurso.id} ref={(el) => { bolhas.current[i] = el; }} className="absolute left-1/2 top-1/2 h-[max(12cqw,2.75rem)] w-[max(12cqw,2.75rem)]" style={estiloDaBolha(lugares[i], TEMPO_INICIAL, false)}>
-              <button
-                type="button"
-                onClick={() => escolher(i)}
-                onPointerEnter={(e) => { if (e.pointerType === "mouse") setSobre(i); }}
-                onPointerLeave={() => setSobre(null)}
-                aria-pressed={escolhido}
-                aria-label={recurso.nome}
-                className="group/bolha block h-full w-full cursor-pointer rounded-full"
-              >
-                {/* key: ao ser escolhida, a bolha estoura de novo */}
-                {/* No hover ela cresce e ganha o anel branco, um anúncio da aparência de escolhida */}
-                <span className="block h-full w-full rounded-full transition-[scale,box-shadow] duration-200 group-hover/bolha:scale-[1.18] group-hover/bolha:[box-shadow:0_0_0_3px_white,0_0_26px_white]">
-                  <span key={String(escolhido)} className="bolha-estoura block h-full w-full rounded-full group-hover/bolha:brightness-110">
-                    <EsferaDoRecurso icone={ICONES[recurso.id]} destacada={escolhido} className="h-full w-full" />
+          {/* Bolhas no mesmo desenho das bolhas de matéria (BolhasDeMateria) */}
+          {recursos.map((recurso, i) => {
+            const escolhido = i === ativo;
+            return (
+              <span key={recurso.id} ref={(el) => { bolhas.current[i] = el; }} className="absolute left-1/2 top-1/2 h-[max(12cqw,2.75rem)] w-[max(12cqw,2.75rem)]" style={estiloDaBolha(lugares[i], TEMPO_INICIAL, false)}>
+                <button
+                  type="button"
+                  onClick={() => escolher(i)}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") setSobre(i); }}
+                  onPointerLeave={() => setSobre(null)}
+                  aria-pressed={escolhido}
+                  aria-label={recurso.nome}
+                  className="group/bolha block h-full w-full cursor-pointer rounded-full"
+                >
+                  {/* key: ao ser escolhida, a bolha estoura de novo */}
+                  {/* No hover ela cresce e ganha o anel branco, um anúncio da aparência de escolhida */}
+                  <span className="block h-full w-full rounded-full transition-[scale,box-shadow] duration-200 group-hover/bolha:scale-[1.18] group-hover/bolha:[box-shadow:0_0_0_3px_white,0_0_26px_white]">
+                    <span key={String(escolhido)} className="bolha-estoura block h-full w-full rounded-full group-hover/bolha:brightness-110">
+                      <EsferaDoRecurso icone={ICONES[recurso.id]} destacada={escolhido} className="h-full w-full" />
+                    </span>
                   </span>
-                </span>
-                <span data-nome className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap transition-[scale] duration-200 group-hover/bolha:scale-125 text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)", opacity: opacidadeDoNome(lugares[i], TEMPO_INICIAL, escolhido, recurso.rotulo.length) }} aria-hidden="true">
-                  {recurso.rotulo}
-                </span>
-              </button>
-            </span>
-          );
-        })}
-      </div>
+                  <span data-nome className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap transition-[scale] duration-200 group-hover/bolha:scale-125 text-[max(2.3cqw,0.625rem)] font-bold" style={{ color: "var(--text-primary)", textShadow: "0 0 6px var(--bg-base), 0 0 3px var(--bg-base)", opacity: opacidadeDoNome(lugares[i], TEMPO_INICIAL, escolhido, recurso.rotulo.length) }} aria-hidden="true">
+                    {recurso.rotulo}
+                  </span>
+                </button>
+              </span>
+            );
+          })}
+        </div>
 
-      <LegendaDoRecurso recursos={recursos} ativo={ativo} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} pausado={sobre !== null} convidar={!descobriu} onEscolher={escolher} />
-    </div>
+        <LegendaDoRecurso recursos={recursos} ativo={ativo} duracaoMs={tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS} tocado={tocado} pausado={sobre !== null} convidar={!descobriu} onEscolher={escolher} />
+      </div>
+      <SegredoDoNucleo aberto={segredoAberto} origem={origem} onFechar={() => setSegredoAberto(false)} />
+    </>
   );
 }

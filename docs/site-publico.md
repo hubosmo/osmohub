@@ -46,8 +46,8 @@ Os textos são rascunhos em espanhol, para ajustar.
 
 | # | Bloco | Para que serve | Conteúdo |
 |---|---|---|---|
-| 1 | Barra | Acesso | Logo, «Contenido», «Precios», «Preguntas», «Ingresar», «Empezar» |
-| 2 | Abertura | Entender em 5 segundos | «Medicina UNR, UP por UP.» / Disciplinas e ano sob o título, na fonte das capas e grifadas (não usar etiqueta em pílula), «Deja de juntar apuntes sueltos. Cada situación problema explicada, ordenada y lista para practicar.», botão «Empezar gratis», frase de um aluno e, ao lado, o átomo com oito recursos, os elétrons do oxigênio (Videos, Cuaderno del alumno, Artículos, Atlas, Cuestionarios, Práctica, Mi plan, En tu celular): bolhas em dois níveis como no átomo real (2 elétrons no de dentro, Videos e Cuestionarios, e 6 no de fora), em anéis cujo plano muda de inclinação e abre e fecha e uma legenda sem caixa, com o elétron escolhido em branco (ícone vermelho) e um reflexo, e um ponto por recurso (o atual enche até a próxima troca) |
+| 1 | Barra | Acesso | Logo, «Contenido», «Precios», «Preguntas», «Ingresar», «Probá gratis» |
+| 2 | Abertura | Entender em 5 segundos | «Medicina UNR, UP por UP.» / Disciplinas e ano sob o título, na fonte das capas e grifadas (não usar etiqueta em pílula), «Deja de juntar apuntes sueltos. Cada situación problema explicada, ordenada y lista para practicar.», botão «Probá gratis», frase de um aluno e, ao lado, o átomo com oito recursos, os elétrons do oxigênio (Videos, Cuaderno del alumno, Artículos, Atlas, Cuestionarios, Práctica, Mi plan, En tu celular): bolhas em dois níveis como no átomo real (2 elétrons no de dentro, Videos e Cuestionarios, e 6 no de fora), em anéis cujo plano muda de inclinação e abre e fecha e uma legenda sem caixa, com o elétron escolhido em branco (ícone vermelho) e um reflexo, e um ponto por recurso (o atual enche até a próxima troca) |
 | 3 | O problema | Identificação | «Apuntes sueltos, videos por todos lados y no saber qué entra.» |
 | 4 | Como se estuda | Mostrar o método | Quatro passos de um tema real: mira el video explicativo (didático, não interativo) → lee el artículo → explora el atlas → ponte a prueba. Uma captura por passo |
 | 5 | Por dentro | Prova concreta | Situación problema da UP, questionário com nota em bolha de O₂, «Arma tu práctica», Mi plan, progresso, uso no celular |
@@ -64,6 +64,8 @@ Os textos são rascunhos em espanhol, para ajustar.
 - Não anunciar o que não existe (hoje: simulaciones e Atlas 3D).
 - Deixar claro que a Oxígeno é um curso independente, **não oficial da UNR**.
 - Sem números de alunos ou de aprovação que não se possam comprovar.
+
+**Easter egg:** clicar no «O₂» do átomo abre um popup que apresenta a plataforma como um elemento da tabela periódica (número 8, como os 8 recursos do átomo), com o quadro virando na entrada (texto em `lib/brand.ts`, `portada.segredo`).
 
 ## 5. Identidade visual
 

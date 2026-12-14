@@ -852,6 +852,25 @@ html[data-splash="visto"] .osmo-splash {
   .btn-capa:active:not(:disabled) { translate: 0 1px; scale: 0.98; }
 }
 
+/* Easter egg do núcleo do átomo: ele inspira e solta bolhas antes de abrir o popup */
+@keyframes nucleo-inspira { 45% { scale: 0.8; } 75% { scale: 1.14; } }
+@keyframes nucleo-bolha {
+  from { translate: -50% -50%; scale: 0.4; opacity: 1; }
+  to   { translate: calc(-50% + var(--x)) calc(-50% + var(--y)); scale: 1; opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nucleo-inspira { animation: nucleo-inspira 0.45s ease-in-out; }
+  .nucleo-bolha { animation: nucleo-bolha 0.7s cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+
+/* Popup do segredo: o quadro do elemento chega virando e bolhas sobem ao fundo */
+@keyframes carta-vira { from { transform: rotateY(-540deg) scale(0.6); } to { transform: rotateY(0deg) scale(1); } }
+@keyframes segredo-bolha { 0% { translate: 0 20px; opacity: 0; } 15% { opacity: 1; } 100% { translate: 0 -430px; opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .carta-vira { animation: carta-vira 1.1s cubic-bezier(0.23, 1, 0.32, 1) 0.2s backwards; }
+  .segredo-bolha { animation-name: segredo-bolha; animation-timing-function: linear; animation-iteration-count: infinite; }
+}
+
 /* Menus e campos de busca em pílula (Oxígeno), como os botões. A barrinha lateral do item ativo não cabe na pílula. */
 :root[data-brand="oxigeno"] .canto-pilula { border-radius: 9999px !important; }
 :root[data-brand="oxigeno"] .traco-lateral { display: none; }

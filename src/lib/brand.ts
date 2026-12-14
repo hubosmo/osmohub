@@ -74,6 +74,16 @@ export interface Marca {
     texto: string;
     atomo: RecursoDoAtomo[];
     aviso: string | null;
+    // Easter egg: popup aberto ao clicar no núcleo do átomo (null = núcleo só decorativo)
+    segredo: {
+      titulo: string;
+      elemento: { numero: number; simbolo: string; nome: string; massa: string };
+      frase: string;
+      intro: string;
+      beneficios: { icone: "video" | "cuestionario" | "plan"; nome: string; texto: string }[];
+      fecho: string;
+      aviso: string;
+    } | null;
   };
   recursos: {
     // A cor de destaque de toda a interface muda para a cor do curso aberto (na Oxígeno, cada disciplina tem a sua)
@@ -127,6 +137,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       texto: "Videos, artículos interactivos y simulaciones para estudiar ciencias de la salud.",
       atomo: [],
       aviso: null,
+      segredo: null,
     },
     recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
   },
@@ -178,6 +189,19 @@ const MARCAS: Record<MarcaId, Marca> = {
         { id: "celular", nivel: 2, rotulo: "Celular", nome: "En tu celular", texto: "Estudia desde el celular o la computadora, donde estés, con tu avance guardado." },
       ],
       aviso: "Curso independiente de preparación. No es un sitio oficial de la Universidad Nacional de Rosario.",
+      segredo: {
+        titulo: "por qué Oxígeno",
+        elemento: { numero: 8, simbolo: "O", nome: "Oxígeno", massa: "15,999" },
+        frase: "Sin aire no se sigue. En la carrera tampoco.",
+        intro: "Oxígeno es un curso online para 1er año de Medicina UNR.",
+        beneficios: [
+          { icone: "video", nome: "Entendé", texto: "Videos que explican cada tema de forma simple." },
+          { icone: "cuestionario", nome: "Practicá", texto: "Cuestionarios que te explican en qué te equivocaste." },
+          { icone: "plan", nome: "Organizate", texto: "Todo UP por UP, según tu Cuaderno del Alumno." },
+        ],
+        fecho: "Dejá de juntar apuntes sueltos.",
+        aviso: "Curso independiente. No es un sitio oficial de la UNR.",
+      },
     },
     recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true },
   },

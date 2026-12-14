@@ -45,7 +45,7 @@ export function Abertura() {
 
         <div className="entra flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row" style={cascata(6)}>
           <Link href="/cadastro" className="btn-capa w-full rounded-xl px-8 py-3.5 text-center text-sm font-bold uppercase tracking-wide text-white sm:w-auto" style={{ backgroundColor: "var(--accent)" }}>
-            Empezar gratis
+            Probá gratis
           </Link>
           <Link href="/login" className="breadcrumb-link text-sm font-semibold">
             Ya tengo cuenta

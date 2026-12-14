@@ -21,7 +21,7 @@ export function BarraPublica() {
             Ingresar
           </Link>
           <Link href="/cadastro" className="btn-capa hidden rounded-lg px-4 py-2 text-sm font-semibold text-white sm:inline-block" style={{ backgroundColor: "var(--accent)" }}>
-            Empezar
+            Probá gratis
           </Link>
         </nav>
       </div>
