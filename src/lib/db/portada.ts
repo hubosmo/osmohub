@@ -1,16 +1,20 @@
+import { cache } from "react";
 import { prisma } from "./prisma";
 
 // Conteúdo da página pública: disciplinas publicadas e todas as unidades cadastradas nelas. Das que ainda não estão
-// publicadas só o nome e a capa chegam ao visitante (ver components/marketing/montar-materias)
-export function getConteudoPublico() {
-  return prisma.curso.findMany({
+// publicadas só o nome e a capa chegam ao visitante (ver components/marketing/montar-materias).
+// `cache`: duas seções da página leem isto na mesma requisição
+export const getConteudoPublico = cache(() =>
+  prisma.curso.findMany({
     where: { publicado: true },
     orderBy: { ordem: "asc" },
     select: {
       nome: true,
       cor_destaque: true,
+      capa_url: true,
+      capa_url_light: true,
       disciplinas: {
-        orderBy: { ordem: "asc" },
+        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         select: {
           id: true,
           nome: true,
@@ -44,8 +48,8 @@ export function getConteudoPublico() {
         },
       },
     },
-  });
-}
+  }),
+);
 
 export type CursoPublico = Awaited<ReturnType<typeof getConteudoPublico>>[number];
 export type UnidadePublica = CursoPublico["disciplinas"][number];

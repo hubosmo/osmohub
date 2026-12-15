@@ -12,7 +12,7 @@ export function getCursoAdmin(id: string) {
     where: { id },
     include: {
       disciplinas: {
-        orderBy: { ordem: "asc" },
+        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         include: { _count: { select: { areas: true } } },
       },
     },
@@ -99,7 +99,7 @@ export function getFullTreeAdmin() {
     select: {
       id: true, nome: true, icone: true, publicado: true,
       disciplinas: {
-        orderBy: { ordem: "asc" },
+        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         select: {
           id: true, nome: true, icone: true, publicado: true,
           areas: {

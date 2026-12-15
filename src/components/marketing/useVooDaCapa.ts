@@ -4,7 +4,7 @@ import { useReducedMotion } from "framer-motion";
 const SUAVE = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 // O transform que leva o elemento, do lugar onde está, até o retângulo `alvo`
-function ate(el: HTMLElement, alvo: DOMRect) {
+export function ate(el: HTMLElement, alvo: DOMRect) {
   const aqui = el.getBoundingClientRect();
   const x = alvo.left + alvo.width / 2 - (aqui.left + aqui.width / 2);
   const y = alvo.top + alvo.height / 2 - (aqui.top + aqui.height / 2);

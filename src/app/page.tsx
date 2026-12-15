@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { BarraPublica } from "@/components/marketing/BarraPublica";
 import { Abertura } from "@/components/marketing/Abertura";
+import { SecaoPrecos } from "@/components/marketing/SecaoPrecos";
 import { SecaoMetodo } from "@/components/marketing/SecaoMetodo";
 import { SecaoConteudo } from "@/components/marketing/SecaoConteudo";
 import { FundoPublico } from "@/components/marketing/FundoPublico";
@@ -23,6 +24,7 @@ export default async function HomePage() {
         </div>
         <SecaoConteudo />
         <SecaoMetodo />
+        <SecaoPrecos />
       </main>
       {MARCA.portada.aviso && (
         <footer className="border-t border-[var(--border)] px-4 py-5 text-center text-xs" style={{ ...VIDRO_FOSCO, color: "var(--text-secondary)" }}>

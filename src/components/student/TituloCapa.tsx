@@ -12,7 +12,7 @@ function partirNome(nome: string): [string, string] {
   return [palavras.slice(0, -noFim).join(" "), palavras.slice(-noFim).join(" ")];
 }
 
-export function TituloCapa({ nome, className = "", como: Titulo = "h1" }: { nome: string; className?: string; como?: "h1" | "h2" }) {
+export function TituloCapa({ nome, className = "", como: Titulo = "h1" }: { nome: string; className?: string; como?: "h1" | "h2" | "span" }) {
   const [cima, baixo] = partirNome(nome);
   return (
     <Titulo className={`titulo-capa ${fonteCapa.className} ${className}`}>

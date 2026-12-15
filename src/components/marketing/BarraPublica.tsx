@@ -16,6 +16,11 @@ export function BarraPublica() {
               Contenido
             </a>
           )}
+          {MARCA.portada.precos && (
+            <a href="#precios" className="canto-pilula hidden rounded-lg px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-70 sm:inline-block" style={{ color: "var(--text-primary)" }}>
+              Precios
+            </a>
+          )}
           <ThemeToggle />
           <Link href="/login" className="canto-pilula rounded-lg px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-70" style={{ color: "var(--text-primary)" }}>
             Ingresar

@@ -11,7 +11,7 @@ export function getNavData() {
       nome: true,
       disciplinas: {
         where: { publicado: true },
-        orderBy: { ordem: "asc" },
+        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         select: {
           id: true,
           slug: true,
@@ -49,7 +49,7 @@ export function getDashboardCursos() {
 export function getDashboardData() {
   return prisma.disciplina.findMany({
     where: { publicado: true },
-    orderBy: { ordem: "asc" },
+    orderBy: [{ ordem: "asc" }, { nome: "asc" }],
     select: {
       id: true,
       slug: true,
@@ -79,7 +79,7 @@ export function listarCursos() {
     include: {
       disciplinas: {
         where: { publicado: true },
-        orderBy: { ordem: "asc" },
+        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         select: {
           id: true,
           slug: true,
@@ -155,7 +155,7 @@ export function getCursoPorSlug(slug: string) {
       exibicao_disciplinas: true,
       disciplinas: {
         where: { publicado: true },
-        orderBy: { ordem: "asc" },
+        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         select: {
           id: true,
           slug: true,

@@ -28,6 +28,10 @@ function revalidate() {
   revalidatePath("/cursos", "layout");
 }
 
+// Item novo entra no fim da lista (o padrão do banco é 0, o que o punha no começo ou em posição ao acaso)
+const depoisDe = (maior: { _max: { ordem: number | null } }) => (maior._max.ordem ?? -1) + 1;
+const MAIOR = { _max: { ordem: true } } as const;
+
 // ─── REORDENAÇÃO ───────────────────────────────────────
 
 export async function reordenarItens(
@@ -52,7 +56,7 @@ export async function criarCursoContent(formData: FormData) {
   await requireAdmin();
   const nome = s(formData.get("nome"));
   if (!nome) return;
-  const c = await prisma.curso.create({ data: { nome, slug: toSlug(nome) } });
+  const c = await prisma.curso.create({ data: { nome, slug: toSlug(nome), ordem: depoisDe(await prisma.curso.aggregate(MAIOR)) } });
   redirect(`/admin/content?curso=${c.id}`);
 }
 
@@ -82,7 +86,7 @@ export async function criarDisciplinaContent(cursoId: string, formData: FormData
   const nome = s(formData.get("nome"));
   if (!nome) return;
   const d = await prisma.disciplina.create({
-    data: { nome, slug: toSlug(nome), curso_id: cursoId },
+    data: { nome, slug: toSlug(nome), curso_id: cursoId, ordem: depoisDe(await prisma.disciplina.aggregate({ where: { curso_id: cursoId }, ...MAIOR })) },
   });
   redirect(`/admin/content?disciplina=${d.id}`);
 }
@@ -112,7 +116,7 @@ export async function criarAreaContent(disciplinaId: string, formData: FormData)
   const nome = s(formData.get("nome"));
   if (!nome) return;
   const a = await prisma.area.create({
-    data: { nome, slug: toSlug(nome), disciplina_id: disciplinaId },
+    data: { nome, slug: toSlug(nome), disciplina_id: disciplinaId, ordem: depoisDe(await prisma.area.aggregate({ where: { disciplina_id: disciplinaId }, ...MAIOR })) },
   });
   redirect(`/admin/content?area=${a.id}`);
 }
@@ -146,6 +150,7 @@ export async function criarTopicoContent(areaId: string, formData: FormData) {
       titulo,
       slug: toSlug(titulo),
       area_id: areaId,
+      ordem: depoisDe(await prisma.topico.aggregate({ where: { area_id: areaId }, ...MAIOR })),
       objetivo: s(formData.get("objetivo")) || null,
     },
   });

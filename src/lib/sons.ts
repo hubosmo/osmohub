@@ -1,7 +1,7 @@
 // Sons do sistema, gerados por código (Web Audio): sem arquivos para baixar nem licença. Só no navegador.
 export const CHAVE_SOM = "osmo_som"; // "off" desliga; qualquer outro valor (ou nenhum) deixa ligado
 
-export type Som = "clique" | "cartao" | "selecao" | "certo" | "errado" | "salvo" | "concluido" | "aprovado" | "transicao";
+export type Som = "clique" | "cartao" | "selecao" | "certo" | "errado" | "salvo" | "concluido" | "aprovado" | "premio" | "transicao";
 
 // inicio e duracao em segundos; ate = frequência final, para a nota deslizar
 type Nota = { freq: number; inicio: number; duracao: number; volume: number; tipo?: OscillatorType; ate?: number };
@@ -20,6 +20,14 @@ const SONS: Record<Exclude<Som, "transicao">, Nota[]> = {
   errado: [{ freq: 220, ate: 110, inicio: 0, duracao: 0.4, volume: 0.18, tipo: "sawtooth" }],
   salvo: [{ freq: 520, ate: 880, inicio: 0, duracao: 0.14, volume: 0.12 }],
   concluido: [523.25, 659.25, 783.99, 1046.5].map((f, i) => nota(f, i * 0.1, i === 3 ? 0.6 : 0.25, 0.18, "triangle")),
+  // Formou um O₂ no carrinho: pulsos cada vez mais fortes e agudos enquanto o carrinho treme e, no ápice (1,1 s),
+  // duas «moedas» e um brilho subindo
+  premio: [
+    ...Array.from({ length: 8 }, (_, i) => nota(150 + i * 45, 0.43 + i * 0.082, 0.07, 0.04 + i * 0.014, "triangle")),
+    nota(987.77, 1.1, 0.09, 0.13, "triangle"),
+    nota(1318.51, 1.19, 0.4, 0.15, "triangle"),
+    ...[1567.98, 1975.53, 2637.02].map((f, i) => nota(f, 1.3 + i * 0.07, 0.32, 0.07)),
+  ],
   aprovado: [
     ...[392, 523.25, 659.25].map((f, i) => nota(f, 0.3 + i * 0.12, 0.2, 0.16, "triangle")),
     nota(783.99, 0.66, 0.18, 0.16, "triangle"),

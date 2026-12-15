@@ -25,8 +25,13 @@ function contarConteudo(areas: UnidadePublica["areas"]): UnidadeDaPortada["conte
   };
 }
 
+// Pronta para estudar: publicada e com pelo menos um tema publicado. Uma UP publicada mas ainda vazia aparece na
+// página como «próximamente», para não anunciar o que não há
+export const estaPronta = (u: UnidadePublica) => u.publicado && u.areas.some((area) => area.topicos.length > 0);
+
 function montarUnidade(u: UnidadePublica): UnidadeDaPortada {
-  const { id, nome, publicado, capa_url, capa_url_light, capa_vertical_url, capa_vertical_url_light } = u;
+  const { id, nome, capa_url, capa_url_light, capa_vertical_url, capa_vertical_url_light } = u;
+  const publicado = estaPronta(u);
   const areas = publicado ? u.areas : [];
   return {
     id, nome, publicado, capa_url, capa_url_light, capa_vertical_url, capa_vertical_url_light,
@@ -40,6 +45,7 @@ function montarUnidade(u: UnidadePublica): UnidadeDaPortada {
 // Roda no servidor: o que ainda não foi publicado não leva situação problema nem áreas para o navegador
 export function montarMaterias(cursos: CursoPublico[]): MateriaDaPortada[] {
   return cursos
-    .filter((curso) => curso.disciplinas.length > 0)
-    .map((curso) => ({ nome: curso.nome, cor: curso.cor_destaque, unidades: curso.disciplinas.map(montarUnidade) }));
+    .map((curso) => ({ nome: curso.nome, cor: curso.cor_destaque, unidades: curso.disciplinas.map(montarUnidade) }))
+    // As que já têm unidades vêm primeiro (é a primeira que abre escolhida); a ordem do admin vale em cada grupo
+    .sort((a, b) => Number(b.unidades.length > 0) - Number(a.unidades.length > 0));
 }

@@ -16,6 +16,16 @@ interface NomeDoNivel {
   feminino: boolean;
 }
 
+// Preços da página inicial, em pesos argentinos (docs/decisions/0029): uma matéria, duas, ou todas (três ou mais;
+// null enquanto não houver preço decidido)
+export interface PrecosDaPortada {
+  titulo: string;
+  una: { mensual: number; anual: number };
+  dos: { mensual: number; anual: number };
+  todas: { mensual: number; anual: number } | null;
+  incluye: string;
+}
+
 // Um passo de «como se estuda» na página inicial. `captura` é a imagem da tela, em public/ (null = lugar reservado)
 export interface PassoDoMetodo {
   id: "video" | "articulo" | "atlas" | "cuestionario";
@@ -84,6 +94,8 @@ export interface Marca {
     aviso: string | null;
     // Seção «como se estuda» (null = sem a seção)
     metodo: { titulo: string; passos: PassoDoMetodo[] } | null;
+    // Seção de preços (null = sem a seção)
+    precos: PrecosDaPortada | null;
     // Easter egg: popup aberto ao clicar no núcleo do átomo (null = núcleo só decorativo)
     segredo: {
       titulo: string;
@@ -148,6 +160,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       atomo: [],
       aviso: null,
       metodo: null,
+      precos: null,
       segredo: null,
     },
     recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
@@ -200,6 +213,13 @@ const MARCAS: Record<MarcaId, Marca> = {
         { id: "celular", nivel: 2, rotulo: "Celular", nome: "En tu celular", texto: "Estudia desde el celular o la computadora, donde estés, con tu avance guardado." },
       ],
       aviso: "Curso independiente de preparación. No es un sitio oficial de la Universidad Nacional de Rosario.",
+      precos: {
+        titulo: "elegí tu plan",
+        una: { mensual: 25000, anual: 199000 },
+        dos: { mensual: 40000, anual: 319000 },
+        todas: null,
+        incluye: "Incluye videos, artículos, atlas y cuestionarios.",
+      },
       metodo: {
         titulo: "así se estudia",
         passos: [

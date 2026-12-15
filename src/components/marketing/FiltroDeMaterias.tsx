@@ -37,7 +37,7 @@ export function FiltroDeMaterias({ materias, titulo }: { materias: MateriaDaPort
     <>
       {/* Título no canto, as matérias ao lado; no celular, um embaixo do outro */}
       <div className="relative flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-8">
-        {titulo}
+        <div className="self-center md:self-auto">{titulo}</div>
         <div className="flex flex-col items-start gap-2">
           <div role="group" aria-label={`Elegir ${nomeDoNivel("curso", { minusculo: true })}`} className="flex flex-wrap gap-2">
             {materias.map((m, i) => (
@@ -58,22 +58,28 @@ export function FiltroDeMaterias({ materias, titulo }: { materias: MateriaDaPort
             ))}
           </div>
           <p className="pl-1 text-sm" style={{ color: "var(--text-muted)" }} aria-live="polite">
-            {total} {nomeDoNivel("disciplina", { quantidade: total })}
+            {total > 0 ? `${total} ${nomeDoNivel("disciplina", { quantidade: total })}` : "Próximamente"}
           </p>
         </div>
       </div>
 
       <div ref={grade} className="relative">
-        {/* A mesma grade stories da plataforma (.stories-ups). A chave refaz a entrada na troca de matéria */}
-        <div
-          key={`${materia.nome}-${naTela}`}
-          className="stories-ups -mx-4 px-4 py-2 md:mx-0 md:px-0"
-          style={{ "--colunas": colunas, "--largura": "36%", "--colunas-desktop": Math.min(6, total), "--largura-desktop": "10.5rem" } as CSSProperties}
-        >
-          {materia.unidades.map((unidade, i) => (
-            <CartaoDaUnidade key={unidade.id} unidade={unidade} ordem={i} cor={cor} onAbrir={(origem) => { setEscolhida({ unidade, origem }); setAberto(true); }} />
-          ))}
-        </div>
+        {total === 0 ? (
+          <p key={materia.nome} className="entra rounded-2xl border border-dashed border-[var(--border)] px-5 py-10 text-center text-sm" style={{ color: "var(--text-secondary)" }}>
+            Estamos preparando las {nomeDoNivel("disciplina", { plural: true })} de {materia.nome}. Muy pronto vas a poder estudiarlas aquí.
+          </p>
+        ) : (
+          // A mesma grade stories da plataforma (.stories-ups). A chave refaz a entrada na troca de matéria
+          <div
+            key={`${materia.nome}-${naTela}`}
+            className="stories-ups -mx-4 px-4 py-2 md:mx-0 md:px-0"
+            style={{ "--colunas": colunas, "--largura": "36%", "--colunas-desktop": Math.min(6, total), "--largura-desktop": "10.5rem" } as CSSProperties}
+          >
+            {materia.unidades.map((unidade, i) => (
+              <CartaoDaUnidade key={unidade.id} unidade={unidade} ordem={i} cor={cor} onAbrir={(origem) => { setEscolhida({ unidade, origem }); setAberto(true); }} />
+            ))}
+          </div>
+        )}
       </div>
 
       <DetalheDaUnidade escolhida={escolhida} cor={cor} aberto={aberto} onFechar={() => setAberto(false)} />
