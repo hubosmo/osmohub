@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import { getUltimoTopico } from "@/lib/db/cursos";
+import { getUltimoTopico } from "@/lib/db/topicos";
 import { getPartesDosTopicos } from "@/lib/db/progresso";
 import { calcularStatusTopico, partesDoTopico, resumoProgresso, type ProgressoContinuar, type StatusTopico } from "@/lib/progresso";
 

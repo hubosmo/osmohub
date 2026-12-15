@@ -391,7 +391,7 @@ foundation.supabase
   └── auth.* (login, cadastro, sessão)
   └── middleware
 
-lib/db/cursos.ts
+lib/db/cursos.ts (+ disciplinas.ts, areas.ts, topicos.ts: uma por entidade)
   └── student.disciplinas (DisciplinaAreas, AreaTopicos)
   └── student.topico (TopicoPage)
   └── admin.content (ContentTree + panels)
@@ -492,7 +492,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Um código, dois deploys. `NEXT_PUBLIC_BRAND` escolhe a marca; `lib/brand.ts` tem o que muda (textos, metadados, login, níveis, recursos).
 - Cores: `<html data-brand>` + blocos `:root[data-brand="oxigeno"]` em `globals.css` (mesmos tokens, incluindo `--auth-*` das telas de login, `--logo-texto` e `--splash-imagem`).
 - Logo: `BrandLogo` → `OsmoLogo` | `OxigenoLogo`. Ícones: `IconeDaMarca` em `apple-icon.tsx` e `/icons/pwa-*`; favicon via `metadata.icons`.
-- Cor por nível (Oxígeno): os layouts de `cursos/[curso]`, `[disciplina]` e `[area]` renderizam `student/CorDoCurso.tsx` com a `cor_destaque` do próprio nível (`getCorDoCurso`, `getCorDaDisciplina`, `getCorDaArea` em `lib/db/cursos.ts`). O `<style>` mais interno ganha: vale a cor mais específica (área > UP > disciplina), inclusive nos temas da área. Nível sem cor herda a de cima. O mesmo `<style>` leva `--marca-nivel` com o nome do nível (minúsculas, siglas mantidas), que o logo do `StudentHeader` escreve embaixo do "o₂" (`BrandLogo mostrarNivel` → `OxigenoLogo`, classe `.logo-nivel` em `globals.css`). Assim o nome é sempre o do nível que deu a cor; fora de um curso com cor, não aparece nada.
+- Cor por nível (Oxígeno): os layouts de `cursos/[curso]`, `[disciplina]` e `[area]` renderizam `student/CorDoCurso.tsx` com a `cor_destaque` do próprio nível (`getCorDoCurso` em `lib/db/cursos.ts`, `getCorDaDisciplina` em `disciplinas.ts`, `getCorDaArea` em `areas.ts`). O `<style>` mais interno ganha: vale a cor mais específica (área > UP > disciplina), inclusive nos temas da área. Nível sem cor herda a de cima. O mesmo `<style>` leva `--marca-nivel` com o nome do nível (minúsculas, siglas mantidas), que o logo do `StudentHeader` escreve embaixo do "o₂" (`BrandLogo mostrarNivel` → `OxigenoLogo`, classe `.logo-nivel` em `globals.css`). Assim o nome é sempre o do nível que deu a cor; fora de um curso com cor, não aparece nada.
 - Fundo por curso/disciplina e por área (ADR 0021): `student/FundoDeTela.tsx` é renderizado pelo layout de `cursos/[curso]` (`getFundoDoCurso`), pelo de `[area]` (`getFundoDaArea`) e pelo `DisciplinaAreas` (área selecionada na página da UP); admin em `admin/panels/FundoUploadSection.tsx` (dentro do `CursoPanel` e do `AreaPanel`), constantes em `lib/fundos.ts`.
 - UPs dentro do curso (ADR 0023): `cursos.exibicao_disciplinas` escolhe entre a lista do `CursoDisciplinas` e `student/DisciplinasStories.tsx` (classe `.stories-ups`); a capa vertical é enviada no `DisciplinaPanel` (`uploadCapaVerticalDisciplina`).
 - Arquivos da Oxígeno em `public/oxigeno/` (logos SVG, ícone, fundos do login e da abertura).

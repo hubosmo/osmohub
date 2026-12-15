@@ -852,7 +852,10 @@
       "status": "done",
       "description": "Queries da hierarquia completa: cursos, disciplinas, áreas, tópicos",
       "files": [
-        "src/lib/db/cursos.ts"
+        "src/lib/db/cursos.ts",
+        "src/lib/db/disciplinas.ts",
+        "src/lib/db/areas.ts",
+        "src/lib/db/topicos.ts"
       ],
       "depends_on": [
         "foundation.prisma"

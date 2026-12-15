@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getDisciplinaPorSlug } from "@/lib/db/cursos";
+import { getDisciplinaPorSlug } from "@/lib/db/disciplinas";
 import { DisciplinaAreas } from "@/components/student/DisciplinaAreas";
 import { SituacionProblema } from "@/components/student/SituacionProblema";
 import { MARCA } from "@/lib/brand";

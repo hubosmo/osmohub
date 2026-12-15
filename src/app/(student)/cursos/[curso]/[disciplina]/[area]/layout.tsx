@@ -1,5 +1,5 @@
 import { MARCA } from "@/lib/brand";
-import { getCorDaArea, getFundoDaArea } from "@/lib/db/cursos";
+import { getCorDaArea, getFundoDaArea } from "@/lib/db/areas";
 import { CorDoCurso } from "@/components/student/CorDoCurso";
 import { FundoDeTela } from "@/components/student/FundoDeTela";
 

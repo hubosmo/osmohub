@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PlayCircle, BookOpen, HelpCircle, ImageIcon, Box, Table2 as Table2Icon } from "lucide-react";
-import { getTopicoPorSlug } from "@/lib/db/cursos";
+import { getTopicoPorSlug } from "@/lib/db/topicos";
 import { getResumoTentativas, type ResumoTentativas } from "@/lib/db/tentativas";
 import { getProgressoTopico } from "@/lib/db/progresso";
 import { getModelos3dDoTopico } from "@/lib/db/modelos3d";

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getAreaPorSlug } from "@/lib/db/cursos";
+import { getAreaPorSlug } from "@/lib/db/areas";
 import { AreaTopicos } from "@/components/student/AreaTopicos";
 import { getSessionUser } from "@/lib/auth/session";
 import { getStatusDosTopicos } from "@/lib/db/progresso";

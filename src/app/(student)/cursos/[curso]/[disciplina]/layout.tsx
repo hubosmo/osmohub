@@ -1,5 +1,5 @@
 import { MARCA } from "@/lib/brand";
-import { getCorDaDisciplina } from "@/lib/db/cursos";
+import { getCorDaDisciplina } from "@/lib/db/disciplinas";
 import { CorDoCurso } from "@/components/student/CorDoCurso";
 
 interface LayoutProps {

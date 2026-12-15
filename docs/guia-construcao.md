@@ -80,7 +80,7 @@
 - [x] Página `/cursos/[curso]/[disciplina]` — áreas da disciplina
 - [x] Página `/cursos/[curso]/[disciplina]/[area]` — tópicos da área
 - [x] Breadcrumb de navegação em todas as páginas
-- [x] `lib/db/cursos.ts` — queries: listarCursos, getCursoPorSlug, getDisciplinaPorSlug, getAreaPorSlug, getTopicoPorSlug
+- [x] `lib/db/cursos.ts`, `disciplinas.ts`, `areas.ts`, `topicos.ts` — queries por entidade: listarCursos, getCursoPorSlug, getDisciplinaPorSlug, getAreaPorSlug, getTopicoPorSlug
 
 ### 3.3 Página de Tópico (unificada)
 - [x] Página `/cursos/[curso]/[disciplina]/[area]/[topico]`

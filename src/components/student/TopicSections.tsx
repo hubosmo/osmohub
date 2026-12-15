@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/react";
-import { getTopicoPorSlug } from "@/lib/db/cursos";
+import { getTopicoPorSlug } from "@/lib/db/topicos";
 import { ArtigoRenderer } from "@/components/editor/ArtigoRenderer";
 import { TablasSection } from "@/components/student/TablasSection";
 import { TopicVideoSection } from "@/components/student/TopicVideoSection";
