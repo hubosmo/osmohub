@@ -47,7 +47,7 @@ export function OrbitasDoAtomo({ metade, grupos }: { metade: "atras" | "frente";
           const caminho = caminhoDoAnel(a, b);
           return (
             <g key={a} ref={(el) => { grupos.current[primeiro + nivel] = el; }} transform={`rotate(${inclinacao.toFixed(2)})`}>
-              <g clipPath={`url(#${id}-metade)`} fill="none" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 1.4px var(--accent))" }}>
+              <g clipPath={`url(#${id}-metade)`} fill="none" strokeLinecap="round" className="atomo-brilho">
                 <path d={caminho} strokeWidth="2.4" style={{ stroke: "color-mix(in srgb, var(--accent) 12%, transparent)" }} />
                 <path d={caminho} strokeWidth={frente ? 0.55 : 0.35} style={{ stroke: frente ? "color-mix(in srgb, var(--accent) 55%, white)" : "color-mix(in srgb, var(--accent) 60%, transparent)" }} />
                 {LUZ.map(({ tamanho, cor, largura }) => (

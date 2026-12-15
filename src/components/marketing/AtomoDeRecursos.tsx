@@ -24,6 +24,9 @@ const ICONES: Record<RecursoDoAtomo["id"], Icon> = {
 const POEIRA = [[12, 18, 10, 2], [86, 12, 6, 1], [92, 66, 12, 3], [8, 74, 7, 1], [68, 94, 8, 2], [32, 6, 5, 0]];
 
 const VOLTA_MS = 36000;
+// Celular e tablet (largura menor que 1024 px ou tela de toque): o átomo roda numa versão mais leve. Mesma regra no CSS (.atomo-brilho)
+const MODO_LEVE = "(max-width: 1023px), (pointer: coarse)";
+const INTERVALO_LEVE_MS = 30;
 const PASSO_MS = 3800;
 const PAUSA_APOS_TOQUE_MS = 9000;
 
@@ -66,26 +69,36 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro
   useEffect(() => {
     if (reduzir || !naTela) return;
+    // Celular e tablet: versão leve (30 quadros por segundo, órbitas redesenhadas a cada 3º quadro, sem desfoque nos elétrons)
+    const leve = window.matchMedia(MODO_LEVE).matches;
     let quadro = 0;
     let antes: number | null = null;
+    let ultimo = -Infinity;
+    let desenhos = 0;
     const girar = (agora: number) => {
+      quadro = requestAnimationFrame(girar);
+      if (leve && agora - ultimo < INTERVALO_LEVE_MS) return;
+      ultimo = agora;
       if (antes !== null && sobre === null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
       antes = agora;
       bolhas.current.forEach((bolha, i) => {
         if (!bolha) return;
         Object.assign(bolha.style, estiloDaBolha(lugares[i], tempo.current, i === ativo));
+        if (leve) bolha.style.filter = "none";
         if (i === sobre) Object.assign(bolha.style, { zIndex: "40", opacity: "1", filter: "none" });
         const nome = bolha.querySelector<HTMLElement>("[data-nome]");
         if (nome) nome.style.opacity = i === sobre ? "1" : opacidadeDoNome(lugares[i], tempo.current, i === ativo, recursos[i].rotulo.length);
       });
-      orbitas.current.forEach((grupo, i) => {
-        const nivel = i % NIVEIS.length;
-        const { inclinacao, b } = anelDoNivel(nivel, tempo.current);
-        const caminho = caminhoDoAnel(NIVEIS[nivel].a, b);
-        grupo?.setAttribute("transform", `rotate(${inclinacao.toFixed(2)})`);
-        grupo?.querySelectorAll("path").forEach((traco) => traco.setAttribute("d", caminho));
-      });
-      quadro = requestAnimationFrame(girar);
+      // Os anéis mudam devagar: na versão leve, só a cada 3º quadro desenhado
+      if (!leve || desenhos++ % 3 === 0) {
+        orbitas.current.forEach((grupo, i) => {
+          const nivel = i % NIVEIS.length;
+          const { inclinacao, b } = anelDoNivel(nivel, tempo.current);
+          const caminho = caminhoDoAnel(NIVEIS[nivel].a, b);
+          grupo?.setAttribute("transform", `rotate(${inclinacao.toFixed(2)})`);
+          grupo?.querySelectorAll("path").forEach((traco) => traco.setAttribute("d", caminho));
+        });
+      }
     };
     quadro = requestAnimationFrame(girar);
     return () => cancelAnimationFrame(quadro);
@@ -103,7 +116,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     // O popup fica fora da coluna: ela está deslocada (translate), e um elemento fixed ficaria preso dentro dela
     <>
       <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center md:-translate-y-12 2xl:max-w-[42rem]">
-        <div ref={quadroDoAtomo} className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
+        <div ref={quadroDoAtomo} data-atomo-pausado={!naTela} className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
           {/* Clarão atrás do átomo e poeira */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
           {POEIRA.map(([x, y, lado, desfoque]) => (

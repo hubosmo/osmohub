@@ -649,6 +649,9 @@ html[data-splash="visto"] .osmo-splash {
     color-mix(in srgb, var(--accent) 16%, transparent) 57%,
     transparent 63%);
 }
+/* Brilho das órbitas; no celular e no tablet (mesma regra de MODO_LEVE no AtomoDeRecursos) fica só o fio largo e fraco */
+.atomo-brilho { filter: drop-shadow(0 0 1.4px var(--accent)); }
+@media (max-width: 1023px), (pointer: coarse) { .atomo-brilho { filter: none; } }
 @keyframes atomo-reflexo { from { translate: -100% 0; } to { translate: 100% 0; } }
 @keyframes atomo-troca { from { opacity: 0.4; translate: 0 6px; } }
 @keyframes atomo-tempo { from { scale: 0 1; } }
@@ -662,6 +665,8 @@ html[data-splash="visto"] .osmo-splash {
   .atomo-tempo { animation-name: atomo-tempo; animation-timing-function: linear; }
   .atomo-respira { animation: atomo-respira 4.5s ease-in-out infinite; }
   .atomo-clarao { animation: atomo-clarao 4.5s ease-in-out infinite; }
+  /* Átomo fora da tela: as animações infinitas param (senão seguem gastando CPU e bateria no celular) */
+  [data-atomo-pausado="true"] :is(.atomo-luz, .atomo-respira, .atomo-clarao) { animation-play-state: paused; }
 }
 
 /* Fundo da página inicial (FundoPublico); as imagens vêm da marca, em variáveis */
