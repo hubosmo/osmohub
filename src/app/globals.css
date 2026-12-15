@@ -652,6 +652,7 @@ html[data-splash="visto"] .osmo-splash {
 /* Brilho das órbitas; no celular e no tablet (mesma regra de MODO_LEVE no AtomoDeRecursos) fica só o fio largo e fraco */
 .atomo-brilho { filter: drop-shadow(0 0 1.4px var(--accent)); }
 @media (max-width: 1023px), (pointer: coarse) { .atomo-brilho { filter: none; } }
+
 @keyframes atomo-reflexo { from { translate: -100% 0; } to { translate: 100% 0; } }
 @keyframes atomo-troca { from { opacity: 0.4; translate: 0 6px; } }
 @keyframes atomo-tempo { from { scale: 0 1; } }
@@ -674,6 +675,9 @@ html[data-splash="visto"] .osmo-splash {
    ficarem esmaecidas */
 .fundo-desfocado { filter: blur(4px); inset: -16px; }
 .fundo-publico { background: var(--fundo-escuro) center / cover no-repeat; }
+/* Altura presa à tela «grande» (lvh): com `inset`, no celular o fundo crescia quando a barra do navegador sumia ao rolar,
+   e a imagem subia e depois voltava. 100vh na linha de cima é o plano B de navegador sem lvh */
+.fundo-publico { bottom: auto; height: calc(100vh + 32px); height: calc(100lvh + 32px); }
 :root[data-theme="light"] .fundo-publico { background-image: var(--fundo-claro); }
 @media (max-width: 767px) {
   .fundo-publico { background-image: var(--fundo-escuro-mobile); }

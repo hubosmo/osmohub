@@ -5,6 +5,7 @@ import { useInView, useReducedMotion } from "framer-motion";
 import type { Icon } from "@phosphor-icons/react";
 import { BookOpenTextIcon, DeviceMobileIcon, ExamIcon, FolderStarIcon, ImagesIcon, MonitorPlayIcon, NotebookIcon, TargetIcon } from "@phosphor-icons/react/dist/ssr";
 import { MARCA, type RecursoDoAtomo } from "@/lib/brand";
+import { emModoLeve } from "@/lib/modo-leve";
 import { NIVEIS, TEMPO_INICIAL, anelDoNivel, caminhoDoAnel, estiloDaBolha, opacidadeDoNome } from "./atomo-geometria";
 import { NucleoDoAtomo } from "./NucleoDoAtomo";
 import { SegredoDoNucleo } from "./SegredoDoNucleo";
@@ -24,11 +25,16 @@ const ICONES: Record<RecursoDoAtomo["id"], Icon> = {
 const POEIRA = [[12, 18, 10, 2], [86, 12, 6, 1], [92, 66, 12, 3], [8, 74, 7, 1], [68, 94, 8, 2], [32, 6, 5, 0]];
 
 const VOLTA_MS = 36000;
-// Celular e tablet (largura menor que 1024 px ou tela de toque): o átomo roda numa versão mais leve. Mesma regra no CSS (.atomo-brilho)
-const MODO_LEVE = "(max-width: 1023px), (pointer: coarse)";
 const INTERVALO_LEVE_MS = 30;
 const PASSO_MS = 3800;
 const PAUSA_APOS_TOQUE_MS = 9000;
+
+// Escreve no estilo só quando o valor mudou em relação ao último escrito
+function escrever(el: HTMLElement, escrito: Record<string, string>, propriedade: "transform" | "opacity" | "filter" | "zIndex", valor: string) {
+  if (escrito[propriedade] === valor) return;
+  escrito[propriedade] = valor;
+  el.style[propriedade] = valor;
+}
 
 export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   const [ativo, setAtivo] = useState(0);
@@ -56,21 +62,29 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   // Fora da tela o átomo para de girar e de avançar, para não gastar bateria
   const quadroDoAtomo = useRef<HTMLDivElement>(null);
   const naTela = useInView(quadroDoAtomo);
+  // Com o popup do núcleo aberto o átomo também para: o navegador fica livre para animar a abertura do popup
+  const rodando = naTela && !segredoAberto;
 
   useEffect(() => {
-    if (reduzir || sobre !== null || !naTela) return;
+    if (reduzir || sobre !== null || !rodando) return;
     const espera = setTimeout(() => {
       setAtivo((i) => (i + 1) % recursos.length);
       setTocado(false);
     }, tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS);
     return () => clearTimeout(espera);
-  }, [ativo, tocado, sobre, reduzir, naTela, recursos.length]);
+  }, [ativo, tocado, sobre, reduzir, rodando, recursos.length]);
 
   // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro
   useEffect(() => {
-    if (reduzir || !naTela) return;
+    if (reduzir || !rodando) return;
     // Celular e tablet: versão leve (30 quadros por segundo, órbitas redesenhadas a cada 3º quadro, sem desfoque nos elétrons)
-    const leve = window.matchMedia(MODO_LEVE).matches;
+    const leve = emModoLeve();
+    // Elementos e últimos valores escritos guardados uma vez: nada de consultar o DOM nem reescrever valor igual a cada quadro
+    const nomes = bolhas.current.map((bolha) => bolha?.querySelector<HTMLElement>("[data-nome]") ?? null);
+    const tracos = orbitas.current.map((grupo) => (grupo ? Array.from(grupo.querySelectorAll("path")) : []));
+    const escritoBolha = bolhas.current.map((): Record<string, string> => ({}));
+    const escritoNome = bolhas.current.map(() => "");
+    const escritoAnel = orbitas.current.map(() => ({ giro: "", caminho: "" }));
     let quadro = 0;
     let antes: number | null = null;
     let ultimo = -Infinity;
@@ -83,11 +97,17 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
       antes = agora;
       bolhas.current.forEach((bolha, i) => {
         if (!bolha) return;
-        Object.assign(bolha.style, estiloDaBolha(lugares[i], tempo.current, i === ativo));
-        if (leve) bolha.style.filter = "none";
-        if (i === sobre) Object.assign(bolha.style, { zIndex: "40", opacity: "1", filter: "none" });
-        const nome = bolha.querySelector<HTMLElement>("[data-nome]");
-        if (nome) nome.style.opacity = i === sobre ? "1" : opacidadeDoNome(lugares[i], tempo.current, i === ativo, recursos[i].rotulo.length);
+        const estilo = estiloDaBolha(lugares[i], tempo.current, i === ativo);
+        const sobreEste = i === sobre;
+        escrever(bolha, escritoBolha[i], "transform", estilo.transform);
+        escrever(bolha, escritoBolha[i], "opacity", sobreEste ? "1" : estilo.opacity);
+        escrever(bolha, escritoBolha[i], "filter", sobreEste || leve ? "none" : estilo.filter);
+        escrever(bolha, escritoBolha[i], "zIndex", sobreEste ? "40" : estilo.zIndex);
+        const nome = nomes[i];
+        if (nome) {
+          const opacidade = sobreEste ? "1" : opacidadeDoNome(lugares[i], tempo.current, i === ativo, recursos[i].rotulo.length);
+          if (opacidade !== escritoNome[i]) { escritoNome[i] = opacidade; nome.style.opacity = opacidade; }
+        }
       });
       // Os anéis mudam devagar: na versão leve, só a cada 3º quadro desenhado
       if (!leve || desenhos++ % 3 === 0) {
@@ -95,14 +115,15 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
           const nivel = i % NIVEIS.length;
           const { inclinacao, b } = anelDoNivel(nivel, tempo.current);
           const caminho = caminhoDoAnel(NIVEIS[nivel].a, b);
-          grupo?.setAttribute("transform", `rotate(${inclinacao.toFixed(2)})`);
-          grupo?.querySelectorAll("path").forEach((traco) => traco.setAttribute("d", caminho));
+          const giro = `rotate(${inclinacao.toFixed(2)})`;
+          if (giro !== escritoAnel[i].giro) { escritoAnel[i].giro = giro; grupo?.setAttribute("transform", giro); }
+          if (caminho !== escritoAnel[i].caminho) { escritoAnel[i].caminho = caminho; tracos[i].forEach((traco) => traco.setAttribute("d", caminho)); }
         });
       }
     };
     quadro = requestAnimationFrame(girar);
     return () => cancelAnimationFrame(quadro);
-  }, [ativo, sobre, reduzir, naTela, lugares, recursos]);
+  }, [ativo, sobre, reduzir, rodando, lugares, recursos]);
 
 
   function escolher(i: number) {
@@ -116,7 +137,7 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     // O popup fica fora da coluna: ela está deslocada (translate), e um elemento fixed ficaria preso dentro dela
     <>
       <div className="mx-auto flex w-full max-w-[36rem] flex-col items-center md:-translate-y-12 2xl:max-w-[42rem]">
-        <div ref={quadroDoAtomo} data-atomo-pausado={!naTela} className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
+        <div ref={quadroDoAtomo} data-atomo-pausado={!rodando} className="relative isolate aspect-square w-full [container-type:inline-size] md:max-w-[max(24rem,calc(100dvh-22rem))]" role="group" aria-label="Qué incluye la plataforma">
           {/* Clarão atrás do átomo e poeira */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 38%, transparent 66%)" }} />
           {POEIRA.map(([x, y, lado, desfoque]) => (

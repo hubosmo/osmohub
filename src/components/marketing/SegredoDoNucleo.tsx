@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ClipboardCheck, ListChecks, PlayCircle, X } from "lucide-react";
 import { useReducedMotion, type Variants } from "framer-motion";
 import { Modal } from "@/components/ui/Modal";
-import { VIDRO_FOSCO_JANELA } from "@/components/ui/vidro-fosco";
+import { VIDRO_FOSCO_JANELA, VIDRO_JANELA_LEVE } from "@/components/ui/vidro-fosco";
 import { TituloCapa } from "@/components/student/TituloCapa";
 import { EsferaBolha } from "./EsferaBolha";
 import { CartaoDoElemento } from "./CartaoDoElemento";
 import { MARCA } from "@/lib/brand";
+import { emModoLeve } from "@/lib/modo-leve";
 import { cascata, MODAL_PANEL, SMOOTH } from "@/lib/motion";
 
 interface Props {
@@ -40,7 +41,7 @@ export function SegredoDoNucleo({ aberto, origem, onFechar }: Props) {
   );
 
   return (
-    <Modal open={aberto} onClose={onFechar} label={segredo.titulo} maxWidth="max-w-md md:max-w-2xl" panelVariants={painel} transition={SMOOTH} blurBackdrop panelStyle={{ ...VIDRO_FOSCO_JANELA, boxShadow: "0 0 70px color-mix(in srgb, var(--accent) 35%, transparent)" }}>
+    <Modal open={aberto} onClose={onFechar} label={segredo.titulo} maxWidth="max-w-md md:max-w-2xl" panelVariants={painel} transition={SMOOTH} panelStyle={{ ...(emModoLeve() ? VIDRO_JANELA_LEVE : VIDRO_FOSCO_JANELA), boxShadow: "0 0 70px color-mix(in srgb, var(--accent) 35%, transparent)" }}>
       <div className="relative">
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
           {BOLHAS.map(([x, lado, duracao, atraso]) => (

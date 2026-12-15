@@ -8,6 +8,7 @@ import { MARCA } from "@/lib/brand";
 // Fundo fixo do sistema das páginas /dashboard, /cursos e da seção /cuestionarios (por marca, tema e viewport).
 // As imagens sobem nítidas; o desfoque é feito aqui, para poder ajustar sem refazer os arquivos.
 const DESFOQUE_PX = 6;
+const FOLGA_PX = DESFOQUE_PX * 3;
 const ROTAS_COM_FUNDO = new Set(["/dashboard", "/cursos"]);
 
 export function DashboardFundo() {
@@ -29,13 +30,18 @@ export function DashboardFundo() {
           "--dashboard-bg-desktop": `url('${fundoDesktop}')`,
           "--dashboard-bg-mobile": `url('${fundoMobile}')`,
           filter: `blur(${DESFOQUE_PX}px)`,
-          // Maior que a tela: sem a folga, o desfoque deixa as bordas esmaecidas
-          inset: -DESFOQUE_PX * 3,
         } as CSSProperties
       }
     >
       <style>{`
         .dashboard-fundo {
+          /* Maior que a tela: sem a folga, o desfoque deixa as bordas esmaecidas. A altura é presa à tela «grande» (lvh):
+             com inset, no celular o fundo crescia quando a barra do navegador sumia ao rolar e a imagem pulava */
+          top: -${FOLGA_PX}px;
+          left: -${FOLGA_PX}px;
+          right: -${FOLGA_PX}px;
+          height: calc(100vh + ${2 * FOLGA_PX}px);
+          height: calc(100lvh + ${2 * FOLGA_PX}px);
           background-image: var(--dashboard-bg-desktop);
           background-size: cover;
           background-position: center;

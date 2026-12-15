@@ -302,6 +302,7 @@ src/lib/quiz-scoring.ts        → avaliarTentativa: pontuação a partir do gab
 src/lib/auth/session.ts         → getSessionUser: usuário da sessão, com cache por requisição
 src/lib/safe-redirect.ts        → safeInternalPath(valor, fallback): valida destino de redirect
 src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item num Set sem mutar)
+src/lib/modo-leve.ts           → MODO_LEVE / emModoLeve(): celular e tablet (largura < 1024 px ou toque). A página pública usa para o átomo leve (30 quadros/s, sem desfoque nem drop-shadow) e para o popup do núcleo sem vidro fosco; o átomo também para fora da tela e com o popup aberto. Os fundos fixos (FundoPublico, FundoDeTela, DashboardFundo) têm altura em lvh, para não pular quando a barra do navegador some ao rolar
 src/lib/video/thumbnail.ts      → resolveVideoThumbnail: miniatura de vídeo YouTube/Vimeo/Bunny (servidor)
 src/lib/video/bunny.ts          → parseBunnyUrl, bunnyThumbnailUrl, fetchBunnyDuration (duração via API do Bunny ao salvar o vídeo)
 src/lib/practica.ts             → tempos do questionário e regras de «Arma tu práctica» (filtro por disciplina, UP e matérias; URL da sessão /quizzes/practica/session)
