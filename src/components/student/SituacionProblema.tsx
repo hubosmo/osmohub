@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { RichOrPlain } from "@/components/student/RichOrPlain";
 import { textoSemHtml } from "@/lib/utils";
@@ -23,8 +23,23 @@ export function SituacionProblema({ texto, compacto = false, onAlternar }: { tex
   const [aberto, setAberto] = useState(false);
   const recolhido = longo && !aberto;
   const apertado = compacto && !aberto;
+  const textoRef = useRef<HTMLDivElement>(null);
+  // Altura máxima em px só enquanto o texto abre: o max-height não anima de "9em" para "sem limite"
+  const [limite, setLimite] = useState<number | null>(null);
 
   function alternar() {
+    const el = textoRef.current;
+    if (el) {
+      if (aberto) {
+        // Fechando: parte da altura de agora, para o recolhimento descer daqui e não saltar
+        el.style.maxHeight = `${el.offsetHeight}px`;
+        void el.offsetHeight;
+        setLimite(null);
+      } else {
+        // Abrindo: a fonte e a largura ainda vão mudar, então o teto folgado garante que o texto caiba inteiro
+        setLimite(Math.ceil(el.scrollHeight * 1.5));
+      }
+    }
     setAberto(!aberto);
     onAlternar?.(!aberto);
   }
@@ -33,13 +48,13 @@ export function SituacionProblema({ texto, compacto = false, onAlternar }: { tex
     <section
       // A margem de cima abre espaço para o selo, que fica montado na borda
       // Ao lado da capa ela entra pela direita, ao encontro da capa (a classe não muda ao abrir, para não repetir)
-      className={`${compacto ? "entra-lado [--de:24px]" : "entra"} relative mt-4 rounded-2xl ${apertado ? "flex flex-1 flex-col px-3 pt-6 pb-3" : "px-5 pt-9 pb-5"}`}
+      className={`situacion-cartao ${compacto ? "entra-lado [--de:24px]" : "entra"} relative mt-4 rounded-2xl ${apertado ? "flex flex-1 flex-col px-3 pt-6 pb-3" : "px-5 pt-9 pb-5"}`}
       style={{ ...VIDRO_FOSCO, border: "1px solid var(--border)" }}
       aria-labelledby="situacion-problema-titulo"
     >
       <h2
         id="situacion-problema-titulo"
-        className={`titulo-capa titulo-capa-selo absolute top-0 -translate-y-1/2 ${apertado ? "left-3" : "left-5"} ${fonteCapa.className}`}
+        className={`titulo-capa titulo-capa-selo situacion-selo absolute top-0 -translate-y-1/2 ${apertado ? "left-3" : "left-5"} ${fonteCapa.className}`}
       >
         <span className="titulo-capa-cima"><span className="texto-reflexo">situación</span></span>{" "}
         <span className="titulo-capa-baixo"><span className="texto-reflexo">problema</span></span>
@@ -54,13 +69,14 @@ export function SituacionProblema({ texto, compacto = false, onAlternar }: { tex
       </span>
 
       <div
+        ref={textoRef}
+        data-recolhido={recolhido}
+        onTransitionEnd={(e) => { if (e.target === e.currentTarget && e.propertyName === "max-height") setLimite(null); }}
         className={`situacion-texto relative overflow-hidden ${apertado ? "text-xs leading-[1.6]" : "text-[15px] leading-[1.8]"}`}
         style={{
           color: "var(--text-secondary)",
-          maxHeight: recolhido ? (compacto ? "9em" : "7.2em") : undefined,
-          // Esmaece o fim do texto recolhido (máscara: o fundo é translúcido, não há cor sólida para cobrir)
-          maskImage: recolhido ? "linear-gradient(to bottom, black 55%, transparent)" : undefined,
-          WebkitMaskImage: recolhido ? "linear-gradient(to bottom, black 55%, transparent)" : undefined,
+          // O fim do texto recolhido esmaece por máscara (ver .situacion-texto: o fundo é translúcido)
+          maxHeight: recolhido ? (compacto ? "9em" : "7.2em") : limite ? `${limite}px` : undefined,
         }}
       >
         <RichOrPlain text={texto} />

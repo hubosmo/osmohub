@@ -781,6 +781,18 @@ html[data-splash="visto"] .osmo-splash {
 
 /* Situación problema: selo no estilo das capas (menor que o título da disciplina) e negrito como marca-texto */
 .titulo-capa.titulo-capa-selo { font-size: 1.15rem; }
+/* O esmaecido do fim do texto recolhido é um comprimento registrado, para poder animar até sumir quando o texto abre */
+@property --situacion-fade { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.situacion-texto {
+  --situacion-fade: 0%;
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - var(--situacion-fade)), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--situacion-fade)), transparent);
+}
+.situacion-texto[data-recolhido="true"] { --situacion-fade: 45%; }
+/* Capa da UP ao lado da situação (popup no celular): ao abrir o texto ela encolhe até sumir e o texto toma a largura.
+   A largura é a da capa do celular (w-24 em DetalheDaUnidade) */
+.capa-recolhe { width: 6rem; overflow: hidden; }
+.capa-recolhe[data-fora="true"] { width: 0; margin-right: -0.75rem; opacity: 0; }
 .situacion-texto strong {
   color: var(--text-primary);
   background: linear-gradient(transparent 64%, color-mix(in srgb, var(--accent) 45%, transparent) 64%);
@@ -841,6 +853,17 @@ html[data-splash="visto"] .osmo-splash {
   .traco-cresce { animation: traco-cresce 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.35s backwards; }
   .anel-enche   { animation: anel-enche 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
   .situacion-texto strong { animation: marca-texto 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.5s backwards; }
+  /* Abrir e fechar "Leer completa": o cartão, o texto e a capa se movem juntos */
+  .situacion-cartao { transition: padding 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .situacion-selo { transition: left 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .situacion-texto {
+    transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1), font-size 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+      line-height 0.4s cubic-bezier(0.23, 1, 0.32, 1), --situacion-fade 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .capa-recolhe {
+    transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1), margin-right 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 0.25s ease-out;
+  }
 }
 
 /* Botões da Oxígeno: pílula, com a fonte do sistema. O !important vence estilos em linha

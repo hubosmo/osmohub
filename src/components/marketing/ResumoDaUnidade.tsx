@@ -8,7 +8,7 @@ import { textoSemHtml } from "@/lib/utils";
 import type { UnidadeDaPortada } from "./montar-materias";
 
 // O miolo do popup: situação problema (como dentro da plataforma), o que há para estudar e as áreas. No celular a
-// `capa` vem aqui, ao lado da situação, e sai quando o texto é aberto, para ele usar a largura toda
+// `capa` vem aqui, ao lado da situação, e encolhe e some quando o texto é aberto (e volta ao fechar), para ele usar a largura toda
 export function ResumoDaUnidade({ unidade, capa }: { unidade: UnidadeDaPortada; capa?: ReactNode }) {
   const [textoAberto, setTextoAberto] = useState(false);
   const { videos, artigos, questionarios } = unidade.conteudo;
@@ -21,7 +21,12 @@ export function ResumoDaUnidade({ unidade, capa }: { unidade: UnidadeDaPortada; 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-3">
-        {capa && !textoAberto && <div className={unidade.situacao ? "entra-lado mt-4 shrink-0" : "entra-lado mx-auto"}>{capa}</div>}
+        {capa && !unidade.situacao && <div className="entra-lado mx-auto">{capa}</div>}
+        {capa && unidade.situacao && (
+          <div className="capa-recolhe shrink-0" data-fora={textoAberto} aria-hidden={textoAberto}>
+            <div className="entra-lado mt-4">{capa}</div>
+          </div>
+        )}
         {unidade.situacao && (
           <div className="flex min-w-0 flex-1 flex-col">
             {MARCA.recursos.situacaoProblema
