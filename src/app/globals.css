@@ -668,6 +668,8 @@ html[data-splash="visto"] .osmo-splash {
   .atomo-clarao { animation: atomo-clarao 4.5s ease-in-out infinite; }
   /* Átomo fora da tela: as animações infinitas param (senão seguem gastando CPU e bateria no celular) */
   [data-atomo-pausado="true"] :is(.atomo-luz, .atomo-respira, .atomo-clarao) { animation-play-state: paused; }
+  /* Celular e tablet: a luz das órbitas só corre enquanto o átomo gira (o JS marca data-atomo-movendo ao rolar) */
+  @media (max-width: 1023px), (pointer: coarse) { [data-atomo-movendo="false"] .atomo-luz { animation-play-state: paused; } }
 }
 
 /* Fundo da página inicial (FundoPublico); as imagens vêm da marca, em variáveis */

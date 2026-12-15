@@ -25,7 +25,9 @@ const ICONES: Record<RecursoDoAtomo["id"], Icon> = {
 const POEIRA = [[12, 18, 10, 2], [86, 12, 6, 1], [92, 66, 12, 3], [8, 74, 7, 1], [68, 94, 8, 2], [32, 6, 5, 0]];
 
 const VOLTA_MS = 36000;
+// No modo leve o átomo se redesenha no máximo a cada 30 ms enquanto gira, e a inércia da rolagem leva uns 0,4 s para acabar
 const INTERVALO_LEVE_MS = 30;
+const INERCIA_MS = 140;
 const PASSO_MS = 3800;
 const PAUSA_APOS_TOQUE_MS = 9000;
 
@@ -59,6 +61,8 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
   const bolhas = useRef<(HTMLSpanElement | null)[]>([]);
   const orbitas = useRef<(SVGGElement | null)[]>([]);
   const tempo = useRef(TEMPO_INICIAL);
+  // Modo leve: ângulo que a rolagem ainda vai somar ao giro (guardado fora do efeito, que se refaz a cada elétron ativo)
+  const impulso = useRef(0);
   // Fora da tela o átomo para de girar e de avançar, para não gastar bateria
   const quadroDoAtomo = useRef<HTMLDivElement>(null);
   const naTela = useInView(quadroDoAtomo);
@@ -74,27 +78,20 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
     return () => clearTimeout(espera);
   }, [ativo, tocado, sobre, reduzir, rodando, recursos.length]);
 
-  // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro
+  // O giro escreve direto nos elementos, sem redesenhar o React a cada quadro. No computador ele é contínuo; no celular e
+  // no tablet (modo leve) o átomo só gira enquanto a página rola, e a luz das órbitas corre junto: parado, quase não gasta
   useEffect(() => {
     if (reduzir || !rodando) return;
-    // Celular e tablet: versão leve (30 quadros por segundo, órbitas redesenhadas a cada 3º quadro, sem desfoque nos elétrons)
     const leve = emModoLeve();
+    const quadroEl = quadroDoAtomo.current;
     // Elementos e últimos valores escritos guardados uma vez: nada de consultar o DOM nem reescrever valor igual a cada quadro
     const nomes = bolhas.current.map((bolha) => bolha?.querySelector<HTMLElement>("[data-nome]") ?? null);
     const tracos = orbitas.current.map((grupo) => (grupo ? Array.from(grupo.querySelectorAll("path")) : []));
     const escritoBolha = bolhas.current.map((): Record<string, string> => ({}));
     const escritoNome = bolhas.current.map(() => "");
     const escritoAnel = orbitas.current.map(() => ({ giro: "", caminho: "" }));
-    let quadro = 0;
-    let antes: number | null = null;
-    let ultimo = -Infinity;
-    let desenhos = 0;
-    const girar = (agora: number) => {
-      quadro = requestAnimationFrame(girar);
-      if (leve && agora - ultimo < INTERVALO_LEVE_MS) return;
-      ultimo = agora;
-      if (antes !== null && sobre === null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
-      antes = agora;
+
+    const desenhar = () => {
       bolhas.current.forEach((bolha, i) => {
         if (!bolha) return;
         const estilo = estiloDaBolha(lugares[i], tempo.current, i === ativo);
@@ -109,17 +106,62 @@ export function AtomoDeRecursos({ recursos }: { recursos: RecursoDoAtomo[] }) {
           if (opacidade !== escritoNome[i]) { escritoNome[i] = opacidade; nome.style.opacity = opacidade; }
         }
       });
-      // Os anéis mudam devagar: na versão leve, só a cada 3º quadro desenhado
-      if (!leve || desenhos++ % 3 === 0) {
-        orbitas.current.forEach((grupo, i) => {
-          const nivel = i % NIVEIS.length;
-          const { inclinacao, b } = anelDoNivel(nivel, tempo.current);
-          const caminho = caminhoDoAnel(NIVEIS[nivel].a, b);
-          const giro = `rotate(${inclinacao.toFixed(2)})`;
-          if (giro !== escritoAnel[i].giro) { escritoAnel[i].giro = giro; grupo?.setAttribute("transform", giro); }
-          if (caminho !== escritoAnel[i].caminho) { escritoAnel[i].caminho = caminho; tracos[i].forEach((traco) => traco.setAttribute("d", caminho)); }
-        });
-      }
+      orbitas.current.forEach((grupo, i) => {
+        const nivel = i % NIVEIS.length;
+        const { inclinacao, b } = anelDoNivel(nivel, tempo.current);
+        const caminho = caminhoDoAnel(NIVEIS[nivel].a, b);
+        const giro = `rotate(${inclinacao.toFixed(2)})`;
+        if (giro !== escritoAnel[i].giro) { escritoAnel[i].giro = giro; grupo?.setAttribute("transform", giro); }
+        if (caminho !== escritoAnel[i].caminho) { escritoAnel[i].caminho = caminho; tracos[i].forEach((traco) => traco.setAttribute("d", caminho)); }
+      });
+    };
+
+    let quadro = 0;
+    if (leve) {
+      // O giro vem da rolagem: cada px rolado vira um pouco de ângulo, que o átomo vai consumindo com inércia e então para
+      const radPorPx = (Math.PI / 2) / Math.max(600, window.innerHeight); // um quarto de volta por tela rolada
+      let ultimoY = window.scrollY;
+      let antes: number | null = null;
+      let acumulado = 0;
+      const marcar = (movendo: boolean) => quadroEl?.setAttribute("data-atomo-movendo", String(movendo));
+      const passo = (agora: number) => {
+        quadro = 0;
+        acumulado += antes === null ? 0 : Math.min(agora - antes, 100);
+        antes = agora;
+        if (acumulado >= INTERVALO_LEVE_MS) {
+          const dado = impulso.current * (1 - Math.exp(-acumulado / INERCIA_MS));
+          impulso.current -= dado;
+          tempo.current += dado;
+          acumulado = 0;
+          desenhar();
+        }
+        if (Math.abs(impulso.current) > 0.002) quadro = requestAnimationFrame(passo);
+        else { antes = null; marcar(false); }
+      };
+      const aoRolar = () => {
+        const y = window.scrollY;
+        impulso.current = Math.max(-Math.PI, Math.min(Math.PI, impulso.current + (y - ultimoY) * radPorPx));
+        ultimoY = y;
+        marcar(true);
+        if (!quadro) quadro = requestAnimationFrame(passo);
+      };
+      desenhar();
+      marcar(Math.abs(impulso.current) > 0.002);
+      if (Math.abs(impulso.current) > 0.002) quadro = requestAnimationFrame(passo);
+      window.addEventListener("scroll", aoRolar, { passive: true });
+      return () => {
+        window.removeEventListener("scroll", aoRolar);
+        cancelAnimationFrame(quadro);
+        quadroEl?.removeAttribute("data-atomo-movendo");
+      };
+    }
+
+    let antes: number | null = null;
+    const girar = (agora: number) => {
+      quadro = requestAnimationFrame(girar);
+      if (antes !== null && sobre === null) tempo.current += ((agora - antes) / VOLTA_MS) * 2 * Math.PI;
+      antes = agora;
+      desenhar();
     };
     quadro = requestAnimationFrame(girar);
     return () => cancelAnimationFrame(quadro);
