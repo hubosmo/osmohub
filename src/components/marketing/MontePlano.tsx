@@ -45,7 +45,7 @@ export function MontePlano({ precos, materias, cotacao, titulo }: { precos: Prec
     <div className="flex flex-col items-center gap-3">
       {titulo}
 
-      <div className="entra flex w-full max-w-[17rem] flex-col gap-2 sm:w-auto sm:max-w-none sm:flex-row">
+      <div className="entra flex w-full gap-2 sm:w-auto [&>*]:min-w-0 [&>*]:flex-auto sm:[&>*]:flex-none">
         <ChaveDeOpcoes rotulo="Forma de pago" valor={periodo} onMudar={setPeriodo} opcoes={[{ id: "mensual", nome: "Mensual" }, { id: "anual", nome: "Anual", selo: `−${economia}%` }]} />
         {cotacao && <ChaveDeOpcoes rotulo="Moneda" valor={moeda} onMudar={setMoeda} opcoes={[{ id: "pesos", nome: "Pesos" }, { id: "reales", nome: "Reales (Pix)" }]} />}
       </div>

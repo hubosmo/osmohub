@@ -46,7 +46,7 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
   // No celular: título e molécula na primeira linha, cartas ao lado do preço, para o carrinho ficar baixo.
   // No computador: molécula e cartas lado a lado e o resto empilhado, na altura das capas
   return (
-    <div ref={caixa} className="entra relative mx-auto grid w-full max-w-[17rem] grid-cols-[5.5rem_1fr] items-center gap-x-2 gap-y-1.5 rounded-3xl border border-[var(--border)] px-3 py-2.5 text-center md:h-[16rem] md:grid-cols-2 md:content-between md:gap-y-0 md:px-4 md:py-2" style={{ ...VIDRO_FOSCO, ...cascata(3) }}>
+    <div ref={caixa} className="entra relative mx-auto grid w-full grid-cols-[5.5rem_1fr] items-center gap-x-2 gap-y-1.5 rounded-3xl border border-[var(--border)] px-3 py-2.5 text-center md:h-[16rem] md:grid-cols-2 md:content-between md:gap-y-0 md:px-4 md:py-2" style={{ ...VIDRO_FOSCO, ...cascata(3) }}>
       <p className="col-span-2 flex min-h-8 items-center gap-2 justify-self-start text-xs font-semibold uppercase tracking-wider md:min-h-0 md:justify-self-center" style={{ color: "var(--text-secondary)" }}>
         Tu plan
         {/* key: cada vez que o combo se forma, o selo salta */}
