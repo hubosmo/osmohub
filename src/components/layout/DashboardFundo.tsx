@@ -35,9 +35,9 @@ export function DashboardFundo() {
     >
       <style>{`
         .dashboard-fundo {
-          /* Maior que a tela: sem a folga, o desfoque deixa as bordas esmaecidas. A altura é presa à tela «grande» (lvh):
-             com inset, no celular o fundo crescia quando a barra do navegador sumia ao rolar e a imagem pulava */
-          top: -${FOLGA_PX}px;
+          /* Maior que a tela: sem a folga, o desfoque deixa as bordas esmaecidas. Altura presa à tela «grande» (lvh) e
+             ancorado embaixo: no celular a barra do navegador some ao rolar, e o topo da área visível sobe junto com ela */
+          bottom: -${FOLGA_PX}px;
           left: -${FOLGA_PX}px;
           right: -${FOLGA_PX}px;
           height: calc(100vh + ${2 * FOLGA_PX}px);

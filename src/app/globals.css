@@ -675,9 +675,10 @@ html[data-splash="visto"] .osmo-splash {
    ficarem esmaecidas */
 .fundo-desfocado { filter: blur(4px); inset: -16px; }
 .fundo-publico { background: var(--fundo-escuro) center / cover no-repeat; }
-/* Altura presa à tela «grande» (lvh): com `inset`, no celular o fundo crescia quando a barra do navegador sumia ao rolar,
-   e a imagem subia e depois voltava. 100vh na linha de cima é o plano B de navegador sem lvh */
-.fundo-publico { bottom: auto; height: calc(100vh + 32px); height: calc(100lvh + 32px); }
+/* No celular a barra do navegador some ao rolar. Dois cuidados para a imagem ficar parada: a altura é presa à tela
+   «grande» (lvh), senão ela crescia e a imagem era reescalada; e o fundo é ancorado embaixo, porque o topo da área
+   visível sobe junto com a barra e levava a imagem junto. 100vh na linha de cima é o plano B de navegador sem lvh */
+.fundo-publico { top: auto; height: calc(100vh + 32px); height: calc(100lvh + 32px); }
 :root[data-theme="light"] .fundo-publico { background-image: var(--fundo-claro); }
 @media (max-width: 767px) {
   .fundo-publico { background-image: var(--fundo-escuro-mobile); }

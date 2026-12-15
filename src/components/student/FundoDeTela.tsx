@@ -17,7 +17,7 @@ export function FundoDeTela({ fundo, classe }: { fundo: DadosFundo | null | unde
     url ? `${seletor} { display: block; background-image: url("${encodeURI(decodeURI(url)).replace(/["<>]/g, "")}"); }` : "";
 
   const css = [
-    `.${classe} { display: none; position: fixed; z-index: -10; pointer-events: none; background-size: cover; background-position: center; top: ${-folga}px; left: ${-folga}px; right: ${-folga}px; height: calc(100vh + ${2 * folga}px); height: calc(100lvh + ${2 * folga}px);${desfoque ? ` filter: blur(${desfoque}px);` : ""} }`,
+    `.${classe} { display: none; position: fixed; z-index: -10; pointer-events: none; background-size: cover; background-position: center; bottom: ${-folga}px; left: ${-folga}px; right: ${-folga}px; height: calc(100vh + ${2 * folga}px); height: calc(100lvh + ${2 * folga}px);${desfoque ? ` filter: blur(${desfoque}px);` : ""} }`,
     regra(escuro, fundo.fundo_url),
     regra(claro, fundo.fundo_url_light),
     `@media (max-width: 767px) { ${regra(escuro, fundo.fundo_mobile_url)} ${regra(claro, fundo.fundo_mobile_url_light)} }`,
