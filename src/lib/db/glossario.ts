@@ -1,7 +1,8 @@
 import { prisma } from "./prisma";
 import { semAcento } from "@/lib/busca-topicos";
 import { chaveDoTermo, termoCombina } from "@/lib/glossario-chave";
-import type { TemaEnlazado, TermoDefinido } from "@/lib/artigo-enlaces";
+import { idsDosEnlaces, type TemaEnlazado, type TermoDefinido } from "@/lib/artigo-enlaces";
+import type { JSONContent } from "@tiptap/react";
 
 const LIMITE_RESULTADOS = 8;
 
@@ -71,4 +72,33 @@ export async function salvarTermoNoGlossario({ id, termo, definicao }: { id?: st
     ? await prisma.termo.update({ where: { id: igual.id }, data: { definicao }, select: { id: true } })
     : await prisma.termo.create({ data: { termo, definicao }, select: { id: true } });
   return salvo.id;
+}
+
+export type TermoComUso = TermoDoGlossario & { artigos: string[] };
+
+// Tela do glossário no admin: cada termo com os temas cujo artigo o marca
+export async function listarGlossarioAdmin(): Promise<TermoComUso[]> {
+  const [termos, artigos] = await Promise.all([
+    prisma.termo.findMany({ select: { id: true, termo: true, definicao: true } }),
+    prisma.artigo.findMany({ select: { content: true, topico: { select: { titulo: true } } } }),
+  ]);
+  const usos = new Map<string, string[]>();
+  for (const artigo of artigos) {
+    for (const id of idsDosEnlaces(artigo.content as JSONContent).termos) usos.set(id, [...(usos.get(id) ?? []), artigo.topico.titulo]);
+  }
+  return termos
+    .map((t) => ({ ...t, artigos: usos.get(t.id) ?? [] }))
+    .sort((a, b) => a.termo.localeCompare(b.termo, "es"));
+}
+
+// Outro termo com o mesmo nome (sem contar acento, maiúsculas e plural), para não duplicar
+export async function getTermoIgual(termo: string, ignorarId?: string): Promise<string | null> {
+  const chave = chaveDoTermo(termo);
+  const termos = await prisma.termo.findMany({ select: { id: true, termo: true } });
+  return termos.find((t) => t.id !== ignorarId && chaveDoTermo(t.termo) === chave)?.termo ?? null;
+}
+
+// A marca fica no artigo, mas sem o termo vira texto comum (semEnlacesQuebrados)
+export async function excluirTermoDoGlossario(id: string): Promise<void> {
+  await prisma.termo.delete({ where: { id } });
 }

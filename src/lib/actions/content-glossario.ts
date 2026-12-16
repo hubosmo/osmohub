@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
-import { buscarTemasParaEnlazar, buscarTermos, salvarTermoNoGlossario, type TemaParaEnlazar, type TermoDoGlossario } from "@/lib/db/glossario";
+import { buscarTemasParaEnlazar, buscarTermos, excluirTermoDoGlossario, getTermoIgual, salvarTermoNoGlossario, type TemaParaEnlazar, type TermoDoGlossario } from "@/lib/db/glossario";
 
 export async function buscarTemasDoEnlace(busca: string): Promise<TemaParaEnlazar[]> {
   await requireAdmin();
@@ -28,4 +28,28 @@ export async function salvarTermo(dados: { id?: string; termo: string; definicao
     console.error("[salvarTermo]", e);
     return { ok: false, erro: "No se pudo guardar el término." };
   }
+}
+
+// Tela do glossário: diferente do editor, criar um nome que já existe é recusado em vez de atualizar o antigo
+export async function guardarTermoDoGlossario(dados: { id?: string; termo: string; definicao: string }): Promise<{ ok: true } | { ok: false; erro: string }> {
+  await requireAdmin();
+  const igual = await getTermoIgual(dados.termo.trim(), dados.id);
+  if (igual) return { ok: false, erro: `Ya existe en el glosario como «${igual}».` };
+  const r = await salvarTermo(dados);
+  if (!r.ok) return r;
+  revalidatePath("/admin/glosario");
+  return { ok: true };
+}
+
+export async function excluirTermo(id: string): Promise<{ ok: true } | { ok: false; erro: string }> {
+  await requireAdmin();
+  try {
+    await excluirTermoDoGlossario(id);
+  } catch (e) {
+    console.error("[excluirTermo]", e);
+    return { ok: false, erro: "No se pudo eliminar el término." };
+  }
+  revalidatePath("/cursos", "layout");
+  revalidatePath("/admin/glosario");
+  return { ok: true };
 }

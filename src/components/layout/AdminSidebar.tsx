@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Box, HelpCircle, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ArrowLeft, BookMarked, Box, HelpCircle, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import { MARCA } from "@/lib/brand";
 
@@ -10,6 +10,7 @@ const ADMIN_NAV = [
   { href: "/admin/content", label: "Contenido", icon: LayoutPanelLeft },
   { href: "/admin/quizzes", label: "Quizzes", icon: HelpCircle },
   { href: "/admin/modelos-3d", label: "Modelos 3D", icon: Box },
+  { href: "/admin/glosario", label: "Glosario", icon: BookMarked },
   { href: "/admin/novedades", label: "Novedades", icon: Megaphone },
   // "Simulaciones" (/admin/simulaciones) e "Usuarios" (/admin/usuarios) voltam ao menu quando as páginas existirem
 ];

@@ -19,5 +19,5 @@ O aluno encontra no artigo termos que são assunto de outro tema ou que pedem s�
 ## Consequências
 
 - Migration `20261216150000_glossario` precisa ir aos dois bancos antes de o código ser publicado.
-- Ainda não há tela para listar e apagar termos: criar e editar é pelo próprio editor.
+- O glossário é gerido em `/admin/glosario` (criar, editar, apagar, uso por artigo) e também pelo editor. Apagar um termo em uso deixa a palavra como texto comum.
 - Vale só para artigos; legendas e outros textos (MiniEditor) ficam para depois.
