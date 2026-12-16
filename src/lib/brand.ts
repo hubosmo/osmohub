@@ -34,6 +34,15 @@ export interface PassoDoMetodo {
   captura: string | null;
 }
 
+// Uma pergunta frequente da página inicial, com a resposta. `itens` (lista) e `fecho` (frase final) são opcionais,
+// para respostas que enumeram coisas
+export interface PerguntaDaPortada {
+  pergunta: string;
+  resposta: string;
+  itens?: string[];
+  fecho?: string;
+}
+
 // Recurso da plataforma desenhado como elétron na página inicial. `camada` 1 = órbita de dentro, 2 = de fora
 export interface RecursoDoAtomo {
   id: "video" | "articulo" | "atlas" | "cuestionario" | "practica" | "plan" | "cuaderno" | "celular";
@@ -96,6 +105,8 @@ export interface Marca {
     metodo: { titulo: string; passos: PassoDoMetodo[] } | null;
     // Seção de preços (null = sem a seção)
     precos: PrecosDaPortada | null;
+    // Perguntas frequentes, depois dos preços (null = sem a seção)
+    perguntas: { titulo: string; itens: PerguntaDaPortada[] } | null;
     // Easter egg: popup aberto ao clicar no núcleo do átomo (null = núcleo só decorativo)
     segredo: {
       titulo: string;
@@ -161,6 +172,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       aviso: null,
       metodo: null,
       precos: null,
+      perguntas: null,
       segredo: null,
     },
     recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
@@ -227,6 +239,39 @@ const MARCAS: Record<MarcaId, Marca> = {
           { id: "articulo", acao: "Leé el artículo", texto: "El texto ordenado, con las tablas para repasar.", captura: null },
           { id: "atlas", acao: "Explorá el atlas", texto: "Las imágenes de cada estructura para reconocerlas.", captura: null },
           { id: "cuestionario", acao: "Ponete a prueba", texto: "Preguntas con explicación cuando te equivocás y tu mejor nota guardada.", captura: null },
+        ],
+      },
+      // Rascunho: pagamento, prazo e baixa dependem de decisões ainda abertas (docs/site-publico.md)
+      perguntas: {
+        titulo: "preguntas frecuentes",
+        itens: [
+          { pergunta: "¿Cómo pago?", resposta: "Elegís tu plan, mensual o anual, y pagás con Mercado Pago. Si estás en Brasil, podés pagar con Pix, en reales al valor del día." },
+          { pergunta: "¿Por cuánto tiempo tengo acceso?", resposta: "El plan mensual vale mientras tu suscripción esté activa, y el anual por 12 meses. Es por disciplina: pagás solo por lo que vas a cursar." },
+          { pergunta: "¿Puedo cancelar mi suscripción?", resposta: "Sí, cuando quieras. En el plan mensual, al cancelar podés seguir estudiando hasta terminar el mes que ya pagaste. Al mes siguiente no se te cobra más y el acceso se termina." },
+          { pergunta: "¿Puedo probar antes de pagar?", resposta: "Sí. Creá tu cuenta con «Probá gratis» y conocé la plataforma antes de elegir tu plan." },
+          {
+            pergunta: "¿Funciona en el celular?",
+            resposta: "Sí. Estudiás desde el celular o la computadora, donde estés, y tu avance queda guardado en tu cuenta. Además, usamos tecnología PWA: podés instalarla como una app en tu pantalla de inicio, sin pasar por la tienda de aplicaciones.",
+            itens: [
+              "Android (Chrome): tocá el menú ⋮ y elegí «Instalar aplicación» o «Agregar a la pantalla principal».",
+              "iPhone (Safari): tocá el botón Compartir y elegí «Agregar a pantalla de inicio».",
+            ],
+            fecho: "Se abre a pantalla completa, como cualquier app.",
+          },
+          {
+            pergunta: "¿Qué ofrece la plataforma?",
+            resposta: "Cada disciplina está organizada por UP, y cada UP aborda sus materias, tema por tema. Según el tema, vas a encontrar:",
+            itens: [
+              "Artículo con el texto ordenado",
+              "Videos explicativos",
+              "Atlas de imágenes y atlas 3D",
+              "Tablas de repaso",
+              "Cuestionarios para practicar",
+              "Resúmenes en PDF para descargar",
+            ],
+            fecho: "No todos los temas tienen todo: cada uno trae lo que le corresponde.",
+          },
+          { pergunta: "¿De dónde sale el contenido?", resposta: "El curso está organizado a partir del material que brinda la propia facultad, UP por UP, y lo actualizamos constantemente para ofrecerte el mejor contenido de estudio." },
         ],
       },
       segredo: {

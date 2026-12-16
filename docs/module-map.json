@@ -589,6 +589,8 @@
         "src/components/marketing/CartaoDoElemento.tsx",
         "src/components/marketing/EsferaBolha.tsx",
         "src/components/marketing/SecaoMetodo.tsx",
+        "src/components/marketing/SecaoPerguntas.tsx",
+        "src/components/marketing/ListaDePerguntas.tsx",
         "src/components/marketing/SecaoPrecos.tsx",
         "src/components/marketing/MontePlano.tsx",
         "src/components/marketing/ChaveDeOpcoes.tsx",

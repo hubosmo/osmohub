@@ -789,6 +789,13 @@ html[data-splash="visto"] .osmo-splash {
   mask-image: linear-gradient(to bottom, black calc(100% - var(--situacion-fade)), transparent);
 }
 .situacion-texto[data-recolhido="true"] { --situacion-fade: 45%; }
+/* Perguntas frequentes: a resposta abre pela altura do conteúdo (linhas do grid de 0fr a 1fr) */
+.pergunta-resposta { display: grid; grid-template-rows: 0fr; }
+.pergunta-resposta[data-aberta="true"] { grid-template-rows: 1fr; }
+@media (prefers-reduced-motion: no-preference) {
+  .pergunta-resposta { transition: grid-template-rows 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+  .pergunta-seta { transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+}
 /* Capa da UP ao lado da situação (popup no celular): ao abrir o texto ela encolhe até sumir e o texto toma a largura.
    A largura é a da capa do celular (w-24 em DetalheDaUnidade) */
 .capa-recolhe { width: 6rem; overflow: hidden; }
