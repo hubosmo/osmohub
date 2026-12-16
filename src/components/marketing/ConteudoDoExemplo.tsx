@@ -1,8 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Volume2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pointer, Volume2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import type { ExemploDoPasso } from "@/lib/brand";
+
+// O leitor de artigo só baixa quando alguém abre a aba
+const ArtigoDoExemplo = dynamic(() => import("./ArtigoDoExemplo").then((m) => m.ArtigoDoExemplo), { ssr: false });
+
+const CuestionarioDoExemplo = dynamic(() => import("./CuestionarioDoExemplo").then((m) => m.CuestionarioDoExemplo), { ssr: false });
 
 const PRINCIPAL = { color: "var(--text-primary)" };
 const SECUNDARIO = { color: "var(--text-secondary)" };
@@ -23,84 +29,50 @@ function Video({ src }: { src: string }) {
   );
 }
 
-function Articulo({ titulo, paragrafos, destaque, tabela }: Extract<ExemploDoPasso, { tipo: "articulo" }>) {
+type Ficha = { pontos: { nome: string; funcao: string }[]; ativo: number | null; onMudar: (i: number) => void; cor: string };
+
+// O que se lê sobre o ponto tocado, na cor da matéria, com setas para percorrer todos. Antes do primeiro toque é o
+// convite; a altura mínima é a mesma nos dois casos, para a imagem não mudar de tamanho
+function FichaDoPonto({ pontos, ativo, onMudar, cor }: Ficha) {
+  const ponto = ativo === null ? null : pontos[ativo];
+  const seta = "flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-transform hover:scale-110";
+  const ir = (passo: number) => onMudar(ativo === null ? 0 : (ativo + passo + pontos.length) % pontos.length);
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3 text-sm leading-relaxed">
-      <h4 className="text-lg font-bold" style={PRINCIPAL}>{titulo}</h4>
-      <p style={SECUNDARIO}>
-        <mark className="rounded px-1" style={{ backgroundColor: "color-mix(in srgb, var(--accent) 30%, transparent)", color: "var(--text-primary)" }}>{destaque}</mark>
-      </p>
-      {paragrafos.map((p) => <p key={p} style={SECUNDARIO}>{p}</p>)}
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
-        <table className="w-full text-left text-sm">
-          <thead style={{ backgroundColor: "var(--bg-elevated)" }}>
-            <tr>{tabela.cabecalho.map((c) => <th key={c} className="px-3 py-2 font-semibold" style={PRINCIPAL}>{c}</th>)}</tr>
-          </thead>
-          <tbody>
-            {tabela.linhas.map((linha) => (
-              <tr key={linha[0]} className="border-t border-[var(--border)]">
-                {linha.map((celula) => <td key={celula} className="px-3 py-2" style={SECUNDARIO}>{celula}</td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="flex min-h-[4.75rem] items-center gap-2 rounded-2xl border p-2 sm:gap-3 sm:px-3" style={{ borderColor: `color-mix(in srgb, ${cor} 45%, transparent)`, backgroundColor: `color-mix(in srgb, ${cor} 10%, var(--bg-surface))` }}>
+      <button type="button" onClick={() => ir(ativo === null ? 0 : -1)} aria-label="Parte anterior" className={seta} style={{ borderColor: "var(--border)", ...PRINCIPAL }}><ChevronLeft size={16} /></button>
+      <div key={ativo ?? "convite"} aria-live="polite" className="entra flex min-w-0 flex-1 items-center gap-3 text-left">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/60 text-sm font-bold text-white" style={{ background: `linear-gradient(to top right, color-mix(in srgb, ${cor} 55%, black), ${cor})` }}>
+          {ativo === null ? <Pointer size={18} /> : ativo + 1}
+        </span>
+        <p className="min-w-0 text-xs leading-snug sm:text-sm" style={SECUNDARIO}>
+          {ponto
+            ? <><strong className="block text-sm sm:text-base" style={PRINCIPAL}>{ponto.nome}</strong>{ponto.funcao}</>
+            : <><strong className="block text-sm sm:text-base" style={PRINCIPAL}>Explorá la imagen</strong>Tocá un número para ver cada parte.</>}
+        </p>
       </div>
+      <button type="button" onClick={() => ir(1)} aria-label="Parte siguiente" className={seta} style={{ borderColor: "var(--border)", ...PRINCIPAL }}><ChevronRight size={16} /></button>
     </div>
   );
 }
 
-// Esquema do corte de um vaso sanguíneo (luz e as três túnicas), só em traços, com os pontos que o visitante toca. Coordenadas no viewBox 320 x 200
-function Atlas({ pontos }: Extract<ExemploDoPasso, { tipo: "atlas" }>) {
+// A imagem com os pontos que o visitante toca. `x` e `y` em pixels da imagem. A caixa dos pontos tem sempre a
+// proporção da imagem e cabe no espaço da aba (unidades cq), para eles não saírem do lugar
+function Atlas({ imagem, largura, altura, pontos, cor = "var(--accent)" }: Extract<ExemploDoPasso, { tipo: "atlas" }>) {
   const [ativo, setAtivo] = useState<number | null>(null);
-  const traco = { stroke: "var(--text-muted)", strokeWidth: 2 };
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
-      <div className="relative">
-        <svg viewBox="0 0 320 200" aria-hidden="true" className="w-full">
-          <circle cx="160" cy="100" r="92" style={{ ...traco, fill: "var(--text-muted)", fillOpacity: 0.12 }} />
-          <circle cx="160" cy="100" r="70" style={{ stroke: "var(--accent)", strokeWidth: 3, fill: "var(--accent)", fillOpacity: 0.22 }} />
-          <circle cx="160" cy="100" r="42" style={{ stroke: "var(--accent)", strokeWidth: 2, fill: "var(--bg-surface)" }} />
-          <circle cx="160" cy="100" r="34" style={{ fill: "var(--accent)", opacity: 0.35 }} />
-        </svg>
-        {pontos.map((ponto, i) => (
-          <button key={ponto.nome} type="button" onClick={() => setAtivo(i)} aria-label={ponto.nome} aria-pressed={ativo === i} className="absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 text-xs font-bold" style={{ left: `${(ponto.x / 320) * 100}%`, top: `${(ponto.y / 200) * 100}%`, borderColor: "var(--accent)", backgroundColor: ativo === i ? "var(--accent)" : "var(--bg-surface)", color: "var(--text-primary)" }}>
-            {i + 1}
-          </button>
-        ))}
+    <div data-preenche className="flex h-full min-h-0 w-full flex-col gap-2">
+      <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
+        <div className="relative" style={{ width: `min(100cqw, 100cqh * ${largura / altura})`, aspectRatio: `${largura} / ${altura}` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- arquivo pequeno e já otimizado em public/ */}
+          <img src={imagem} alt="Célula con sus organelas" className="h-full w-full" />
+          {pontos.map((ponto, i) => (
+            <button key={ponto.nome} type="button" onClick={() => setAtivo(i)} aria-label={ponto.nome} aria-pressed={ativo === i} className={`absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-white text-[11px] font-bold text-white shadow-md transition-transform sm:h-7 sm:w-7 sm:text-xs ${ativo === i ? "scale-125" : "hover:scale-110"}`} style={{ left: `${(ponto.x / largura) * 100}%`, top: `${(ponto.y / altura) * 100}%`, backgroundColor: ativo === i ? "var(--accent)" : "color-mix(in srgb, var(--accent) 80%, black)" }}>
+              {i + 1}
+            </button>
+          ))}
+        </div>
       </div>
-      <p aria-live="polite" className="min-h-[2.75rem] text-center text-sm" style={SECUNDARIO}>
-        {ativo === null ? "Tocá un número para ver la estructura." : <><strong style={PRINCIPAL}>{pontos[ativo].nome}:</strong> {pontos[ativo].funcao}</>}
-      </p>
-    </div>
-  );
-}
-
-function Cuestionario({ pregunta, opciones, correcta, explicacion }: Extract<ExemploDoPasso, { tipo: "cuestionario" }>) {
-  const [escolhida, setEscolhida] = useState<number | null>(null);
-  const respondida = escolhida !== null;
-  return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <p className="text-base font-semibold" style={PRINCIPAL}>{pregunta}</p>
-      {opciones.map((opcao, i) => {
-        const certa = respondida && i === correcta;
-        const errada = escolhida === i && i !== correcta;
-        const cor = certa ? "var(--success)" : errada ? "var(--accent)" : "var(--border)";
-        return (
-          <button key={opcao} type="button" disabled={respondida} onClick={() => setEscolhida(i)} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm disabled:cursor-default" style={{ borderColor: cor, ...PRINCIPAL }}>
-            {opcao}
-            {certa && <Check size={18} aria-label="Correcta" style={{ color: "var(--success)" }} />}
-            {errada && <X size={18} aria-label="Incorrecta" style={{ color: "var(--accent)" }} />}
-          </button>
-        );
-      })}
-      <div aria-live="polite">
-        {respondida && (
-          <div className="flex flex-col gap-2 rounded-xl p-3 text-sm" style={{ backgroundColor: "var(--bg-elevated)" }}>
-            <p style={SECUNDARIO}><strong style={PRINCIPAL}>{escolhida === correcta ? "¡Bien!" : "Casi."}</strong> {explicacion}</p>
-            <button type="button" onClick={() => setEscolhida(null)} className="self-start cursor-pointer text-sm font-semibold underline" style={PRINCIPAL}>Probar otra vez</button>
-          </div>
-        )}
-      </div>
+      <FichaDoPonto pontos={pontos} ativo={ativo} onMudar={setAtivo} cor={cor} />
     </div>
   );
 }
@@ -108,8 +80,8 @@ function Cuestionario({ pregunta, opciones, correcta, explicacion }: Extract<Exe
 export function ConteudoDoExemplo({ exemplo }: { exemplo: ExemploDoPasso }) {
   switch (exemplo.tipo) {
     case "video": return <Video {...exemplo} />;
-    case "articulo": return <Articulo {...exemplo} />;
+    case "articulo": return <ArtigoDoExemplo materia={exemplo.materia} cor={exemplo.cor ?? "var(--accent)"} />;
     case "atlas": return <Atlas {...exemplo} />;
-    case "cuestionario": return <Cuestionario {...exemplo} />;
+    case "cuestionario": return <CuestionarioDoExemplo {...exemplo} />;
   }
 }

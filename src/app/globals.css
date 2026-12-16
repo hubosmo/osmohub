@@ -730,6 +730,8 @@ html[data-splash="visto"] .osmo-splash {
 }
 /* Na chamada da página inicial, a parte de baixo é o destaque */
 .titulo-capa-chamada .titulo-capa-baixo { font-size: 1.45em; }
+/* Popup de exemplo da página inicial: o nome da aula */
+.titulo-capa.titulo-capa-aula { font-size: 1.2rem; }
 /* Título capa de número («up» pequeno em cima, «01» grande embaixo) */
 .titulo-capa-numero .titulo-capa-baixo { font-size: 2.2em; line-height: 1; }
 /* Reflexo nas letras (design system, seção 6): um brilho azul gelo e lilás atravessa o texto uma única vez. Uso:
@@ -1053,3 +1055,17 @@ html[data-splash="visto"] .osmo-splash {
 .artigo-content .enlace-tema::after { content: "\2197"; margin-left: 0.1em; font-size: 0.7em; font-weight: 700; vertical-align: super; color: var(--accent); }
 .artigo-content .enlace-definicion { text-decoration-style: dotted; }
 .artigo-content :is(.enlace-tema, .enlace-definicion):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* Barra de rolagem de quadros internos, na cor de destaque: fina, arredondada e sem as setas do sistema */
+.rolagem-sistema::-webkit-scrollbar { width: 10px; }
+.rolagem-sistema::-webkit-scrollbar-track { background: transparent; margin-block: 8px; }
+.rolagem-sistema::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent) padding-box;
+}
+.rolagem-sistema::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
+/* Firefox não tem os pseudo-elementos acima */
+@supports not selector(::-webkit-scrollbar) {
+  .rolagem-sistema { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+}

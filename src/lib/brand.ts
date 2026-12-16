@@ -39,8 +39,8 @@ export interface PassoDoMetodo {
 // Cada exemplo é de uma matéria e de um tema da unidade; `cor` é a cor da matéria, lida do banco (SecaoMetodo)
 export type ExemploDoPasso = { materia: string; tema: string; cor?: string } & (
   | { tipo: "video"; src: string }
-  | { tipo: "articulo"; titulo: string; destaque: string; paragrafos: string[]; tabela: { cabecalho: string[]; linhas: string[][] } }
-  | { tipo: "atlas"; pontos: { x: number; y: number; nome: string; funcao: string }[] }
+  | { tipo: "articulo" }
+  | { tipo: "atlas"; imagem: string; largura: number; altura: number; pontos: { x: number; y: number; nome: string; funcao: string }[] }
   | { tipo: "cuestionario"; pregunta: string; opciones: string[]; correcta: number; explicacion: string }
 );
 
@@ -113,8 +113,8 @@ export interface Marca {
     aviso: string | null;
     // Seção «como se estuda» (null = sem a seção). `estilo`: "mapa" (caminho com mini desenhos e volta ao começo) ou
     // "celular" (lista ao lado de um celular com as capturas da plataforma, guardado para voltar: PassosDoMetodo)
-    // `unidad` é a unidade de onde saem os exemplos do popup
-    metodo: { titulo: string; estilo: "mapa" | "celular"; unidad: string; volta: string; passos: PassoDoMetodo[] } | null;
+    // `sigla` (abreviação da disciplina) e `unidad` dizem de onde saem os exemplos do popup
+    metodo: { titulo: string; estilo: "mapa" | "celular"; sigla: string; unidad: string; volta: string; passos: PassoDoMetodo[] } | null;
     // Seção de preços (null = sem a seção)
     precos: PrecosDaPortada | null;
     // Perguntas frequentes, depois dos preços (null = sem a seção)
@@ -255,37 +255,41 @@ const MARCAS: Record<MarcaId, Marca> = {
       metodo: {
         titulo: "así se estudia",
         estilo: "mapa",
+        sigla: "CyD",
         unidad: "UP 01",
         volta: "y repetís con el próximo tema",
         passos: [
           { id: "video", acao: "Mirá el video", texto: "Cada tema explicado de forma simple, para entenderlo antes de memorizar.", captura: null,
-            exemplo: { materia: "Anatomía Normal", tema: "Vasos sanguíneos", tipo: "video", src: "/oxigeno/site/video-exemplo.mp4" } },
+            exemplo: { materia: "Anatomía Normal", tema: "Introducción a los vasos sanguíneos", tipo: "video", src: "/oxigeno/site/video-exemplo.mp4" } },
           { id: "articulo", acao: "Leé el artículo", texto: "El texto ordenado, con las tablas para repasar.", captura: null,
-            // Conteúdo provisório dos três exemplos abaixo: trocar pelo material do curso antes de divulgar
-            exemplo: {
-              materia: "Biología", tema: "La membrana plasmática", tipo: "articulo",
-              titulo: "Estructura y transporte",
-              destaque: "Es una bicapa de fosfolípidos con proteínas que controla qué entra y qué sale de la célula.",
-              paragrafos: ["Los lípidos forman la barrera y las proteínas hacen el transporte, reciben señales y unen células entre sí."],
-              tabela: { cabecalho: ["Transporte", "¿Gasta energía?"], linhas: [["Difusión simple", "No"], ["Difusión facilitada", "No"], ["Transporte activo", "Sí"]] },
-            } },
+            // O texto e o glossário ficam em lib/exemplo-artigo.ts
+            exemplo: { materia: "Biología", tema: "Clasificación de los Seres Vivos", tipo: "articulo" } },
+          // Conteúdo provisório do exemplo de atlas: conferir com o material do curso antes de divulgar
           { id: "atlas", acao: "Explorá el atlas", texto: "Las imágenes de cada estructura para reconocerlas.", captura: null,
             exemplo: {
-              materia: "Anatomía Normal", tema: "Vasos sanguíneos", tipo: "atlas",
+              materia: "Biología", tema: "Célula eucariota", tipo: "atlas",
+              imagem: "/oxigeno/site/atlas-celula.webp", largura: 673, altura: 612,
+              // x e y em pixels da imagem
               pontos: [
-                { x: 160, y: 100, nome: "Luz", funcao: "el espacio por donde circula la sangre." },
-                { x: 160, y: 58, nome: "Túnica íntima", funcao: "endotelio en contacto con la sangre." },
-                { x: 216, y: 100, nome: "Túnica media", funcao: "músculo liso y fibras elásticas; regula el calibre." },
-                { x: 160, y: 181, nome: "Túnica adventicia", funcao: "tejido conectivo que sostiene y fija el vaso." },
+                { x: 27, y: 317, nome: "Membrana plasmática", funcao: "delimita la célula y controla qué entra y qué sale." },
+                { x: 189, y: 372, nome: "Citoplasma", funcao: "el medio donde se encuentran las organelas." },
+                { x: 364, y: 236, nome: "Núcleo", funcao: "guarda el ADN y dirige las actividades de la célula." },
+                { x: 418, y: 163, nome: "Nucléolo", funcao: "zona del núcleo donde se forman las subunidades de los ribosomas." },
+                { x: 317, y: 126, nome: "Retículo endoplasmático rugoso", funcao: "con ribosomas en su superficie, participa en la síntesis de proteínas." },
+                { x: 78, y: 375, nome: "Ribosomas", funcao: "fabrican las proteínas." },
+                { x: 257, y: 284, nome: "Mitocondria", funcao: "produce la mayor parte del ATP, la energía de la célula." },
+                { x: 459, y: 440, nome: "Aparato de Golgi", funcao: "modifica, clasifica y distribuye proteínas y lípidos." },
+                { x: 150, y: 279, nome: "Vesículas", funcao: "pequeñas bolsas que transportan sustancias dentro de la célula." },
               ],
             } },
           { id: "cuestionario", acao: "Ponete a prueba", texto: "Preguntas con explicación cuando te equivocás y tu mejor nota guardada.", captura: null,
             exemplo: {
-              materia: "Biología", tema: "La célula", tipo: "cuestionario",
-              pregunta: "¿En qué orgánulo ocurre la fosforilación oxidativa?",
-              opciones: ["Núcleo", "Mitocondria", "Aparato de Golgi", "Lisosoma"],
-              correcta: 1,
-              explicacion: "La cadena respiratoria y la ATP sintasa están en la membrana interna de la mitocondria.",
+              // Pergunta do questionário de «Términos Anatómicos» da plataforma
+              materia: "Anatomía Normal", tema: "Términos anatómicos", tipo: "cuestionario",
+              pregunta: "¿Cuál es la relación entre el muslo y el pie?",
+              opciones: ["El muslo es distal al pie", "El pie es proximal al muslo", "El muslo es proximal al pie", "El pie es craneal al muslo"],
+              correcta: 2,
+              explicacion: "Proximal indica mayor cercanía al tronco.",
             } },
         ],
       },

@@ -6,18 +6,20 @@ import { fonteCapa } from "./fonte-capa";
 
 // Quebra o nome em duas linhas: a última palavra vai para baixo ("crecimiento y" / "DESARROLLO"). Final curto
 // (ex. "Sociedad II") leva também a palavra anterior. Nome de uma palavra só fica só com a forma de baixo.
-function partirNome(nome: string): [string, string] {
+function partirNome(nome: string, embaixo?: number): [string, string] {
   const palavras = nome.trim().split(/\s+/);
-  const noFim = palavras.length > 2 && palavras[palavras.length - 1].length <= 3 ? 2 : 1;
+  const noFim = embaixo ?? (palavras.length > 2 && palavras[palavras.length - 1].length <= 3 ? 2 : 1);
   return [palavras.slice(0, -noFim).join(" "), palavras.slice(-noFim).join(" ")];
 }
 
-export function TituloCapa({ nome, className = "", como: Titulo = "h1" }: { nome: string; className?: string; como?: "h1" | "h2" | "span" }) {
-  const [cima, baixo] = partirNome(nome);
+// `corBaixo` troca a cor da forma de baixo (ex.: a cor da matéria); sem ela, a cor de destaque.
+// `palavrasEmBaixo` força quantas palavras vão para a forma de baixo
+export function TituloCapa({ nome, className = "", como: Titulo = "h1", corBaixo, palavrasEmBaixo }: { nome: string; className?: string; como?: "h1" | "h2" | "span"; corBaixo?: string; palavrasEmBaixo?: number }) {
+  const [cima, baixo] = partirNome(nome, palavrasEmBaixo);
   return (
     <Titulo className={`titulo-capa ${fonteCapa.className} ${className}`}>
       {cima && <span className="titulo-capa-cima"><span className="texto-reflexo">{cima}</span></span>}{" "}
-      <span className="titulo-capa-baixo"><span className="texto-reflexo">{baixo}</span></span>
+      <span className="titulo-capa-baixo" style={corBaixo ? { backgroundColor: corBaixo } : undefined}><span className="texto-reflexo">{baixo}</span></span>
     </Titulo>
   );
 }

@@ -11,7 +11,7 @@ import type { Opcao, Questao } from "./QuizPlayerOpcoes";
 // Ambiente da tela de perguntas: cor e fundo da matéria, progresso em bolhas e respostas pelo teclado.
 
 // Sobrescreve a cor de destaque só dentro da tela da pergunta
-export function coresDaMateria(materia: Materia | undefined): CSSProperties {
+export function coresDaMateria(materia: Pick<Materia, "cor"> | undefined): CSSProperties {
   const escolhida = corValida(materia?.cor);
   if (!escolhida) return {};
   const cor = corLegivel(escolhida);
