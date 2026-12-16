@@ -63,7 +63,10 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
           </p>
           <h2 className="text-lg font-bold leading-tight" style={{ color: "var(--text-primary)" }}>{data.titulo}</h2>
         </div>
-        <PublicacaoTema topicoId={data.id} publicado={data.publicado} />
+        <div className="flex items-center gap-2 shrink-0">
+          <PublicacaoTema topicoId={data.id} publicado={data.publicado} />
+          <ExcluirConteudoButton nivel="topico" id={data.id} />
+        </div>
       </div>
 
       {/* Secciones colapsables */}
@@ -114,7 +117,6 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
           </AdminSaveForm>
           <div className="flex items-center justify-end mt-4 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
             <div className="flex gap-2">
-              <ExcluirConteudoButton nivel="topico" id={data.id} />
               <AdminSaveButton formId="form-topico-panel" />
             </div>
           </div>
