@@ -514,3 +514,10 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Editor: `ArtigoEditor` → `EnlaceModal` (tema ou definição, aba de definição em `EscolherDefinicao`) → actions em `lib/actions/content-glossario.ts` → `lib/db/glossario.ts`
 - Aluno: `TopicSections` → `ArtigoComEnlaces` (servidor, busca os destinos) → `ArtigoRenderer` → `PopupDeEnlace`
 - Marcas em `components/editor/marcas-de-enlace.ts`; estilo `.enlace-tema` / `.enlace-definicion` em `globals.css`
+
+## Importar conteúdo do tema (admin)
+
+- `TopicoPanel` → card «Importar contenido» (`components/admin/ImportarConteudo.tsx`)
+- Copiar prompt: `lib/importacao/prompt.ts` (texto base + formato pedido)
+- Revisar e importar: `lib/actions/content-importacao.ts` → `lib/importacao/ler.ts` (lê a resposta) e `converter.ts` (HTML, Tiptap e marcas do glossário) → `lib/db/importacao.ts` (uma transação)
+- Nada é publicado: o tema mantém o estado e o questionário entra oculto. Parte que já tem conteúdo vem desmarcada

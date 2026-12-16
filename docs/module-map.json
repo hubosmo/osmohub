@@ -11,6 +11,38 @@
     }
   },
   "modules": {
+    "content.importacao": {
+      "status": "done",
+      "description": "Card «Importar contenido» no painel do tema: copia o prompt, revisa a resposta da IA e grava cada parte no seu campo",
+      "files": [
+        "src/components/admin/ImportarConteudo.tsx",
+        "src/lib/actions/content-importacao.ts",
+        "src/lib/db/importacao.ts",
+        "src/lib/importacao/ler.ts",
+        "src/lib/importacao/converter.ts",
+        "src/lib/importacao/prompt.ts"
+      ],
+      "depends_on": [
+        "admin.content",
+        "content.artigo",
+        "content.quiz"
+      ],
+      "used_by": [
+        "admin.content"
+      ],
+      "tables": [
+        "topicos",
+        "videos",
+        "artigos",
+        "tabelas_topico",
+        "tabelas_linhas",
+        "quizzes",
+        "topico_quizzes",
+        "questoes",
+        "opcoes",
+        "glossario_termos"
+      ]
+    },
     "foundation.env": {
       "status": "done",
       "description": "Validação e tipagem de variáveis de ambiente",

@@ -1,10 +1,11 @@
-import { Play, Image as ImageIcon, FileText, Gamepad2, BookOpen, HelpCircle, Box } from "lucide-react";
+import { Play, Image as ImageIcon, FileText, Gamepad2, BookOpen, HelpCircle, Box, ClipboardPaste } from "lucide-react";
 import { DuracaoInput } from "@/components/admin/DuracaoInput";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { SectionToggle } from "@/components/admin/SectionToggle";
 import { CollapsibleCard } from "@/components/admin/CollapsibleCard";
+import { ImportarConteudo } from "@/components/admin/ImportarConteudo";
 import { ArtigoEditor } from "@/components/editor/ArtigoEditor";
 import { MiniEditor } from "@/components/editor/MiniEditor";
 import { TabelasCard } from "@/components/admin/TabelasCard";
@@ -73,6 +74,14 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
 
       {/* Secciones colapsables */}
       <div className="flex flex-col gap-3 mb-3">
+
+        <CollapsibleCard
+          storageKey={`importar-${data.id}`}
+          icon={<ClipboardPaste className="h-4 w-4" />}
+          label="Importar contenido"
+        >
+          <ImportarConteudo key={data.id} topicoId={data.id} titulo={data.titulo} materia={data.area.nome} />
+        </CollapsibleCard>
 
         {/* Info básica */}
         <CollapsibleCard

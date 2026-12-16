@@ -36,7 +36,7 @@ export function CollapsibleCard({
         {icon && (
           <div
             className="h-7 w-7 rounded-lg shrink-0 flex items-center justify-center"
-            style={{ backgroundColor: (iconColor ?? "var(--accent)") + "22" }}
+            style={{ backgroundColor: `color-mix(in srgb, ${iconColor} 13%, transparent)` }}
           >
             <span style={{ color: iconColor }}>{icon}</span>
           </div>

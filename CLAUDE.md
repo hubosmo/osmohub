@@ -121,6 +121,7 @@ A plataforma suporta tema **escuro** e **claro**. Ver `docs/brand.md` para palet
 - [Brand & Paleta](docs/brand.md)
 - [Arquitetura Técnica](docs/architecture.md)
 - [Modelo de Conteúdo](docs/content-model.md)
+- [Guia de conteúdo de um tema](docs/guia-conteudo.md) ← **seguir ao criar artigo, legendas, tabelas e questionário**
 - [Funcionalidades](docs/features.md)
 - [Schema do Banco](docs/database-schema.md)
 
