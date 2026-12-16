@@ -49,12 +49,12 @@ export function PopupDaAula({ unidad, passos, inicial, onFechar }: Props) {
         <button type="button" onClick={onFechar} aria-label="Cerrar" className="absolute right-0 top-0 cursor-pointer rounded-full p-2 sm:static" style={{ color: "var(--text-secondary)" }}><X size={20} /></button>
       </div>
 
-      <div role="tablist" aria-label="Ejemplos" className="grid grid-cols-4 gap-1 rounded-3xl p-1 sm:rounded-full" style={{ backgroundColor: "var(--bg-elevated)" }}>
+      <div role="tablist" aria-label="Ejemplos" className="grid grid-cols-[1fr_1fr_1fr_1.3fr] gap-1 rounded-3xl p-1 sm:grid-cols-4 sm:rounded-full" style={{ backgroundColor: "var(--bg-elevated)" }}>
         {comExemplo.map((passo) => {
           const Icone = ICONES_DOS_PASSOS[passo.id];
           const escolhida = passo.id === ativo;
           return (
-            <button key={passo.id} type="button" role="tab" aria-selected={escolhida} onClick={() => setAtivo(passo.id)} className={`flex cursor-pointer flex-col items-center gap-1 rounded-3xl px-1 py-1.5 sm:rounded-full sm:py-2 text-[11px] sm:text-xs font-semibold sm:flex-row sm:justify-center sm:gap-2 sm:text-sm ${escolhida ? "text-white" : ""}`} style={escolhida ? { backgroundColor: "var(--accent)" } : { color: "var(--text-secondary)" }}>
+            <button key={passo.id} type="button" role="tab" aria-selected={escolhida} onClick={() => setAtivo(passo.id)} className={`flex cursor-pointer flex-col items-center gap-1 rounded-3xl px-0.5 py-1.5 sm:rounded-full sm:px-1 sm:py-2 text-[10px] sm:text-xs font-semibold sm:flex-row sm:justify-center sm:gap-2 sm:text-sm ${escolhida ? "text-white" : ""}`} style={escolhida ? { backgroundColor: "var(--accent)" } : { color: "var(--text-secondary)" }}>
               <Icone size={16} aria-hidden="true" />
               {NOMES[passo.id]}
             </button>
