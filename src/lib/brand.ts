@@ -101,12 +101,20 @@ export interface Marca {
     texto: string;
     atomo: RecursoDoAtomo[];
     aviso: string | null;
-    // Seção «como se estuda» (null = sem a seção)
-    metodo: { titulo: string; passos: PassoDoMetodo[] } | null;
+    // Seção «como se estuda» (null = sem a seção). `estilo`: "mapa" (caminho com mini desenhos e volta ao começo) ou
+    // "celular" (lista ao lado de um celular com as capturas da plataforma, guardado para voltar: PassosDoMetodo)
+    metodo: { titulo: string; estilo: "mapa" | "celular"; volta: string; passos: PassoDoMetodo[] } | null;
     // Seção de preços (null = sem a seção)
     precos: PrecosDaPortada | null;
     // Perguntas frequentes, depois dos preços (null = sem a seção)
     perguntas: { titulo: string; itens: PerguntaDaPortada[] } | null;
+    // Chamada final, depois das perguntas (null = sem a seção). `titulo` são as duas linhas, a segunda em destaque.
+    // `contato`: Instagram (só o usuário, sem @), WhatsApp (só dígitos, com código do país) e e-mail; null = sem o botão
+    chamadaFinal: {
+      titulo: [string, string];
+      texto: string;
+      contato: { instagram: string | null; whatsapp: string | null; email: string | null };
+    } | null;
     // Easter egg: popup aberto ao clicar no núcleo do átomo (null = núcleo só decorativo)
     segredo: {
       titulo: string;
@@ -173,6 +181,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       metodo: null,
       precos: null,
       perguntas: null,
+      chamadaFinal: null,
       segredo: null,
     },
     recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
@@ -234,6 +243,8 @@ const MARCAS: Record<MarcaId, Marca> = {
       },
       metodo: {
         titulo: "así se estudia",
+        estilo: "mapa",
+        volta: "y repetís con el próximo tema",
         passos: [
           { id: "video", acao: "Mirá el video", texto: "Cada tema explicado de forma simple, para entenderlo antes de memorizar.", captura: null },
           { id: "articulo", acao: "Leé el artículo", texto: "El texto ordenado, con las tablas para repasar.", captura: null },
@@ -273,6 +284,12 @@ const MARCAS: Record<MarcaId, Marca> = {
           },
           { pergunta: "¿De dónde sale el contenido?", resposta: "El curso está organizado a partir del material que brinda la propia facultad, UP por UP, y lo actualizamos constantemente para ofrecerte el mejor contenido de estudio." },
         ],
+      },
+      chamadaFinal: {
+        titulo: ["impulsá tu carrera", "con Oxígeno"],
+        texto: "Creá tu cuenta gratis y empezá a estudiar UP por UP.",
+        // O e-mail ainda não foi configurado: preencher para a bolha aparecer
+        contato: { instagram: "oxigeno.avi", whatsapp: "5493417820018", email: null },
       },
       segredo: {
         titulo: "por qué Oxígeno",

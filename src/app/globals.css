@@ -754,7 +754,7 @@ html[data-splash="visto"] .osmo-splash {
 
 /* Numa seção que ainda não apareceu (RevelarAoRolar), o título e os cartões esperam: tirar a animação faz ela rodar
    na chegada */
-.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo, .entra) { animation: none; }
+.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo, .entra, .mapa-linha-x, .mapa-linha-y, .mapa-bolha, .mapa-desenho, .mapa-volta) { animation: none; }
 
 /* Título capa dentro da capa pequena de matéria sem imagem (preços) */
 /* O tamanho segue a largura da capa (fileira ou miniatura do carrinho) */
@@ -789,6 +789,20 @@ html[data-splash="visto"] .osmo-splash {
   mask-image: linear-gradient(to bottom, black calc(100% - var(--situacion-fade)), transparent);
 }
 .situacion-texto[data-recolhido="true"] { --situacion-fade: 45%; }
+/* «Así se estudia» como mapa (MapaDoMetodo): a linha se desenha e, na ordem, entram o desenho e a bolha de cada passo;
+   no fim, a volta ao começo. --vez é a posição do passo */
+.mapa-linha-x { transform-origin: left; }
+.mapa-linha-y { transform-origin: top; }
+@keyframes mapa-traco-x { from { scale: 0 1; } }
+@keyframes mapa-traco-y { from { scale: 1 0; } }
+@keyframes mapa-bolha { 0% { opacity: 0; scale: 0.4; } 70% { scale: 1.12; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mapa-linha-x { animation: mapa-traco-x 1.5s cubic-bezier(0.23, 1, 0.32, 1) 0.3s backwards; }
+  .mapa-linha-y { animation: mapa-traco-y 1.5s cubic-bezier(0.23, 1, 0.32, 1) 0.3s backwards; }
+  .mapa-bolha { animation: mapa-bolha 0.5s cubic-bezier(0.23, 1, 0.32, 1) calc(0.3s + var(--vez, 0) * 0.35s) backwards; }
+  .mapa-desenho { animation: entra 0.5s cubic-bezier(0.23, 1, 0.32, 1) calc(0.3s + var(--vez, 0) * 0.35s) backwards; }
+  .mapa-volta { animation: entra 0.6s cubic-bezier(0.23, 1, 0.32, 1) 1.9s backwards; }
+}
 /* Perguntas frequentes: a resposta abre pela altura do conteúdo (linhas do grid de 0fr a 1fr) */
 .pergunta-resposta { display: grid; grid-template-rows: 0fr; }
 .pergunta-resposta[data-aberta="true"] { grid-template-rows: 1fr; }

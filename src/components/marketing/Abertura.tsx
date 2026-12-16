@@ -4,6 +4,7 @@ import { fonteCapa } from "@/components/student/fonte-capa";
 import { MARCA } from "@/lib/brand";
 import { cascata } from "@/lib/motion";
 import { AtomoDeRecursos } from "./AtomoDeRecursos";
+import { TituloDaChamada } from "./TituloDaChamada";
 
 // Primeira dobra: a chamada, o que a plataforma entrega e o botão principal
 export function Abertura() {
@@ -14,15 +15,7 @@ export function Abertura() {
   return (
     <section className={`mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 md:py-6 lg:px-8 2xl:max-w-[84rem] ${comAtomo ? "md:grid-cols-[1fr_1.15fr]" : "justify-items-center"}`} aria-labelledby="chamada">
       <div className={`flex flex-col items-center gap-6 text-center ${comAtomo ? "md:items-start md:text-left" : ""}`}>
-        {MARCA.recursos.tituloCapa ? (
-          <h1 id="chamada" className={`titulo-capa titulo-capa-chamada ${fonteCapa.className}`} style={{ fontSize: "clamp(2.2rem, 8vw, max(3.6rem, min(4.6rem, 4.6vw - 1.4rem)))" }}>
-            <span className="titulo-capa-cima"><span className="texto-reflexo">{cima}</span></span> <span className="titulo-capa-baixo"><span className="texto-reflexo">{baixo}</span></span>
-          </h1>
-        ) : (
-          <h1 id="chamada" className="entra text-4xl font-bold leading-tight sm:text-5xl" style={{ color: "var(--text-primary)" }}>
-            {cima} <span style={{ color: "var(--accent)" }}>{baixo}</span>
-          </h1>
-        )}
+        <TituloDaChamada como="h1" id="chamada" cima={cima} baixo={baixo} className={MARCA.recursos.tituloCapa ? "" : "entra"} />
 
         {/* Na letra das capas, grifadas: diz para quem é sem virar etiqueta */}
         {disciplinas && (

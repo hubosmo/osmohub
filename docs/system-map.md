@@ -44,7 +44,7 @@
 ## 2. Hierarquia de Rotas
 
 ```
-/ (página pública: app/page.tsx + components/marketing; seção #contenido com filtro por disciplina e UPs, lida por lib/db/portada.ts; seção #como-se-estuda (SecaoMetodo, textos e capturas em MARCA.portada.metodo); seção #preguntas (SecaoPerguntas/ListaDePerguntas, acordeão; textos em MARCA.portada.perguntas); seção #precios (SecaoPrecos/MontePlano, valores em MARCA.portada.precos, cotação do real em lib/cotacao.ts); aluno com sessão vai para /dashboard; ver docs/site-publico.md)
+/ (página pública: app/page.tsx + components/marketing; seção #contenido com filtro por disciplina e UPs, lida por lib/db/portada.ts; seção #como-se-estuda (SecaoMetodo, textos em MARCA.portada.metodo; `estilo` "mapa" = MapaDoMetodo com DesenhoDoPasso, "celular" = PassosDoMetodo com as capturas); seção #preguntas (SecaoPerguntas/ListaDePerguntas, acordeão; textos em MARCA.portada.perguntas); chamada final (SecaoChamadaFinal, MARCA.portada.chamadaFinal); seção #precios (SecaoPrecos/MontePlano, valores em MARCA.portada.precos, cotação do real em lib/cotacao.ts); aluno com sessão vai para /dashboard; ver docs/site-publico.md)
 ├── /login
 ├── /cadastro
 ├── /verificar-email
