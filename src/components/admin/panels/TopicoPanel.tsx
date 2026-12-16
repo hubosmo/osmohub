@@ -6,6 +6,7 @@ import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton"
 import { SectionToggle } from "@/components/admin/SectionToggle";
 import { CollapsibleCard } from "@/components/admin/CollapsibleCard";
 import { ImportarConteudo } from "@/components/admin/ImportarConteudo";
+import { PublicacaoTema, VisibilidadeModelos3d, VisibilidadeQuizzes } from "@/components/admin/VisibilidadeDoTema";
 import { ArtigoEditor } from "@/components/editor/ArtigoEditor";
 import { MiniEditor } from "@/components/editor/MiniEditor";
 import { TabelasCard } from "@/components/admin/TabelasCard";
@@ -62,14 +63,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
           </p>
           <h2 className="text-lg font-bold leading-tight" style={{ color: "var(--text-primary)" }}>{data.titulo}</h2>
         </div>
-        <span className="text-xs px-2.5 py-1 rounded-full shrink-0"
-          style={{
-            backgroundColor: data.publicado ? "color-mix(in srgb, var(--success) 13%, transparent)" : "var(--bg-elevated)",
-            color: data.publicado ? "var(--success)" : "var(--text-muted)",
-            border: `1px solid ${data.publicado ? "var(--success)" : "var(--border)"}`,
-          }}>
-          {data.publicado ? "Publicado" : "Borrador"}
-        </span>
+        <PublicacaoTema topicoId={data.id} publicado={data.publicado} />
       </div>
 
       {/* Secciones colapsables */}
@@ -118,12 +112,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
               </div>
             </div>
           </AdminSaveForm>
-          <div className="flex items-center justify-between mt-4 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="publicado" form="form-topico-panel"
-                defaultChecked={data.publicado} className="w-4 h-4 accent-[var(--accent)]" />
-              <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Publicado</span>
-            </label>
+          <div className="flex items-center justify-end mt-4 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
             <div className="flex gap-2">
               <ExcluirConteudoButton nivel="topico" id={data.id} />
               <AdminSaveButton formId="form-topico-panel" />
@@ -254,6 +243,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
         icon={<HelpCircle className="h-4 w-4" />}
         iconColor="#F59E0B"
         label={`Cuestionarios (${data.quizzesVinculados.length})`}
+        action={<VisibilidadeQuizzes quizzes={data.quizzesVinculados.map((v) => v.quiz)} />}
       >
         <QuizLinker
           topicoId={data.id}
@@ -268,6 +258,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
           storageKey={`modelos3d-${data.id}`}
           icon={<Box className="h-4 w-4" />}
           label={`Atlas 3D (${data.modelos3d.vinculados.length})`}
+          action={<VisibilidadeModelos3d modelos={data.modelos3d.vinculados} />}
           className="mt-4"
         >
           <Modelo3DLinker topicoId={data.id} vinculados={data.modelos3d.vinculados} todos={data.modelos3d.todos} />

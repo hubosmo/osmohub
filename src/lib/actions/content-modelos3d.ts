@@ -36,6 +36,15 @@ export async function atualizarModelo3d(modeloId: string, fd: FormData): Promise
   revalidate(modeloId);
 }
 
+// Botão «Visible / Oculto» no painel do tema: é o mesmo «Publicado» do modelo (vale para todos os temas)
+export async function alternarPublicacaoModelo3d(modeloId: string, publicado: boolean): Promise<void> {
+  await requireAdmin();
+  await prisma.modelo3D.update({ where: { id: modeloId }, data: { publicado } });
+  revalidate(modeloId);
+  revalidatePath("/admin/content");
+  revalidatePath("/cursos", "layout");
+}
+
 // Remove o arquivo do bucket (melhor esforço: o registro no banco é a fonte da verdade)
 async function removerArquivo(caminho: string | null | undefined) {
   if (!caminho) return;

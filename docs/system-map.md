@@ -521,3 +521,9 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Copiar prompt: `lib/importacao/prompt.ts` (texto base + formato pedido)
 - Revisar e importar: `lib/actions/content-importacao.ts` → `lib/importacao/ler.ts` (lê a resposta) e `converter.ts` (HTML, Tiptap e marcas do glossário) → `lib/db/importacao.ts` (uma transação)
 - Nada é publicado: o tema mantém o estado e o questionário entra oculto. Parte que já tem conteúdo vem desmarcada
+
+## Visibilidade no painel do tema (admin)
+
+- Cabeçalho: **Publicado / Borrador** do tema (`alternarPublicacaoTema`); o aluno só vê seções de tema publicado
+- Cada card de conteúdo: **Visible / Oculto**. Cuestionarios e Atlas 3D usam o «publicado» do próprio item, que vale para todos os temas
+- Componentes: `components/admin/VisibilidadeDoTema.tsx`, `SectionToggle.tsx`, `PildoraVisibilidad.tsx`

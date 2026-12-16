@@ -726,6 +726,7 @@
       "status": "done",
       "description": "Painel admin unificado: CRUD de cursos, disciplinas, áreas, tópicos, atlas, tabelas, vídeo e artigo",
       "files": [
+        "src/components/admin/VisibilidadeDoTema.tsx",
         "src/app/(admin)/admin/content/page.tsx",
         "src/components/admin/ContentTree.tsx",
         "src/components/admin/panels/CursoPanel.tsx",

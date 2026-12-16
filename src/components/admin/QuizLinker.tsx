@@ -47,7 +47,8 @@ export function QuizLinker({ topicoId, quizzesVinculados, todosQuizzes }: Props)
               <span className="text-xs shrink-0" style={{ color: "var(--text-muted)" }}>
                 {quiz._count.questoes} pregs.
               </span>
-              <QuizVisibilidad quiz={quiz} />
+              {/* Com um só questionário, o botão do cabeçalho do card basta */}
+              {quizzesVinculados.length > 1 && <QuizVisibilidad quiz={quiz} />}
               <form action={desvincularAction(quiz.id)}>
                 <button type="submit" title="Desvincular"
                   className="h-6 w-6 flex items-center justify-center rounded shrink-0"
@@ -58,7 +59,7 @@ export function QuizLinker({ topicoId, quizzesVinculados, todosQuizzes }: Props)
             </div>
           ))}
           <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-            El alumno no ve los cuestionarios ocultos. Este botón vale para todos los temas donde está vinculado.
+            El alumno no ve los cuestionarios ocultos. Mostrar u ocultar vale para todos los temas donde está vinculado.
           </p>
         </div>
       )}

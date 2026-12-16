@@ -7,10 +7,12 @@ interface Props {
   title: string;
   onClick: () => void;
   className?: string;
+  // Textos quando ligado e desligado
+  rotulos?: [string, string];
 }
 
-// Botão «Visible / Oculto» do admin (seções do tema e questionários vinculados)
-export function PildoraVisibilidad({ visible, pendiente, deshabilitado = false, title, onClick, className = "" }: Props) {
+// Botão «Visible / Oculto» do admin (tema, seções, questionários e modelos 3D)
+export function PildoraVisibilidad({ visible, pendiente, deshabilitado = false, title, onClick, className = "", rotulos = ["Visible", "Oculto"] }: Props) {
   return (
     <button
       type="button"
@@ -34,7 +36,7 @@ export function PildoraVisibilidad({ visible, pendiente, deshabilitado = false, 
         className="h-1.5 w-1.5 rounded-full shrink-0"
         style={{ backgroundColor: visible ? "var(--success)" : "var(--text-muted)" }}
       />
-      {pendiente ? "..." : visible ? "Visible" : "Oculto"}
+      {pendiente ? "..." : rotulos[visible ? 0 : 1]}
     </button>
   );
 }
