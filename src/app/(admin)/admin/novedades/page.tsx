@@ -41,11 +41,6 @@ export default async function NovedadesAdminPage() {
           </label>
         </div>
 
-        <label className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-          Título
-          <input name="titulo" required maxLength={120} placeholder="Nuevo video: Neuronas" className={CAMPO} style={ESTILO_CAMPO} />
-        </label>
-
         <CamposTemaNovedad topicos={topicos} classe={CAMPO} estilo={ESTILO_CAMPO} />
 
         <button
