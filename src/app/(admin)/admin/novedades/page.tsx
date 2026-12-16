@@ -1,4 +1,5 @@
 import { Megaphone, Trash2 } from "lucide-react";
+import { CamposTemaNovedad } from "@/components/admin/CamposTemaNovedad";
 import { listarNovedadesAdmin, listarTopicosParaNovedad } from "@/lib/db/novedades";
 import { criarNovedad, eliminarNovedad } from "@/lib/actions/content-novedades";
 import { ETIQUETAS_NOVEDAD, ROTULO_ETIQUETA, ROTULO_TIPO, TIPOS_NOVEDAD, formatarFecha, type EtiquetaNovedad, type TipoNovedad } from "@/lib/novedades";
@@ -45,21 +46,7 @@ export default async function NovedadesAdminPage() {
           <input name="titulo" required maxLength={120} placeholder="Nuevo video: Neuronas" className={CAMPO} style={ESTILO_CAMPO} />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-          Resumen (opcional)
-          <textarea name="resumen" rows={2} maxLength={300} placeholder="Una o dos frases sobre lo que cambió." className={CAMPO} style={ESTILO_CAMPO} />
-        </label>
-
-        <label className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-          Tema al que lleva (opcional)
-          <select name="topico_id" defaultValue="" className={CAMPO} style={ESTILO_CAMPO}>
-            <option value="">Sin tema (solo informativo)</option>
-            {topicos.map((t) => <option key={t.id} value={t.id}>{t.rotulo}</option>)}
-          </select>
-          <span className="font-normal" style={{ color: "var(--text-muted)" }}>
-            Al hacer clic, el alumno va a la sección del tipo elegido (video, atlas, atlas 3D, cuestionario…).
-          </span>
-        </label>
+        <CamposTemaNovedad topicos={topicos} classe={CAMPO} estilo={ESTILO_CAMPO} />
 
         <button
           type="submit"

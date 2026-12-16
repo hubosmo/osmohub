@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
-import { BookMarked, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import { BookMarked, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -14,6 +14,9 @@ const CAMPO = "w-full rounded-lg border border-[var(--border)] px-3 py-2 text-sm
 const ESTILO_CAMPO = { backgroundColor: "var(--bg-base)", color: "var(--text-primary)" };
 const CARTAO = { border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" };
 
+const POR_PAGINA = 20;
+const BOTAO_PAGINA = "inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 disabled:cursor-default disabled:opacity-40";
+
 const usoEm = (artigos: string[]) => (artigos.length === 0 ? "Sin usar en artículos" : artigos.length === 1 ? "En 1 artículo" : `En ${artigos.length} artículos`);
 
 export function GlosarioAdmin({ termos }: { termos: TermoComUso[] }) {
@@ -22,9 +25,21 @@ export function GlosarioAdmin({ termos }: { termos: TermoComUso[] }) {
   const [editando, setEditando] = useState<TermoComUso | "novo" | null>(null);
   const [excluindo, setExcluindo] = useState<TermoComUso | null>(null);
   const [pendente, iniciar] = useTransition();
+  const [pagina, setPagina] = useState(1);
+  const topo = useRef<HTMLDivElement>(null);
 
   const chave = chaveDoTermo(busca);
   const visiveis = termos.filter((t) => termoCombina(t.termo, busca) || chaveDoTermo(t.definicao).includes(chave));
+  const paginas = Math.max(1, Math.ceil(visiveis.length / POR_PAGINA));
+  // Excluir o último termo da última página não pode deixar a lista numa página que não existe mais
+  const atual = Math.min(pagina, paginas);
+  const inicio = (atual - 1) * POR_PAGINA;
+  const daPagina = visiveis.slice(inicio, inicio + POR_PAGINA);
+
+  function irPara(nova: number) {
+    setPagina(nova);
+    topo.current?.scrollIntoView({ block: "start" });
+  }
 
   function excluir() {
     if (!excluindo) return;
@@ -39,17 +54,17 @@ export function GlosarioAdmin({ termos }: { termos: TermoComUso[] }) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div ref={topo} className="mb-4 flex scroll-mt-4 flex-wrap items-center gap-3">
         <label className="relative min-w-52 flex-1">
           <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--text-muted)" }} />
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar en el glosario" placeholder="Buscar término o definición…" className={`${CAMPO} pl-9`} style={ESTILO_CAMPO} />
+          <input value={busca} onChange={(e) => { setBusca(e.target.value); setPagina(1); }} aria-label="Buscar en el glosario" placeholder="Buscar término o definición…" className={`${CAMPO} pl-9`} style={ESTILO_CAMPO} />
         </label>
         <button type="button" onClick={() => setEditando("novo")} className="btn-capa inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ backgroundColor: "var(--accent)" }}>
           <Plus className="h-4 w-4" /> Nuevo término
         </button>
       </div>
 
-      <p className="mb-2 text-xs" style={{ color: "var(--text-muted)" }}>{visiveis.length} de {termos.length} términos</p>
+      <p className="mb-2 text-xs" style={{ color: "var(--text-muted)" }}>{visiveis.length > POR_PAGINA ? `${inicio + 1}–${inicio + daPagina.length} de ${visiveis.length}` : visiveis.length}{busca ? ` de ${termos.length}` : ""} términos</p>
 
       {visiveis.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl p-12 text-center" style={{ ...CARTAO, borderStyle: "dashed" }}>
@@ -58,7 +73,7 @@ export function GlosarioAdmin({ termos }: { termos: TermoComUso[] }) {
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
-          {visiveis.map((t) => (
+          {daPagina.map((t) => (
             <li key={t.id} className="flex items-start gap-3 rounded-xl px-4 py-3" style={CARTAO}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>{t.termo}</p>
@@ -74,6 +89,18 @@ export function GlosarioAdmin({ termos }: { termos: TermoComUso[] }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {paginas > 1 && (
+        <nav aria-label="Páginas del glosario" className="mt-4 flex items-center justify-center gap-3 text-sm">
+          <button type="button" onClick={() => irPara(atual - 1)} disabled={atual === 1} className={BOTAO_PAGINA} style={{ ...CARTAO, color: "var(--text-primary)" }}>
+            <ChevronLeft className="h-4 w-4" /> Anterior
+          </button>
+          <span aria-live="polite" style={{ color: "var(--text-muted)" }}>Página {atual} de {paginas}</span>
+          <button type="button" onClick={() => irPara(atual + 1)} disabled={atual === paginas} className={BOTAO_PAGINA} style={{ ...CARTAO, color: "var(--text-primary)" }}>
+            Siguiente <ChevronRight className="h-4 w-4" />
+          </button>
+        </nav>
       )}
 
       {editando && <FormularioDoTermo atual={editando === "novo" ? undefined : editando} onFechar={() => setEditando(null)} />}

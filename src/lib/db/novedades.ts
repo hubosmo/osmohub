@@ -73,9 +73,9 @@ export async function listarTopicosParaNovedad() {
   const topicos = await prisma.topico.findMany({
     where: { publicado: true },
     orderBy: [{ area: { disciplina: { curso: { ordem: "asc" } } } }, { titulo: "asc" }],
-    select: { id: true, titulo: true, area: { select: { nome: true, disciplina: { select: { nome: true } } } } },
+    select: { id: true, titulo: true, descricao_curta: true, area: { select: { nome: true, disciplina: { select: { nome: true } } } } },
   });
-  return topicos.map((t) => ({ id: t.id, rotulo: `${t.area.disciplina.nome} › ${t.area.nome} › ${t.titulo}` }));
+  return topicos.map((t) => ({ id: t.id, rotulo: `${t.area.disciplina.nome} › ${t.area.nome} › ${t.titulo}`, descricao: (t.descricao_curta ?? "").trim().slice(0, 300) }));
 }
 
 export function criarNovedadDb(data: { tipo: TipoNovedad; etiqueta: EtiquetaNovedad; titulo: string; resumen: string | null; topico_id: string | null }) {
