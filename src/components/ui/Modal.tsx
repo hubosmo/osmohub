@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type CSSProperties, type ReactNode } from "react";
-import { motion, AnimatePresence, type Transition, type Variants } from "framer-motion";
+import { motion, AnimatePresence, useDragControls, type Transition, type Variants } from "framer-motion";
 import { MODAL_BACKDROP, MODAL_PANEL, MODAL_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,10 @@ interface ModalProps {
   transition?: Transition;
   // Classes do fundo, para mudar onde o painel fica (ex.: "items-end p-0")
   containerClassName?: string;
+  // Folha de celular: mostra uma alça que, puxada para baixo, fecha
+  arrastavel?: boolean;
+  // Cor do fundo, para quando a tela atrás precisa continuar legível
+  corDoFundo?: string;
   children: ReactNode;
 }
 
@@ -37,8 +41,11 @@ export function Modal({
   panelVariants = MODAL_PANEL,
   transition,
   containerClassName,
+  arrastavel = false,
+  corDoFundo = "rgba(0,0,0,0.6)",
   children,
 }: ModalProps) {
+  const arraste = useDragControls();
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -57,7 +64,7 @@ export function Modal({
           className={cn("fixed inset-0 flex items-center justify-center p-4", containerClassName)}
           style={{
             zIndex,
-            backgroundColor: "rgba(0,0,0,0.6)",
+            backgroundColor: corDoFundo,
             ...(blurBackdrop ? { backdropFilter: "blur(2px)" } : {}),
           }}
           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
@@ -70,7 +77,19 @@ export function Modal({
             transition={transition ?? MODAL_TRANSITION}
             className={cn("w-full rounded-2xl shadow-2xl", maxWidth, panelClassName)}
             style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)", ...panelStyle }}
+            // Só a alça arrasta: o conteúdo do painel continua rolando normalmente
+            drag={arrastavel ? "y" : false}
+            dragControls={arraste}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, info) => { if (info.offset.y > 80) onClose(); }}
           >
+            {arrastavel && (
+              <div aria-hidden="true" onPointerDown={(e) => arraste.start(e)} className="flex cursor-grab touch-none justify-center pt-3 pb-1">
+                <span className="h-1 w-10 rounded-full" style={{ backgroundColor: "var(--border)" }} />
+              </div>
+            )}
             {children}
           </motion.div>
         </motion.div>

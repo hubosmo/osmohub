@@ -510,6 +510,6 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 
 ## Termos marcados no artigo (ADR 0030)
 
-- Editor: `ArtigoEditor` → `EnlaceModal` (tema ou definição) → actions em `lib/actions/content-glossario.ts` → `lib/db/glossario.ts`
+- Editor: `ArtigoEditor` → `EnlaceModal` (tema ou definição, aba de definição em `EscolherDefinicao`) → actions em `lib/actions/content-glossario.ts` → `lib/db/glossario.ts`
 - Aluno: `TopicSections` → `ArtigoComEnlaces` (servidor, busca os destinos) → `ArtigoRenderer` → `PopupDeEnlace`
 - Marcas em `components/editor/marcas-de-enlace.ts`; estilo `.enlace-tema` / `.enlace-definicion` em `globals.css`

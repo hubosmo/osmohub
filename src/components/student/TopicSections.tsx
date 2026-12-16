@@ -53,7 +53,13 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
             topico.artigo?.content
               ? (
                 <>
-                  <ArtigoComEnlaces content={topico.artigo.content as JSONContent} />
+                  <ArtigoComEnlaces
+                    content={topico.artigo.content as JSONContent}
+                    contexto={{
+                      rotulo: `${topico.area.disciplina.nome} · ${topico.area.nome}`,
+                      cor: topico.area.cor_destaque ?? topico.area.disciplina.cor_destaque ?? "var(--accent)",
+                    }}
+                  />
                   <ArtigoLidoTracker topicoId={topico.id} jaLido={artigoLido} />
                 </>
               )

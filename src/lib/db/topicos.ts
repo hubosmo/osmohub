@@ -20,12 +20,14 @@ export async function getTopicoPorSlug(
         select: {
           slug: true,
           nome: true,
+          cor_destaque: true,
           capa_url: true,
           capa_url_light: true,
           disciplina: {
             select: {
               slug: true,
               nome: true,
+              cor_destaque: true,
               curso: { select: { slug: true, nome: true } },
             },
           },

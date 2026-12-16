@@ -520,9 +520,11 @@
         "src/components/editor/ArtigoEditor.tsx",
         "src/components/editor/marcas-de-enlace.ts",
         "src/components/editor/EnlaceModal.tsx",
+        "src/components/editor/EscolherDefinicao.tsx",
         "src/components/editor/PopupDeEnlace.tsx",
         "src/components/student/ArtigoComEnlaces.tsx",
         "src/lib/artigo-enlaces.ts",
+        "src/lib/glossario-chave.ts",
         "src/lib/db/glossario.ts",
         "src/lib/actions/content-glossario.ts",
         "src/components/editor/MiniEditor.tsx"

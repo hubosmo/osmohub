@@ -12,6 +12,8 @@ O aluno encontra no artigo termos que são assunto de outro tema ou que pedem s�
 - Definições ficam num glossário compartilhado (`glossario_termos`): corrigir uma vez corrige em todos os artigos.
 - Na página do aluno o destino é buscado no servidor (`ArtigoComEnlaces`). Marca que aponta para tema não publicado, excluído, ou termo inexistente vira texto comum.
 - Tocar num link de tema abre um cartão com o botão «Ir al tema»: um toque sem querer não tira o aluno da leitura.
+- No editor, um nome que já existe (sem diferenciar acento, maiúsculas ou plural, `lib/glossario-chave.ts`) é reaproveitado; renomear um termo só acontece com a caixa marcada.
+- O popup é uma folha arrastável no celular e um balão ao lado da palavra no computador, com a matéria do artigo e setas entre os termos do texto.
 - A diferença visual é traço e ícone (contínua com seta; pontilhada), não só cor.
 
 ## Consequências

@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { semAcento } from "@/lib/busca-topicos";
+import { chaveDoTermo, termoCombina } from "@/lib/glossario-chave";
 import type { TemaEnlazado, TermoDefinido } from "@/lib/artigo-enlaces";
 
 const LIMITE_RESULTADOS = 8;
@@ -51,18 +52,23 @@ export type TermoDoGlossario = { id: string; termo: string; definicao: string };
 // O termo já marcado (idAtual) vem primeiro, mesmo que não bata com a busca
 export async function buscarTermos(busca: string, idAtual?: string): Promise<TermoDoGlossario[]> {
   const termos = await prisma.termo.findMany({ orderBy: { termo: "asc" }, select: { id: true, termo: true, definicao: true } });
-  const alvo = semAcento(busca).trim();
+  const chave = chaveDoTermo(busca);
   const atual = termos.filter((t) => t.id === idAtual);
-  const outros = termos.filter((t) => t.id !== idAtual && semAcento(t.termo).includes(alvo));
+  const outros = termos
+    .filter((t) => t.id !== idAtual && termoCombina(t.termo, busca))
+    // O mesmo termo vem antes dos que só contêm as palavras
+    .sort((a, b) => Number(chaveDoTermo(b.termo) === chave) - Number(chaveDoTermo(a.termo) === chave));
   return [...atual, ...outros].slice(0, LIMITE_RESULTADOS);
 }
 
-// Sem id, cria; um nome que já existe (sem diferenciar maiúsculas) é reaproveitado e atualizado
+// Com id, atualiza aquele termo (inclusive o nome). Sem id, um nome que já existe (sem diferenciar acento,
+// maiúsculas ou plural) é reaproveitado, mantendo a grafia gravada; senão cria
 export async function salvarTermoNoGlossario({ id, termo, definicao }: { id?: string; termo: string; definicao: string }): Promise<string> {
-  const igual = await prisma.termo.findFirst({ where: { termo: { equals: termo, mode: "insensitive" } }, select: { id: true } });
-  const alvo = igual?.id ?? id;
-  const salvo = alvo
-    ? await prisma.termo.update({ where: { id: alvo }, data: { termo, definicao }, select: { id: true } })
+  if (id) return (await prisma.termo.update({ where: { id }, data: { termo, definicao }, select: { id: true } })).id;
+  const chave = chaveDoTermo(termo);
+  const igual = (await prisma.termo.findMany({ select: { id: true, termo: true } })).find((t) => chaveDoTermo(t.termo) === chave);
+  const salvo = igual
+    ? await prisma.termo.update({ where: { id: igual.id }, data: { definicao }, select: { id: true } })
     : await prisma.termo.create({ data: { termo, definicao }, select: { id: true } });
   return salvo.id;
 }

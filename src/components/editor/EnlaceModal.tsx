@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/Modal";
-import { LoadingButton } from "@/components/ui/LoadingButton";
-import { buscarTemasDoEnlace, buscarTermosDoGlossario, salvarTermo } from "@/lib/actions/content-glossario";
-import type { TemaParaEnlazar, TermoDoGlossario } from "@/lib/db/glossario";
+import { buscarTemasDoEnlace } from "@/lib/actions/content-glossario";
+import type { TemaParaEnlazar } from "@/lib/db/glossario";
+import { CAMPO, ESTILO_CAMPO, EscolherDefinicao } from "./EscolherDefinicao";
 
 export type EnlaceEscolhido = { tipo: "temaLink"; topicoId: string } | { tipo: "definicion"; termoId: string };
 
@@ -19,8 +19,6 @@ interface Props {
   onFechar: () => void;
 }
 
-const CAMPO = "w-full rounded-lg px-3 py-2 text-sm outline-none border border-[var(--border)]";
-const ESTILO_CAMPO = { backgroundColor: "var(--bg-base)", color: "var(--text-primary)" };
 const ATRASO_DA_BUSCA_MS = 300;
 
 export function EnlaceModal({ textoSelecionado, temaAtual, termoAtual, onAplicar, onQuitar, onFechar }: Props) {
@@ -81,68 +79,6 @@ function EscolherTema({ atual, onEscolher }: { atual?: string; onEscolher: (topi
         ))}
         {temas?.length === 0 && <li className="text-xs" style={{ color: "var(--text-muted)" }}>Ningún tema con ese nombre.</li>}
       </ul>
-    </div>
-  );
-}
-
-function EscolherDefinicao({ inicial, atual, onEscolher }: { inicial: string; atual?: string; onEscolher: (termoId: string) => void }) {
-  const [termo, setTermo] = useState(inicial);
-  const [definicao, setDefinicao] = useState("");
-  const [id, setId] = useState<string | undefined>(atual);
-  const [sugestoes, setSugestoes] = useState<TermoDoGlossario[]>([]);
-  const [salvando, setSalvando] = useState(false);
-
-  // Ao abrir: o termo já marcado (ou um do glossário com o mesmo nome) chega preenchido
-  useEffect(() => {
-    let vigente = true;
-    buscarTermosDoGlossario(inicial, atual)
-      .then((r) => {
-        if (!vigente) return;
-        setSugestoes(r);
-        const achado = r.find((t) => t.id === atual) ?? r.find((t) => t.termo.toLowerCase() === inicial.toLowerCase());
-        if (achado) { setId(achado.id); setTermo(achado.termo); setDefinicao(achado.definicao); }
-      })
-      .catch(() => toast.error("No se pudo abrir el glosario."));
-    return () => { vigente = false; };
-  }, [inicial, atual]);
-
-  function buscar(valor: string) {
-    setTermo(valor);
-    buscarTermosDoGlossario(valor).then(setSugestoes).catch(() => toast.error("No se pudo buscar en el glosario."));
-  }
-
-  async function guardar() {
-    setSalvando(true);
-    try {
-      const r = await salvarTermo({ id, termo, definicao });
-      if (r.ok) onEscolher(r.id);
-      else toast.error(r.erro);
-    } catch (e) {
-      console.error("[EnlaceModal] salvarTermo", e);
-      toast.error("No se pudo guardar el término.");
-    } finally {
-      setSalvando(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <input value={termo} onChange={(e) => buscar(e.target.value)} placeholder="Término" className={CAMPO} style={ESTILO_CAMPO} />
-      {sugestoes.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="text-xs" style={{ color: "var(--text-muted)" }}>Del glosario:</span>
-          {sugestoes.map((s) => (
-            <button key={s.id} type="button" onClick={() => { setId(s.id); setTermo(s.termo); setDefinicao(s.definicao); }} className="rounded-full border px-2.5 py-0.5 text-xs" style={{ borderColor: s.id === id ? "var(--accent)" : "var(--border)", color: "var(--text-secondary)" }}>
-              {s.termo}
-            </button>
-          ))}
-        </div>
-      )}
-      <textarea value={definicao} onChange={(e) => setDefinicao(e.target.value)} placeholder="Definición" rows={4} className={CAMPO} style={ESTILO_CAMPO} />
-      {id && <p className="text-xs" style={{ color: "var(--text-muted)" }}>Cambiar el texto actualiza todos los artículos que usan este término.</p>}
-      <LoadingButton type="button" loading={salvando} onClick={guardar} className="self-end rounded-lg px-3 py-1.5 text-xs font-medium text-white" style={{ backgroundColor: "var(--accent)" }}>
-        Guardar y enlazar
-      </LoadingButton>
     </div>
   );
 }
