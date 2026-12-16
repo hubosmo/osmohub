@@ -731,7 +731,8 @@ html[data-splash="visto"] .osmo-splash {
 /* Na chamada da página inicial, a parte de baixo é o destaque */
 .titulo-capa-chamada .titulo-capa-baixo { font-size: 1.45em; }
 /* Popup de exemplo da página inicial: o nome da aula */
-.titulo-capa.titulo-capa-aula { font-size: 1.2rem; }
+.titulo-capa.titulo-capa-aula { font-size: 1.05rem; }
+@media (min-width: 640px) { .titulo-capa.titulo-capa-aula { font-size: 1.2rem; } }
 /* Título capa de número («up» pequeno em cima, «01» grande embaixo) */
 .titulo-capa-numero .titulo-capa-baixo { font-size: 2.2em; line-height: 1; }
 /* Reflexo nas letras (design system, seção 6): um brilho azul gelo e lilás atravessa o texto uma única vez. Uso:

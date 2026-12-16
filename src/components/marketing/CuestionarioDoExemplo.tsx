@@ -28,13 +28,16 @@ export function CuestionarioDoExemplo({ cor, pregunta, opciones, correcta, expli
   }
 
   return (
-    <div className="flex w-full flex-col gap-3 px-2" style={coresDaMateria({ cor: cor ?? null })}>
-      <QuestionLayout q={questao} isMobile={celular} answerState={estado} selectedId={escolhida} wrongIds={new Set()} onAnswer={(o) => responder(o.id)} />
+    <div className="flex w-full flex-col gap-2 px-2 sm:gap-3" style={coresDaMateria({ cor: cor ?? null })}>
+      {/* No celular, respiros menores que os do player para a pergunta caber no popup sem rolar */}
+      <div className="max-sm:[&_button]:py-1.5 max-sm:[&_p]:mb-2 max-sm:[&_p]:text-sm max-sm:[&_p]:leading-snug">
+        <QuestionLayout q={questao} isMobile={celular} answerState={estado} selectedId={escolhida} wrongIds={new Set()} onAnswer={(o) => responder(o.id)} />
+      </div>
       {/* A explicação vem centralizada embaixo dos dois lados (no player ela fica sob as alternativas). O espaço
           fica reservado desde o começo para a pergunta e as alternativas não subirem ao responder */}
-      <div aria-live="polite" className="flex min-h-[5.25rem] flex-col items-center gap-3">
+      <div aria-live="polite" className="flex min-h-16 flex-col items-center gap-2 sm:min-h-[5.25rem] sm:gap-3">
         {estado === "wrong" && (
-          <p className="entra mx-auto max-w-md rounded-xl px-5 py-3 text-center text-sm" style={{ backgroundColor: "color-mix(in srgb, var(--error) 10%, var(--bg-surface))", border: "1px solid var(--error)", color: "var(--text-secondary)" }}>
+          <p className="entra mx-auto max-w-md rounded-xl px-3 py-2 text-center text-xs sm:px-5 sm:py-3 sm:text-sm" style={{ backgroundColor: "color-mix(in srgb, var(--error) 10%, var(--bg-surface))", border: "1px solid var(--error)", color: "var(--text-secondary)" }}>
             {explicacion}
           </p>
         )}
