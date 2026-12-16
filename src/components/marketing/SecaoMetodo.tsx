@@ -15,7 +15,7 @@ export function SecaoMetodo() {
   );
 
   return (
-    <RevelarAoRolar id="como-se-estuda" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-8 md:py-16 lg:px-8" aria-label={metodo.titulo}>
+    <RevelarAoRolar id="como-se-estuda" className={`mx-auto w-full ${metodo.estilo === "mapa" ? "max-w-7xl" : "max-w-6xl"} scroll-mt-20 px-4 py-8 md:py-16 lg:px-8`} aria-label={metodo.titulo}>
       {metodo.estilo === "mapa"
         ? <MapaDoMetodo passos={metodo.passos} volta={metodo.volta} titulo={titulo} />
         : <PassosDoMetodo passos={metodo.passos} titulo={titulo} />}

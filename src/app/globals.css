@@ -754,7 +754,7 @@ html[data-splash="visto"] .osmo-splash {
 
 /* Numa seção que ainda não apareceu (RevelarAoRolar), o título e os cartões esperam: tirar a animação faz ela rodar
    na chegada */
-.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo, .entra, .mapa-linha-x, .mapa-linha-y, .mapa-bolha, .mapa-desenho, .mapa-volta) { animation: none; }
+.revela[data-revelar] :is(.titulo-capa-cima, .titulo-capa-baixo, .texto-reflexo, .entra, .mapa-linha-x, .mapa-linha-y, .mapa-bolha, .mapa-desenho, .mapa-volta, .mapa-pulso) { animation: none; }
 
 /* Título capa dentro da capa pequena de matéria sem imagem (preços) */
 /* O tamanho segue a largura da capa (fileira ou miniatura do carrinho) */
@@ -802,6 +802,46 @@ html[data-splash="visto"] .osmo-splash {
   .mapa-bolha { animation: mapa-bolha 0.5s cubic-bezier(0.23, 1, 0.32, 1) calc(0.3s + var(--vez, 0) * 0.35s) backwards; }
   .mapa-desenho { animation: entra 0.5s cubic-bezier(0.23, 1, 0.32, 1) calc(0.3s + var(--vez, 0) * 0.35s) backwards; }
   .mapa-volta { animation: entra 0.6s cubic-bezier(0.23, 1, 0.32, 1) 1.9s backwards; }
+  /* Os desenhos ficam prontos em repouso e se animam quando o passo recebe o mouse (ou o toque), na bolha ou no cartão:
+     a barra do vídeo avança, o trecho do artigo é grifado, os pontos do atlas acendem, a resposta certa é marcada */
+  .mapa-passo:hover .d-anima { animation: 0.9s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--p, 0) * 0.15s) backwards; }
+  .mapa-passo:hover .d-barra { animation-name: mapa-barra; }
+  .mapa-passo:hover .d-corre { animation-name: mapa-corre; }
+  .mapa-passo:hover .d-ponto { animation-name: mapa-ponto; }
+  .mapa-passo:hover .d-check { animation-name: mapa-check; }
+  /* No celular (MapaEmAbas) o desenho nasce de novo a cada passo e toca a animação */
+  .mapa-aba .d-anima { animation: 0.9s cubic-bezier(0.23, 1, 0.32, 1) calc(0.2s + var(--p, 0) * 0.15s) backwards; }
+  .mapa-aba .d-barra { animation-name: mapa-barra; }
+  .mapa-aba .d-corre { animation-name: mapa-corre; }
+  .mapa-aba .d-ponto { animation-name: mapa-ponto; }
+  .mapa-aba .d-check { animation-name: mapa-check; }
+  /* Pulso de luz: um ciclo de 8 s, primeiro pela linha, depois pela volta */
+  .mapa-pulso-x { animation: mapa-pulso-x 8s linear 2.6s infinite backwards; }
+  .mapa-pulso-volta { animation: mapa-pulso-volta 8s linear 2.6s infinite backwards; }
+}
+.d-barra { transform-box: fill-box; transform-origin: left; }
+.d-ponto { transform-box: fill-box; transform-origin: center; }
+.d-check { stroke-dasharray: 1; }
+@keyframes mapa-barra { from { scale: 0 1; } }
+@keyframes mapa-corre { from { translate: -60px 0; } }
+@keyframes mapa-ponto { 0% { scale: 0; opacity: 0; } 60% { scale: 1.5; opacity: 1; } }
+@keyframes mapa-check { from { stroke-dashoffset: 1; } }
+.mapa-pulso { position: absolute; width: 0.5rem; height: 0.5rem; margin: -0.25rem 0 0 -0.25rem; border-radius: 9999px; background: var(--accent); box-shadow: 0 0 0.75rem 0.15rem var(--accent); opacity: 0; pointer-events: none; }
+.mapa-pulso-x { top: 50%; left: 0; }
+/* Na volta o ponto segue o próprio contorno da curva (offset-path = retângulo com os cantos de baixo arredondados, igual ao
+   border-radius do laço em MapaDoMetodo). O caminho começa no canto de cima à esquerda e gira para a direita; a distância
+   100cqw pula a borda de cima (que não é desenhada), então o ponto sai do canto de cima à direita, desce, cruza e sobe */
+.mapa-volta-laco { container-type: inline-size; }
+.mapa-pulso-volta { top: 0; left: 0; margin: 0 0 0 0; translate: -0.25rem -0.25rem; offset-path: inset(1px round 0 0 calc(2.5rem - 1px) calc(2.5rem - 1px)); offset-rotate: 0deg; offset-distance: 100cqw; }
+@keyframes mapa-pulso-x { 0% { left: 0; opacity: 0; } 3% { opacity: 1; } 45% { left: 100%; opacity: 1; } 48%, 100% { left: 100%; opacity: 0; } }
+@keyframes mapa-pulso-volta { 0%, 50% { offset-distance: 100cqw; opacity: 0; } 52% { offset-distance: 100cqw; opacity: 1; } 98% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+/* Fora da tela, o pulso de luz fica pausado (PausaForaDaTela) */
+[data-parado="true"] .mapa-pulso { animation-play-state: paused; }
+/* Passo em destaque ao passar o mouse: a bolha brilha e o desenho sobe um pouco (só onde há mouse) */
+@media (hover: hover) {
+  .mapa-passo .mapa-bolha, .mapa-passo .mapa-desenho { transition: filter 0.25s, scale 0.25s, translate 0.25s, border-color 0.25s; }
+  .mapa-passo:hover .mapa-bolha { scale: 1.1; filter: drop-shadow(0 0 0.9rem var(--accent)) brightness(1.15); }
+  .mapa-passo:hover .mapa-desenho { translate: 0 -4px; border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 }
 /* Perguntas frequentes: a resposta abre pela altura do conteúdo (linhas do grid de 0fr a 1fr) */
 .pergunta-resposta { display: grid; grid-template-rows: 0fr; }
