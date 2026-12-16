@@ -841,7 +841,8 @@ html[data-splash="visto"] .osmo-splash {
 @media (hover: hover) {
   .mapa-passo .mapa-bolha, .mapa-passo .mapa-desenho { transition: filter 0.25s, scale 0.25s, translate 0.25s, border-color 0.25s; }
   .mapa-passo:hover .mapa-bolha { scale: 1.1; filter: drop-shadow(0 0 0.9rem var(--accent)) brightness(1.15); }
-  .mapa-passo:hover .mapa-desenho { translate: 0 -4px; border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .mapa-passo:hover .mapa-desenho { translate: 0 -4px; }
+  .mapa-passo:hover .mapa-desenho > div { border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; }
 }
 /* Perguntas frequentes: a resposta abre pela altura do conteúdo (linhas do grid de 0fr a 1fr) */
 .pergunta-resposta { display: grid; grid-template-rows: 0fr; }
@@ -1041,3 +1042,10 @@ html[data-splash="visto"] .osmo-splash {
   .resposta-errada { animation: resposta-errada 0.45s ease-in-out; }
   .bolha-estouro   { animation: bolha-estouro 0.7s ease-out; }
 }
+
+/* Termos marcados no artigo (ADR 0030): linha contínua com setinha leva a um tema; linha pontilhada abre a definição */
+.artigo-content .enlace-tema, .artigo-content .enlace-definicion { cursor: pointer; text-underline-offset: 0.22em; text-decoration-line: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; border-radius: 2px; }
+.artigo-content .enlace-tema { text-decoration-style: solid; }
+.artigo-content .enlace-tema::after { content: "\2197"; margin-left: 0.1em; font-size: 0.7em; font-weight: 700; vertical-align: super; color: var(--accent); }
+.artigo-content .enlace-definicion { text-decoration-style: dotted; }
+.artigo-content :is(.enlace-tema, .enlace-definicion):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--accent) 18%, transparent); }

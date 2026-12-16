@@ -437,3 +437,7 @@ model NovedadVista {  // última abertura do sino, uma linha por aluno
   @@map("novedades_vistas")
 }
 ```
+
+## glossario_termos (`Termo`)
+
+Definições reaproveitadas pelos artigos (ADR 0030). `id`, `termo` (único), `definicao`, `criado_em`, `atualizado_em`. Sem FK: o artigo guarda o id dentro da marca `definicion` do JSON. RLS ligado, sem políticas.

@@ -7,15 +7,17 @@ import Link from "@tiptap/extension-link";
 import Highlight from "@tiptap/extension-highlight";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight,
-  Highlighter, Link as LinkIcon, Minus, Heading2, Heading3,
+  Highlighter, Link as LinkIcon, Minus, Heading2, Heading3, BookMarked,
 } from "lucide-react";
 import type { JSONContent } from "@tiptap/react";
 import { salvarArtigo } from "@/lib/actions/content-media";
+import { Definicion, TemaLink } from "./marcas-de-enlace";
+import { EnlaceModal, type EnlaceEscolhido } from "./EnlaceModal";
 
 type Props = {
   topicoId: string;
@@ -23,6 +25,8 @@ type Props = {
 };
 
 const extensions = [
+  TemaLink,
+  Definicion,
   StarterKit,
   Underline,
   Highlight,
@@ -36,6 +40,7 @@ const extensions = [
 
 export function ArtigoEditor({ topicoId, initialContent }: Props) {
   const [isPending, startTransition] = useTransition();
+  const [enlace, setEnlace] = useState<{ texto: string; temaAtual?: string; termoAtual?: string } | null>(null);
 
   const editor = useEditor({
     extensions,
@@ -65,6 +70,33 @@ export function ArtigoEditor({ topicoId, initialContent }: Props) {
     const url = window.prompt("URL del enlace:");
     if (!url) return;
     editor?.chain().focus().setLink({ href: url }).run();
+  }
+
+  function abrirEnlace() {
+    if (!editor) return;
+    // Com o cursor dentro de um termo já marcado, pega o termo inteiro
+    for (const marca of ["temaLink", "definicion"]) {
+      if (editor.isActive(marca)) editor.chain().focus().extendMarkRange(marca).run();
+    }
+    const { from, to } = editor.state.selection;
+    const texto = editor.state.doc.textBetween(from, to, " ").trim();
+    if (!texto) {
+      toast.info("Selecciona primero la palabra o frase que quieres enlazar.");
+      return;
+    }
+    setEnlace({ texto, temaAtual: editor.getAttributes("temaLink").topicoId, termoAtual: editor.getAttributes("definicion").termoId });
+  }
+
+  function quitarEnlace() {
+    editor?.chain().focus().unsetMark("temaLink").unsetMark("definicion").run();
+    setEnlace(null);
+  }
+
+  function aplicarEnlace(escolhido: EnlaceEscolhido) {
+    const { tipo, ...attrs } = escolhido;
+    editor?.chain().focus().unsetMark("temaLink").unsetMark("definicion").unsetMark("link").setMark(tipo, attrs).run();
+    setEnlace(null);
+    toast.info("Enlace marcado. Recuerda guardar el artículo.");
   }
 
   if (!editor) return null;
@@ -139,6 +171,9 @@ export function ArtigoEditor({ topicoId, initialContent }: Props) {
           <TBtn onClick={handleLink} active={editor.isActive("link")} title="Enlace">
             <LinkIcon className="h-3.5 w-3.5" />
           </TBtn>
+          <TBtn onClick={abrirEnlace} active={editor.isActive("temaLink") || editor.isActive("definicion")} title="Definición o enlace a un tema">
+            <BookMarked className="h-3.5 w-3.5" />
+          </TBtn>
           <TBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} active={false} title="Separador horizontal">
             <Minus className="h-3.5 w-3.5" />
           </TBtn>
@@ -159,6 +194,10 @@ export function ArtigoEditor({ topicoId, initialContent }: Props) {
       <div className="p-5 artigo-content" style={{ backgroundColor: "var(--bg-base)", minHeight: 280 }}>
         <EditorContent editor={editor} />
       </div>
+
+      {enlace && (
+        <EnlaceModal textoSelecionado={enlace.texto} temaAtual={enlace.temaAtual} termoAtual={enlace.termoAtual} onAplicar={aplicarEnlace} onQuitar={quitarEnlace} onFechar={() => setEnlace(null)} />
+      )}
     </div>
   );
 }

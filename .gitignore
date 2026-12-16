@@ -50,3 +50,6 @@ next-env.d.ts
 .claude/
 .windsurf/
 skills-lock.json
+
+# Material da faculdade usado para montar o glossário (não vai para o repositório)
+material/

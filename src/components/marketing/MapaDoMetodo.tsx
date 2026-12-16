@@ -1,23 +1,23 @@
-import { ArrowUp, BookOpen, ClipboardCheck, Images, PlayCircle, Repeat } from "lucide-react";
+import { ArrowUp, Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PassoDoMetodo } from "@/lib/brand";
 import { MapaEmAbas } from "./MapaEmAbas";
 import { DesenhoDoPasso } from "./DesenhoDoPasso";
 import { EsferaBolha } from "./EsferaBolha";
+import { ExemploDoPassoBotao } from "./ExemploDoPassoBotao";
 import { PausaForaDaTela } from "./PausaForaDaTela";
-
-const ICONES: Record<PassoDoMetodo["id"], typeof PlayCircle> = { video: PlayCircle, articulo: BookOpen, atlas: Images, cuestionario: ClipboardCheck };
+import { ICONES_DOS_PASSOS } from "./icones-dos-passos";
 
 // «Así se estudia» como um mapa de caminho: os passos em bolhas ligadas por uma linha, cada um com um mini desenho,
 // e uma volta ao começo (estudar é um ciclo). No computador o caminho corre na horizontal, com tudo à vista (sem
 // JavaScript: a linha e as bolhas se desenham quando a seção aparece, CSS em .mapa-* de globals.css). No celular, um
 // passo por vez em abas (MapaEmAbas), porque quatro passos empilhados ocupavam mais de duas telas
-export function MapaDoMetodo({ passos, volta, titulo }: { passos: PassoDoMetodo[]; volta: string; titulo: ReactNode }) {
+export function MapaDoMetodo({ passos, unidad, volta, titulo }: { passos: PassoDoMetodo[]; unidad: string; volta: string; titulo: ReactNode }) {
   return (
     <div className="flex flex-col gap-8 md:gap-12">
       {titulo}
 
-      <div className="md:hidden"><MapaEmAbas passos={passos} volta={volta} /></div>
+      <div className="md:hidden"><MapaEmAbas passos={passos} unidad={unidad} volta={volta} /></div>
 
       <PausaForaDaTela className="relative hidden md:block">
         {/* Linha do caminho, pelo centro das bolhas */}
@@ -29,13 +29,15 @@ export function MapaDoMetodo({ passos, volta, titulo }: { passos: PassoDoMetodo[
           {passos.map((passo, i) => (
             <li key={passo.id} className="mapa-passo flex flex-col items-center gap-4 px-3 text-center">
               <span className="mapa-bolha relative z-10 order-2 shrink-0" style={{ "--vez": i } as React.CSSProperties}>
-                <EsferaBolha icone={ICONES[passo.id]} />
+                <EsferaBolha icone={ICONES_DOS_PASSOS[passo.id]} />
               </span>
               <div className="order-3 flex flex-col gap-1">
                 <p className="text-base font-bold" style={{ color: "var(--text-primary)" }}>{passo.acao}</p>
                 <p className="text-sm leading-snug" style={{ color: "var(--text-secondary)" }}>{passo.texto}</p>
               </div>
-              <DesenhoDoPasso passo={passo.id} vez={i} className="mapa-desenho order-1" />
+              <ExemploDoPassoBotao passo={passo} unidad={unidad} passos={passos} className="mapa-desenho order-1" style={{ "--vez": i } as React.CSSProperties}>
+                <DesenhoDoPasso passo={passo.id} vez={i} />
+              </ExemploDoPassoBotao>
             </li>
           ))}
         </ol>

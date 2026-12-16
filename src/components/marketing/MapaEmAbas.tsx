@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { BookOpen, ClipboardCheck, Images, PlayCircle, Repeat } from "lucide-react";
+import { Repeat } from "lucide-react";
 import type { PassoDoMetodo } from "@/lib/brand";
 import { DesenhoDoPasso } from "./DesenhoDoPasso";
 import { EsferaBolha } from "./EsferaBolha";
-
-const ICONES: Record<PassoDoMetodo["id"], typeof PlayCircle> = { video: PlayCircle, articulo: BookOpen, atlas: Images, cuestionario: ClipboardCheck };
+import { ExemploDoPassoBotao } from "./ExemploDoPassoBotao";
+import { ICONES_DOS_PASSOS } from "./icones-dos-passos";
 
 const PASSO_MS = 5000;
 const PAUSA_APOS_TOQUE_MS = 12000;
@@ -15,13 +15,14 @@ const PAUSA_APOS_TOQUE_MS = 12000;
 // «Así se estudia» no celular: as quatro bolhas em linha, ligadas pelo caminho, e embaixo só o desenho e o texto do passo
 // escolhido (cabe numa tela, em vez de quatro passos empilhados). Avança sozinho enquanto a seção está à vista, com a
 // barra enchendo; tocar numa bolha mostra o passo e espera mais. O desenho se anima a cada troca (.mapa-aba em globals.css)
-export function MapaEmAbas({ passos, volta }: { passos: PassoDoMetodo[]; volta: string }) {
+export function MapaEmAbas({ passos, unidad, volta }: { passos: PassoDoMetodo[]; unidad: string; volta: string }) {
   const [ativo, setAtivo] = useState(0);
   const [tocado, setTocado] = useState(false);
   const [naTela, setNaTela] = useState(false);
+  const [vendo, setVendo] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   const reduzir = useReducedMotion();
-  const andando = naTela && !reduzir;
+  const andando = naTela && !reduzir && !vendo;
   const duracao = tocado ? PAUSA_APOS_TOQUE_MS : PASSO_MS;
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export function MapaEmAbas({ passos, volta }: { passos: PassoDoMetodo[]; volta: 
           {passos.map((passo, i) => (
             <li key={passo.id} className="flex justify-center">
               <button type="button" onClick={() => escolher(i)} aria-label={passo.acao} aria-current={i === ativo ? "step" : undefined} className="block cursor-pointer rounded-full p-1.5 transition-[opacity,scale]" style={{ opacity: i === ativo ? 1 : 0.55, scale: i === ativo ? "1.12" : "1" }}>
-                <EsferaBolha icone={ICONES[passo.id]} />
+                <EsferaBolha icone={ICONES_DOS_PASSOS[passo.id]} />
               </button>
             </li>
           ))}
@@ -68,7 +69,9 @@ export function MapaEmAbas({ passos, volta }: { passos: PassoDoMetodo[]; volta: 
 
       {/* key: o desenho nasce de novo a cada passo e a animação toca. Altura mínima do texto: nada pula entre passos */}
       <div className="flex w-full max-w-xs flex-col items-center gap-3 text-center">
-        <DesenhoDoPasso key={atual.id} passo={atual.id} className="mapa-aba mx-auto" />
+        <ExemploDoPassoBotao key={atual.id} passo={atual} unidad={unidad} passos={passos} aoMudar={setVendo}>
+          <DesenhoDoPasso passo={atual.id} className="mapa-aba mx-auto" />
+        </ExemploDoPassoBotao>
         <div className="flex min-h-[5.25rem] flex-col gap-1">
           <p className="text-base font-bold" style={{ color: "var(--text-primary)" }}>{atual.acao}</p>
           <p className="text-sm leading-snug" style={{ color: "var(--text-secondary)" }}>{atual.texto}</p>

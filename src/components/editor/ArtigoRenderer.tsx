@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -8,12 +8,19 @@ import Link from "@tiptap/extension-link";
 import Highlight from "@tiptap/extension-highlight";
 import TextAlign from "@tiptap/extension-text-align";
 import type { JSONContent } from "@tiptap/react";
+import type { TemaEnlazado, TermoDefinido } from "@/lib/artigo-enlaces";
+import { Definicion, TemaLink } from "./marcas-de-enlace";
+import { PopupDeEnlace, type EnlaceAberto } from "./PopupDeEnlace";
 
 type Props = {
   content: JSONContent;
+  temas?: Record<string, TemaEnlazado>;
+  termos?: Record<string, TermoDefinido>;
 };
 
 const extensions = [
+  TemaLink,
+  Definicion,
   StarterKit,
   Underline,
   Highlight,
@@ -24,7 +31,8 @@ const extensions = [
   }),
 ];
 
-export function ArtigoRenderer({ content }: Props) {
+export function ArtigoRenderer({ content, temas = {}, termos = {} }: Props) {
+  const [aberto, setAberto] = useState<EnlaceAberto | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const editor = useEditor({
@@ -52,9 +60,24 @@ export function ArtigoRenderer({ content }: Props) {
     fixInternalLinks();
   });
 
+  // Os termos são marcas do editor, não elementos do React: o toque é ouvido no bloco inteiro
+  function abrirEnlace(e: MouseEvent | KeyboardEvent) {
+    const alvo = (e.target as HTMLElement).closest<HTMLElement>("[data-tema], [data-termo]");
+    if (!alvo) return;
+    if ("key" in e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+    }
+    const tema = temas[alvo.dataset.tema ?? ""];
+    const termo = termos[alvo.dataset.termo ?? ""];
+    if (tema) setAberto({ tipo: "tema", tema });
+    else if (termo) setAberto({ tipo: "definicion", termo });
+  }
+
   return (
-    <div ref={containerRef} className="artigo-content">
+    <div ref={containerRef} className="artigo-content" onClick={abrirEnlace} onKeyDown={abrirEnlace}>
       <EditorContent editor={editor} />
+      {aberto && <PopupDeEnlace enlace={aberto} onFechar={() => setAberto(null)} />}
     </div>
   );
 }

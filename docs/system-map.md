@@ -507,3 +507,9 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - `/verificar-email` → "Reenviar" chama `reenviarConfirmacaoAction` (`auth.resend`).
 - Endereço dos links: `lib/auth/origem.ts` (`NEXT_PUBLIC_APP_URL` ou a origem da requisição).
 - Modelos HTML dos e-mails (confirmação, nova senha, troca de e-mail, convite, link mágico): `supabase/emails/<marca>/`, gerados por `supabase/emails/gerar.py`, colados à mão em Supabase → Authentication → Emails → Templates. Oxígeno envia por SMTP do Resend (`no-reply@oxigenocurso.com`); o logo do e-mail é PNG no bucket `capas` (`marca/logo-email.png`).
+
+## Termos marcados no artigo (ADR 0030)
+
+- Editor: `ArtigoEditor` → `EnlaceModal` (tema ou definição) → actions em `lib/actions/content-glossario.ts` → `lib/db/glossario.ts`
+- Aluno: `TopicSections` → `ArtigoComEnlaces` (servidor, busca os destinos) → `ArtigoRenderer` → `PopupDeEnlace`
+- Marcas em `components/editor/marcas-de-enlace.ts`; estilo `.enlace-tema` / `.enlace-definicion` em `globals.css`

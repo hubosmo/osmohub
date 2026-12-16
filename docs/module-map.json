@@ -518,6 +518,13 @@
       "files": [
         "src/components/editor/ArtigoRenderer.tsx",
         "src/components/editor/ArtigoEditor.tsx",
+        "src/components/editor/marcas-de-enlace.ts",
+        "src/components/editor/EnlaceModal.tsx",
+        "src/components/editor/PopupDeEnlace.tsx",
+        "src/components/student/ArtigoComEnlaces.tsx",
+        "src/lib/artigo-enlaces.ts",
+        "src/lib/db/glossario.ts",
+        "src/lib/actions/content-glossario.ts",
         "src/components/editor/MiniEditor.tsx"
       ],
       "depends_on": [
@@ -591,6 +598,10 @@
         "src/components/marketing/SecaoMetodo.tsx",
         "src/components/marketing/MapaDoMetodo.tsx",
         "src/components/marketing/MapaEmAbas.tsx",
+        "src/components/marketing/ExemploDoPassoBotao.tsx",
+        "src/components/marketing/ConteudoDoExemplo.tsx",
+        "src/components/marketing/PopupDaAula.tsx",
+        "src/components/marketing/icones-dos-passos.ts",
         "src/components/marketing/PausaForaDaTela.tsx",
         "src/components/marketing/DesenhoDoPasso.tsx",
         "src/components/marketing/SecaoPerguntas.tsx",

@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 import { getTopicoPorSlug } from "@/lib/db/topicos";
-import { ArtigoRenderer } from "@/components/editor/ArtigoRenderer";
+import { ArtigoComEnlaces } from "@/components/student/ArtigoComEnlaces";
 import { TablasSection } from "@/components/student/TablasSection";
 import { TopicVideoSection } from "@/components/student/TopicVideoSection";
 import { TopicAtlasSection, type AtlasBlock } from "@/components/student/TopicAtlasSection";
@@ -53,7 +53,7 @@ export function TopicSections({ sections, topico, backUrl, resumoQuizzes, artigo
             topico.artigo?.content
               ? (
                 <>
-                  <ArtigoRenderer content={topico.artigo.content as JSONContent} />
+                  <ArtigoComEnlaces content={topico.artigo.content as JSONContent} />
                   <ArtigoLidoTracker topicoId={topico.id} jaLido={artigoLido} />
                 </>
               )

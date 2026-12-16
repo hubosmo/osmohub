@@ -188,6 +188,19 @@ model Artigo {
   @@map("artigos")
 }
 
+// ─── GLOSSÁRIO ─────────────────────────────────────────
+
+// Definições reaproveitadas pelos artigos; o artigo guarda só o id do termo na marca (ADR 0030)
+model Termo {
+  id            String   @id @default(uuid())
+  termo         String   @unique
+  definicao     String
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  @@map("glossario_termos")
+}
+
 // ─── IMAGENS DO TÓPICO ─────────────────────────────────
 
 model GrupoImagensTopico {

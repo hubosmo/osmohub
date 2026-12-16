@@ -32,7 +32,17 @@ export interface PassoDoMetodo {
   acao: string;
   texto: string;
   captura: string | null;
+  // O que abre ao tocar no desenho (só no mapa). Sem exemplo, o desenho não é clicável
+  exemplo?: ExemploDoPasso;
 }
+
+// Cada exemplo é de uma matéria e de um tema da unidade; `cor` é a cor da matéria, lida do banco (SecaoMetodo)
+export type ExemploDoPasso = { materia: string; tema: string; cor?: string } & (
+  | { tipo: "video"; src: string }
+  | { tipo: "articulo"; titulo: string; destaque: string; paragrafos: string[]; tabela: { cabecalho: string[]; linhas: string[][] } }
+  | { tipo: "atlas"; pontos: { x: number; y: number; nome: string; funcao: string }[] }
+  | { tipo: "cuestionario"; pregunta: string; opciones: string[]; correcta: number; explicacion: string }
+);
 
 // Uma pergunta frequente da página inicial, com a resposta. `itens` (lista) e `fecho` (frase final) são opcionais,
 // para respostas que enumeram coisas
@@ -103,7 +113,8 @@ export interface Marca {
     aviso: string | null;
     // Seção «como se estuda» (null = sem a seção). `estilo`: "mapa" (caminho com mini desenhos e volta ao começo) ou
     // "celular" (lista ao lado de um celular com as capturas da plataforma, guardado para voltar: PassosDoMetodo)
-    metodo: { titulo: string; estilo: "mapa" | "celular"; volta: string; passos: PassoDoMetodo[] } | null;
+    // `unidad` é a unidade de onde saem os exemplos do popup
+    metodo: { titulo: string; estilo: "mapa" | "celular"; unidad: string; volta: string; passos: PassoDoMetodo[] } | null;
     // Seção de preços (null = sem a seção)
     precos: PrecosDaPortada | null;
     // Perguntas frequentes, depois dos preços (null = sem a seção)
@@ -244,12 +255,38 @@ const MARCAS: Record<MarcaId, Marca> = {
       metodo: {
         titulo: "así se estudia",
         estilo: "mapa",
+        unidad: "UP 01",
         volta: "y repetís con el próximo tema",
         passos: [
-          { id: "video", acao: "Mirá el video", texto: "Cada tema explicado de forma simple, para entenderlo antes de memorizar.", captura: null },
-          { id: "articulo", acao: "Leé el artículo", texto: "El texto ordenado, con las tablas para repasar.", captura: null },
-          { id: "atlas", acao: "Explorá el atlas", texto: "Las imágenes de cada estructura para reconocerlas.", captura: null },
-          { id: "cuestionario", acao: "Ponete a prueba", texto: "Preguntas con explicación cuando te equivocás y tu mejor nota guardada.", captura: null },
+          { id: "video", acao: "Mirá el video", texto: "Cada tema explicado de forma simple, para entenderlo antes de memorizar.", captura: null,
+            exemplo: { materia: "Anatomía Normal", tema: "Vasos sanguíneos", tipo: "video", src: "/oxigeno/site/video-exemplo.mp4" } },
+          { id: "articulo", acao: "Leé el artículo", texto: "El texto ordenado, con las tablas para repasar.", captura: null,
+            // Conteúdo provisório dos três exemplos abaixo: trocar pelo material do curso antes de divulgar
+            exemplo: {
+              materia: "Biología", tema: "La membrana plasmática", tipo: "articulo",
+              titulo: "Estructura y transporte",
+              destaque: "Es una bicapa de fosfolípidos con proteínas que controla qué entra y qué sale de la célula.",
+              paragrafos: ["Los lípidos forman la barrera y las proteínas hacen el transporte, reciben señales y unen células entre sí."],
+              tabela: { cabecalho: ["Transporte", "¿Gasta energía?"], linhas: [["Difusión simple", "No"], ["Difusión facilitada", "No"], ["Transporte activo", "Sí"]] },
+            } },
+          { id: "atlas", acao: "Explorá el atlas", texto: "Las imágenes de cada estructura para reconocerlas.", captura: null,
+            exemplo: {
+              materia: "Anatomía Normal", tema: "Vasos sanguíneos", tipo: "atlas",
+              pontos: [
+                { x: 160, y: 100, nome: "Luz", funcao: "el espacio por donde circula la sangre." },
+                { x: 160, y: 58, nome: "Túnica íntima", funcao: "endotelio en contacto con la sangre." },
+                { x: 216, y: 100, nome: "Túnica media", funcao: "músculo liso y fibras elásticas; regula el calibre." },
+                { x: 160, y: 181, nome: "Túnica adventicia", funcao: "tejido conectivo que sostiene y fija el vaso." },
+              ],
+            } },
+          { id: "cuestionario", acao: "Ponete a prueba", texto: "Preguntas con explicación cuando te equivocás y tu mejor nota guardada.", captura: null,
+            exemplo: {
+              materia: "Biología", tema: "La célula", tipo: "cuestionario",
+              pregunta: "¿En qué orgánulo ocurre la fosforilación oxidativa?",
+              opciones: ["Núcleo", "Mitocondria", "Aparato de Golgi", "Lisosoma"],
+              correcta: 1,
+              explicacion: "La cadena respiratoria y la ATP sintasa están en la membrana interna de la mitocondria.",
+            } },
         ],
       },
       // Rascunho: pagamento, prazo e baixa dependem de decisões ainda abertas (docs/site-publico.md)
