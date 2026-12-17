@@ -74,3 +74,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0029](0029-venda-da-oxigeno-planos-e-pagamento.md) | Venda da Oxígeno: mensal ou anual por disciplina, Mercado Pago e Pix (Asaas) | Aceita |
 | [0030](0030-glossario-e-links-de-tema-no-artigo.md) | Glossário compartilhado e links de tema dentro do artigo | Aceita |
 | [0031](0031-importar-conteudo-por-resposta-de-ia.md) | Importar o conteúdo do tema a partir da resposta colada de uma IA | Aceita |
+| [0032](0032-videos-complementares-do-tema.md) | Vídeos complementares do tema (clase animada, refuerzo) | Aceita |

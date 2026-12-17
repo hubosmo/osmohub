@@ -387,6 +387,7 @@
         "src/components/student/SituacionProblema.tsx",
         "src/components/student/CardDestaqueArea.tsx",
         "src/components/student/TemaCard.tsx",
+        "src/components/student/TemaDescricao.tsx",
         "src/components/student/AnelProgresso.tsx",
         "src/components/student/ProgressoUP.tsx",
         "src/lib/db/continuar.ts",
@@ -417,6 +418,7 @@
       "files": [
         "src/app/(student)/cursos/[curso]/[disciplina]/[area]/[topico]/page.tsx",
         "src/components/student/TopicVideoSection.tsx",
+        "src/components/student/AbasDeVideo.tsx",
         "src/components/student/TopicAtlasSection.tsx",
         "src/components/student/TopicTour.tsx",
         "src/components/student/TablasSection.tsx",
@@ -1103,6 +1105,7 @@
         "src/lib/actions/content-atlas.ts",
         "src/lib/actions/content-tabelas.ts",
         "src/lib/actions/content-media.ts",
+        "src/lib/actions/content-video-extra.ts",
         "src/lib/actions/content-quizzes.ts",
         "src/lib/actions/content-quiz-imagens.ts"
       ],

@@ -1,5 +1,7 @@
-import { PlayCircle } from "lucide-react";
+import { PlayCircle, Sparkles } from "lucide-react";
+import { AbasDeVideo } from "./AbasDeVideo";
 import { CollapsibleCaption } from "./CollapsibleCaption";
+import { rotuloDoVideoExtra } from "@/lib/video/tipos-extra";
 import { VideoAssistidoTracker } from "./VideoAssistidoTracker";
 import { provedorDoVideo } from "@/lib/video/provedor";
 import { EstadoVazio } from "@/components/student/EstadoVazio";
@@ -30,7 +32,32 @@ function formatDuration(seg: number) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-export function TopicVideoSection({ video, playerId, topicoId, jaAssistido = false }: { video: VideoProps | null; playerId?: string; topicoId?: string; jaAssistido?: boolean }) {
+type VideoExtraProps = VideoProps & { tipo: string };
+
+type Props = { video: VideoProps | null; extras?: VideoExtraProps[]; playerId?: string; topicoId?: string; jaAssistido?: boolean };
+
+// Sem vídeo complementar, mostra só o player; com ele, o aluno escolhe entre as versões
+export function TopicVideoSection({ video, extras = [], playerId, topicoId, jaAssistido = false }: Props) {
+  const principal = <PlayerDoVideo video={video} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} />;
+  if (!video || extras.length === 0) return principal;
+
+  return (
+    <AbasDeVideo
+      abas={[
+        { id: "principal", rotulo: "Clase", icone: <PlayCircle className="h-4 w-4" aria-hidden="true" />, conteudo: principal },
+        ...extras.map((extra) => ({
+          id: extra.tipo,
+          rotulo: rotuloDoVideoExtra(extra.tipo),
+          icone: <Sparkles className="h-4 w-4" aria-hidden="true" />,
+          destaque: true,
+          conteudo: <PlayerDoVideo video={extra} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} />,
+        })),
+      ]}
+    />
+  );
+}
+
+function PlayerDoVideo({ video, playerId, topicoId, jaAssistido }: { video: VideoProps | null; playerId?: string; topicoId?: string; jaAssistido: boolean }) {
   const embedUrl = video?.youtube_url ? toVideoEmbed(video.youtube_url) : null;
   const provedor = provedorDoVideo(video?.youtube_url);
 

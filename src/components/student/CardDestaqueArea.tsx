@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronDown } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { CapaReflexo } from "./CapaReflexo";
@@ -24,27 +25,42 @@ interface CardDestaqueAreaProps {
 }
 
 // Card de destaque com a capa da área, usado na página da UP (área selecionada) e na página da área.
-// As capas de área são quadradas: a altura vem do card (o flex estica a caixa da imagem), então no celular a
-// largura acompanha a altura do card (~112px) para a capa aparecer quase inteira.
+// As capas de área são quadradas: a capa é uma caixa quadrada de tamanho fixo, solta ao lado do texto. A descrição longa
+// abre com «Ver más» e o card cresce sem mexer na imagem.
 export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, completos, total, acao, href, accentColor }: CardDestaqueAreaProps) {
   const isMobile = useIsMobile();
+  // Guarda o título da matéria aberta (e não um booleano): ao trocar a matéria do card, ele volta recolhido
+  const [abertoDe, setAbertoDe] = useState<string | null>(null);
+  const aberto = abertoDe === titulo;
+  const textoRef = useRef<HTMLParagraphElement>(null);
+  const [cortado, setCortado] = useState(false);
+  useEffect(() => {
+    const el = textoRef.current;
+    if (!el || aberto) return;
+    // O observador avisa ao começar a observar e a cada mudança de tamanho: só oferece "Ver más" se o texto foi cortado
+    const observador = new ResizeObserver(() => setCortado(el.scrollHeight > el.clientHeight + 1));
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, [aberto, descricao, isMobile]);
 
   return (
     <div
       className="borda-luz entra group rounded-2xl overflow-hidden mb-6 flex flex-row"
-      style={{ border: "1px solid var(--border)", minHeight: isMobile ? undefined : 168, ...VIDRO_FOSCO, ...cascata(2), "--tema-cor": accentColor } as CSSProperties}
+      style={{ border: "1px solid var(--border)", ...VIDRO_FOSCO, ...cascata(2), "--tema-cor": accentColor } as CSSProperties}
     >
+      {/* Capa solta, quadrada e do mesmo tamanho aberto ou recolhido: o texto cresce ao lado, sem esticar nem recortar a imagem
+          (mesmo formato do card «Continuar» do dashboard) */}
       <div
-        className="relative shrink-0 overflow-hidden border-r"
+        className={`relative shrink-0 self-start overflow-hidden rounded-lg ${isMobile ? "m-3 mr-0" : "m-5 mr-0"}`}
         style={{
-          borderColor: "var(--border)",
-          width: isMobile ? 112 : 168,
+          width: isMobile ? 112 : 160,
+          height: isMobile ? 112 : 160,
           backgroundColor: `color-mix(in srgb, ${accentColor} 12%, var(--bg-elevated))`,
         }}
       >
         {capa ? (
           // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
-          <img src={capa} alt={capaAlt} className="w-full h-full object-cover" />
+          <img src={capa} alt={capaAlt} className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <BookOpen className="h-8 w-8 opacity-40" style={{ color: accentColor }} />
@@ -63,12 +79,28 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, completos, 
             {titulo}
           </p>
           {descricao && (
-            <p
-              className={isMobile ? "line-clamp-2" : "line-clamp-3"}
-              style={{ color: "var(--text-secondary)", fontSize: isMobile ? "11px" : "13px", lineHeight: 1.5 }}
-            >
-              {descricao}
-            </p>
+            <>
+              <p
+                ref={textoRef}
+                className={aberto ? undefined : isMobile ? "line-clamp-2" : "line-clamp-3"}
+                style={{ color: "var(--text-secondary)", fontSize: isMobile ? "11px" : "13px", lineHeight: 1.5 }}
+              >
+                {descricao}
+              </p>
+              {(cortado || aberto) && (
+                <button
+                  type="button"
+                  data-som="clique"
+                  aria-expanded={aberto}
+                  onClick={() => setAbertoDe(aberto ? null : titulo)}
+                  className="mt-1 inline-flex cursor-pointer items-center gap-1 font-semibold"
+                  style={{ color: accentColor, fontSize: isMobile ? "11px" : "12px" }}
+                >
+                  {aberto ? "Ver menos" : "Ver más"}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${aberto ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              )}
+            </>
           )}
         </div>
 

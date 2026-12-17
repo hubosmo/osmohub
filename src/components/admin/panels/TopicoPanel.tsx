@@ -17,6 +17,7 @@ import { atualizarTopicoContent } from "@/lib/actions/content-structure";
 import { upsertVideoContent, deletarVideoContent } from "@/lib/actions/content-media";
 import { adicionarImagemContent, criarGrupoImagens } from "@/lib/actions/content-atlas";
 import { nomeDoNivel } from "@/lib/brand";
+import { VideosExtrasForm, type VideoExtraAdmin } from "@/components/admin/panels/VideosExtrasForm";
 
 type QuizResumido = { id: string; titulo: string; publicado: boolean; _count: { questoes: number } };
 
@@ -34,6 +35,7 @@ type TopicoData = {
   tabelas_ativo: boolean;
   area: { id: string; nome: string; disciplina: { id: string; nome: string; curso: { id: string; nome: string } } };
   video: { id: string; titulo: string; descricao: string | null; legenda: string | null; youtube_url: string | null; duracao_seg: number | null } | null;
+  videos_extras: VideoExtraAdmin[];
   artigo: { id: string; content: unknown; tempo_leitura_min: number | null } | null;
   imagens: { id: string; url: string; legenda: string | null; ordem: number }[];
   grupos_imagens: { id: string; titulo: string | null; legenda: string | null; modo_legenda: string; ordem: number; imagens: { id: string; url: string; legenda: string | null }[] }[];
@@ -189,6 +191,8 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
               </button>
             </div>
           </form>
+
+          {data.video && <VideosExtrasForm topicoId={data.id} extras={data.videos_extras} />}
         </CollapsibleCard>
       </div>
 

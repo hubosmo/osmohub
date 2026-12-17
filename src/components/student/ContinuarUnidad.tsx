@@ -107,11 +107,11 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
       className="group block rounded-xl border overflow-hidden no-underline border-[var(--border)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5"
       style={VIDRO_FOSCO}
     >
-      <div className="flex" style={{ minHeight: isMobile ? undefined : 168 }}>
-        {/* As capas de área são quadradas: a caixa também, para a capa aparecer inteira */}
+      <div className="flex">
+        {/* As capas de área são quadradas: a caixa também, solta ao lado do texto (igual ao card da matéria) */}
         <div
-          className={`relative shrink-0 overflow-hidden ${isMobile ? "m-3 mr-0 rounded-lg self-start" : ""}`}
-          style={{ width: isMobile ? 96 : 168, height: isMobile ? 96 : undefined, backgroundColor: "var(--bg-elevated)" }}
+          className={`relative shrink-0 self-start overflow-hidden rounded-lg ${isMobile ? "m-3 mr-0" : "m-4 mr-0"}`}
+          style={{ width: isMobile ? 112 : 160, height: isMobile ? 112 : 160, backgroundColor: "var(--bg-elevated)" }}
         >
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
@@ -165,7 +165,7 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
 function ContinuarSkeleton() {
   return (
     <div
-      className="rounded-xl border h-[168px] animate-pulse"
+      className="rounded-xl border h-[160px] sm:h-[192px] animate-pulse"
       style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
     />
   );

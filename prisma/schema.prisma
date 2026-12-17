@@ -146,12 +146,32 @@ model Topico {
   itens_pasta    ItemPasta[]
   modelos_3d     TopicoModelo3D[]
   novedades      Novedad[]
+  videos_extras  VideoExtra[]
 
   @@unique([area_id, slug])
   @@map("topicos")
 }
 
 // ─── CONTEÚDO ──────────────────────────────────────────
+
+// Vídeo complementar do tema (clase animada, refuerzo): o aluno escolhe entre ele e o vídeo principal. Um de cada tipo por tema.
+model VideoExtra {
+  id            String   @id @default(uuid())
+  topico_id     String
+  tipo          String
+  titulo        String
+  descricao     String?
+  legenda       String?
+  youtube_url   String?
+  duracao_seg   Int?
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  topico Topico @relation(fields: [topico_id], references: [id])
+
+  @@unique([topico_id, tipo])
+  @@map("videos_extras")
+}
 
 model Video {
   id              String   @id @default(uuid())

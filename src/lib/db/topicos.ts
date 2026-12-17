@@ -39,6 +39,10 @@ export async function getTopicoPorSlug(
         },
       },
       video: { select: { id: true, titulo: true, descricao: true, legenda: true, youtube_url: true, mux_playback_id: true, thumbnail_url: true, duracao_seg: true } },
+      videos_extras: {
+        orderBy: { tipo: "asc" },
+        select: { id: true, tipo: true, titulo: true, descricao: true, legenda: true, youtube_url: true, duracao_seg: true },
+      },
       artigo: { select: { id: true, content: true, tempo_leitura_min: true } },
       imagens: {
         where: { grupo_id: null },

@@ -36,6 +36,7 @@ export function getDisciplinaPorSlug(cursoSlug: string, disciplinaSlug: string) 
               descricao_curta: true,
               duracao_estimada_min: true,
               video: { select: { id: true } },
+              videos_extras: { select: { tipo: true } },
               artigo: { select: { id: true } },
             },
           },

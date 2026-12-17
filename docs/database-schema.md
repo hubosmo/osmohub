@@ -102,6 +102,7 @@ model Topico {
 
   area              Area              @relation(fields: [area_id], references: [id])
   video             Video?
+  videos_extras     VideoExtra[]
   artigo            Artigo?
   quizzes           TopicoQuiz[]
   simulacoes        TopicoSimulacao[]
@@ -131,6 +132,25 @@ model Video {
   topico           Topico   @relation(fields: [topico_id], references: [id])
 
   @@map("videos")
+}
+
+// Vídeo complementar do tema (clase animada, refuerzo); um de cada tipo por tema (ADR 0032)
+model VideoExtra {
+  id            String   @id @default(uuid())
+  topico_id     String
+  tipo          String   // animada | refuerzo (lib/video/tipos-extra.ts)
+  titulo        String
+  descricao     String?
+  legenda       String?
+  youtube_url   String?
+  duracao_seg   Int?
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  topico        Topico   @relation(fields: [topico_id], references: [id])
+
+  @@unique([topico_id, tipo])
+  @@map("videos_extras")
 }
 
 model Artigo {

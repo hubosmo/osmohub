@@ -125,6 +125,7 @@ export async function excluirConteudo(
     prisma.progressoTopico.deleteMany({ where: topicos }),
     prisma.topicoSimulacao.deleteMany({ where: topicos }),
     prisma.video.deleteMany({ where: topicos }),
+    prisma.videoExtra.deleteMany({ where: topicos }),
     prisma.artigo.deleteMany({ where: topicos }),
     prisma.topico.deleteMany({ where: { id: { in: topicoIds } } }),
     prisma.area.deleteMany({ where: { id: { in: areaIds } } }),

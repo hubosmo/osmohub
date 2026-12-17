@@ -66,6 +66,7 @@ export function getTopicoAdmin(id: string) {
         },
       },
       video: true,
+      videos_extras: { orderBy: { tipo: "asc" } },
       artigo: { select: { id: true, content: true, tempo_leitura_min: true } },
       imagens: { where: { grupo_id: null }, orderBy: { ordem: "asc" } },
       grupos_imagens: {

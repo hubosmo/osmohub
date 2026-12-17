@@ -108,7 +108,7 @@
   ├── Sidebar esquerda com links de seção (desktop)
   ├── Título + Badge de status + Objetivos
   └── Seções numeradas (apenas seções ativas):
-      ├── TopicVideoSection  (#video)
+      ├── TopicVideoSection  (#video) — com vídeo complementar, AbasDeVideo (Clase | Clase animada)
       ├── ArticuloSection   (#articulo) — ArtigoRenderer Tiptap
       ├── TopicAtlasSection  (#atlas)   — AtlasCarousel + AtlasImageViewer
       ├── TablasSection      (#tablas)
@@ -229,14 +229,15 @@ src/components/student/
   ThemeAwareCapa.tsx      → imagem que troca entre capa dark/light
   fonte-capa.ts           → fonte New Era Casual, usada pelo TituloCapa e pelo selo da SituacionProblema
   TituloCapa.tsx          → nome da disciplina no estilo das capas (New Era Casual, duas formas animadas; recurso `tituloCapa`, só Oxígeno)
-  CardDestaqueArea.tsx    → card com a capa da área e o progresso real do aluno (página da UP e página da área; compacto no celular)
+  CardDestaqueArea.tsx    → card com a capa da área e o progresso real do aluno (página da UP e página da área; compacto no celular; descrição longa abre com «Ver más»)
   SomDeConclusao.tsx      → toca quando o tema passa a completo na página do tema. Sons em lib/sons.ts; liga/desliga em layout/SomToggle (barra e menu do celular); clique dos botões principais (data-som) em layout/SonsDeClique
   RevelarAoRolar.tsx      → seções da página do tema que surgem ao rolar; BarraDeLeitura.tsx enche no rodapé do caminho
   PortadaMateria.tsx      → capa gerada dos questionários (cor da área, ícone Phosphor em dois tons dentro de uma bolha, animação no hover) e selo matéria/Cuestionario; imagem enviada no admin tem prioridade. O ícone sai do nome da área (lista `ICONES`; sem combinação, ponto de interrogação)
   BolhasDeMateria.tsx     → círculos por matéria no «Arma tu práctica» (PracticaArmador): tocar fica só com aquela, os toques seguintes somam ou tiram
   CuestionariosLista.tsx  → lista de /cuestionarios: filtros, busca e melhor nota
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
-  TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos e botão conforme o status
+  TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
+  TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra um balão com o texto inteiro ao passar o mouse
   ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
   AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)
   CapaReflexo.tsx         → reflexo colorido sobre as imagens (hover no computador; no toque passa sozinho ao carregar, um card após o outro). Cores e o contorno de luz dos cards em globals.css (ADR 0028)
@@ -244,7 +245,8 @@ src/components/student/
   TopicAtlasSection.tsx   → orquestra AtlasCarousel + AtlasImageViewer
   TopicSearch.tsx         → busca dentro de um tópico
   TopicTour.tsx           → tour guiado na 1ª visita (Kenhub-style)
-  TopicVideoSection.tsx   → player YouTube/Vimeo com toVideoEmbed
+  TopicVideoSection.tsx   → player YouTube/Vimeo/Bunny com toVideoEmbed; com vídeos complementares, mostra o seletor
+  AbasDeVideo.tsx         → seletor entre o vídeo principal e os complementares (ADR 0032)
 ```
 
 ### Admin
@@ -338,6 +340,7 @@ src/lib/actions/
   content-atlas.ts           → imagens standalone + grupos de imagens
   content-tabelas.ts         → tabelas e linhas
   content-media.ts           → vídeo e artigo (upsert, deletar, salvar)
+  content-video-extra.ts     → vídeos complementares do tema: salvarVideoExtra, removerVideoExtra (ADR 0032)
   progresso.ts               → marcarArtigoLido, marcarVideoAssistido (ações do aluno)
   quiz-tentativas.ts         → registrarTentativaQuiz (ação do aluno: grava a tentativa; pontuação calculada no servidor)
   content-quizzes.ts         → quiz, questões, opções, vínculo com tópico, alternarPublicacaoQuiz (botão Visible/Oculto no painel do tema, via PildoraVisibilidad)

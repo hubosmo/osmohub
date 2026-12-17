@@ -42,6 +42,7 @@ export default async function AreaPage({ params }: PageProps) {
           descricao_curta: t.descricao_curta ?? null,
           duracao_estimada_min: t.duracao_estimada_min ?? null,
           video: t.video ? { id: t.video.id } : null,
+          videos_extras: t.videos_extras,
           artigo: t.artigo ? { id: t.artigo.id } : null,
         }))}
       />

@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Check, ChevronRight, Clock, FileText, PlayCircle } from "lucide-react";
+import { Check, ChevronRight, Clock, FileText, PlayCircle, Sparkles } from "lucide-react";
+import { ROTULO_CURTO_VIDEO_EXTRA, ehTipoVideoExtra, type TipoVideoExtra } from "@/lib/video/tipos-extra";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { ROTULO_STATUS, type StatusTopico } from "@/lib/progresso";
 import { EstudiarBtn } from "./EstudiarBtn";
+import { TemaDescricao } from "./TemaDescricao";
 import { cascata } from "@/lib/motion";
 
 export type TemaDoCard = {
@@ -13,6 +15,8 @@ export type TemaDoCard = {
   descricao_curta: string | null;
   duracao_estimada_min: number | null;
   video: { id: string } | null;
+  // Vídeos complementares (clase animada...): o card avisa que o tema tem outro conteúdo
+  videos_extras?: { tipo: string }[];
   artigo: { id: string } | null;
 };
 
@@ -36,6 +40,9 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
   const conteudos = (
     <div className="flex items-center gap-2 shrink-0">
       {tema.video && <Selo icone={<PlayCircle className="h-3 w-3" />} texto="Video" />}
+      {tema.videos_extras?.filter((e) => ehTipoVideoExtra(e.tipo)).map((e) => (
+        <Selo key={e.tipo} icone={<Sparkles className="h-3 w-3" />} texto={ROTULO_CURTO_VIDEO_EXTRA[e.tipo as TipoVideoExtra]} />
+      ))}
       {tema.artigo && <Selo icone={<FileText className="h-3 w-3" />} texto="Artículo" />}
       {tema.duracao_estimada_min && (
         <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--text-secondary)" }}>
@@ -50,7 +57,7 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
     <Link
       href={href}
       data-som="cartao"
-      className="entra group flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl border border-[var(--border)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 no-underline"
+      className="entra group relative hover:z-20 flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl border border-[var(--border)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 no-underline"
       style={{ ...VIDRO_FOSCO, ...cascata(ordem), "--tema-cor": accentColor } as CSSProperties}
     >
       <span
@@ -70,10 +77,7 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
         <span className="block truncate font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--tema-cor)] transition-colors">
           {tema.titulo}
         </span>
-        {/* Sempre reserva a linha, mesmo sem descrição, para os cards terem a mesma altura */}
-        <p className="text-xs leading-4 mt-0.5 min-h-4 truncate" style={{ color: "var(--text-muted)" }}>
-          {tema.descricao_curta}
-        </p>
+        <TemaDescricao texto={tema.descricao_curta} comBalao={!isMobile} />
         {isMobile && <div className="mt-1.5">{conteudos}</div>}
       </div>
 

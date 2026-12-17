@@ -41,6 +41,7 @@ export function getAreaPorSlug(
         orderBy: { ordem: "asc" },
         include: {
           video: { select: { id: true } },
+          videos_extras: { select: { tipo: true } },
           artigo: { select: { id: true, content: true, tempo_leitura_min: true } },
         },
       },
