@@ -38,7 +38,7 @@ export function TopicVideoSection({ video, playerId, topicoId, jaAssistido = fal
     <div className="flex flex-col gap-5">
       {video?.descricao && (
         <div
-          className="text-base leading-relaxed"
+          className="rich-content text-base"
           style={{ color: "var(--text-secondary)" }}
           dangerouslySetInnerHTML={{ __html: video.descricao }}
         />
