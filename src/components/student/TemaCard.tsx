@@ -67,14 +67,13 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
       </span>
 
       <div className="min-w-0 flex-1">
-        <span className="font-semibold text-sm line-clamp-2 text-[var(--text-primary)] group-hover:text-[var(--tema-cor)] transition-colors">
+        <span className="block truncate font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--tema-cor)] transition-colors">
           {tema.titulo}
         </span>
-        {tema.descricao_curta && (
-          <p className="text-xs mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>
-            {tema.descricao_curta}
-          </p>
-        )}
+        {/* Sempre reserva a linha, mesmo sem descrição, para os cards terem a mesma altura */}
+        <p className="text-xs leading-4 mt-0.5 min-h-4 truncate" style={{ color: "var(--text-muted)" }}>
+          {tema.descricao_curta}
+        </p>
         {isMobile && <div className="mt-1.5">{conteudos}</div>}
       </div>
 
