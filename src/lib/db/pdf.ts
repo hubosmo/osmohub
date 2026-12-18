@@ -1,14 +1,80 @@
 import { prisma } from "./prisma";
 import type { JSONContent } from "@tiptap/react";
-import type { DadosPdfTema } from "@/lib/pdf/tipos";
+import { MAXIMO_TEMAS_PDF, type AlunoPdf, type ArvorePdf, type DadosPdfTema } from "@/lib/pdf/tipos";
 
 const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 
-// Conteúdo de um tema publicado para montar o PDF: só as partes que o aluno vê (artigo e tabelas ligados)
-export async function getDadosPdfTema(topicoId: string): Promise<DadosPdfTema | null> {
-  const t = await prisma.topico.findFirst({
-    where: { id: topicoId, publicado: true },
+// Nome e e-mail do aluno para o PDF; sem nome salvo, usa a parte do e-mail antes do @
+export async function getAlunoParaPdf(usuarioId: string, emailDaSessao: string, nomeDaSessao: string | null): Promise<AlunoPdf> {
+  const u = await prisma.user.findUnique({ where: { id: usuarioId }, select: { nome: true, email: true } }).catch(() => null);
+  const email = u?.email ?? emailDaSessao;
+  return { nome: u?.nome?.trim() || nomeDaSessao?.trim() || email.split("@")[0], email };
+}
+
+// Temas publicados que têm algo para pôr no PDF (objetivo, artigo ligado ou tablas ligadas)
+export async function getArvoreParaPdf(): Promise<ArvorePdf> {
+  const cursos = await prisma.curso.findMany({
+    where: { publicado: true },
+    orderBy: [{ ordem: "asc" }, { criado_em: "asc" }],
     select: {
+      id: true,
+      nome: true,
+      disciplinas: {
+        where: { publicado: true },
+        orderBy: [{ ordem: "asc" }, { criado_em: "asc" }],
+        select: {
+          id: true,
+          nome: true,
+          areas: {
+            where: { publicado: true },
+            orderBy: [{ ordem: "asc" }, { criado_em: "asc" }],
+            select: {
+              id: true,
+              nome: true,
+              topicos: {
+                where: { publicado: true },
+                orderBy: [{ ordem: "asc" }, { criado_em: "asc" }],
+                select: { id: true, titulo: true, objetivo: true, artigo_ativo: true, tabelas_ativo: true, artigo: { select: { id: true } }, _count: { select: { tabelas: true } } },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return cursos
+    .map((c) => ({
+      id: c.id,
+      nome: c.nome,
+      disciplinas: c.disciplinas
+        .map((d) => ({
+          id: d.id,
+          nome: d.nome,
+          areas: d.areas
+            .map((a) => ({
+              id: a.id,
+              nome: a.nome,
+              topicos: a.topicos
+                .filter((t) => !!t.objetivo || (t.artigo_ativo && !!t.artigo) || (t.tabelas_ativo && t._count.tabelas > 0))
+                .map((t) => ({ id: t.id, titulo: t.titulo })),
+            }))
+            .filter((a) => a.topicos.length > 0),
+        }))
+        .filter((d) => d.areas.length > 0),
+    }))
+    .filter((c) => c.disciplinas.length > 0);
+}
+
+// Conteúdo dos temas escolhidos, na ordem do conteúdo (curso, UP, área, tema) e não na ordem em que chegaram os ids.
+// Só temas publicados; artigo e tablas só se estiverem ligados no tema.
+export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
+  const unicos = [...new Set(ids)].slice(0, MAXIMO_TEMAS_PDF);
+  if (unicos.length === 0) return [];
+  const temas = await prisma.topico.findMany({
+    where: { id: { in: unicos }, publicado: true },
+    select: {
+      id: true,
       titulo: true,
       descricao_curta: true,
       objetivo: true,
@@ -25,42 +91,57 @@ export async function getDadosPdfTema(topicoId: string): Promise<DadosPdfTema | 
       },
       area: {
         select: {
+          id: true,
           nome: true,
+          descricao: true,
           cor_destaque: true,
+          fundo_url: true,
           fundo_url_light: true,
           disciplina: {
             select: {
+              id: true,
               nome: true,
               cor_destaque: true,
-              curso: { select: { nome: true, fundo_url_light: true } },
+              curso: { select: { nome: true, fundo_url: true, fundo_url_light: true } },
             },
           },
         },
       },
     },
   });
-  if (!t) return null;
 
-  const { area } = t;
   const texto = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-  const cor = [area.cor_destaque, area.disciplina.cor_destaque].find((c): c is string => !!c && COR_VALIDA.test(c)) ?? null;
+  // A mesma ordem da árvore que o aluno vê (curso, UP, área, tema): áreas com a mesma «ordem» ficariam misturadas
+  const posicao = new Map<string, number>();
+  for (const c of await getArvoreParaPdf()) for (const d of c.disciplinas) for (const a of d.areas) for (const t of a.topicos) posicao.set(t.id, posicao.size);
+  const ordenados = temas.sort((x, y) => (posicao.get(x.id) ?? Infinity) - (posicao.get(y.id) ?? Infinity));
 
-  return {
-    titulo: t.titulo,
-    descricaoCurta: t.descricao_curta,
-    objetivo: t.objetivo,
-    artigo: t.artigo_ativo && t.artigo ? (t.artigo.content as JSONContent) : null,
-    tabelas: t.tabelas_ativo
-      ? t.tabelas.map((tb) => ({
-          titulo: tb.titulo,
-          cabecalhos: texto(tb.cabecalhos),
-          linhas: tb.linhas.map((l) => ({ categoria: l.categoria, conteudo: l.conteudo, extras: texto(l.valores_extra) })),
-        }))
-      : [],
-    area: area.nome,
-    disciplina: area.disciplina.nome,
-    curso: area.disciplina.curso.nome,
-    corDestaque: cor,
-    fundosClaros: [area.fundo_url_light, area.disciplina.curso.fundo_url_light].filter((u): u is string => !!u),
-  };
+  return ordenados.map((t) => {
+    const { area } = t;
+    const cor = [area.cor_destaque, area.disciplina.cor_destaque].find((c): c is string => !!c && COR_VALIDA.test(c)) ?? null;
+    return {
+      id: t.id,
+      titulo: t.titulo,
+      descricaoCurta: t.descricao_curta,
+      objetivo: t.objetivo,
+      artigo: t.artigo_ativo && t.artigo ? (t.artigo.content as JSONContent) : null,
+      tabelas: t.tabelas_ativo
+        ? t.tabelas.map((tb) => ({
+            titulo: tb.titulo,
+            cabecalhos: texto(tb.cabecalhos),
+            linhas: tb.linhas.map((l) => ({ categoria: l.categoria, conteudo: l.conteudo, extras: texto(l.valores_extra) })),
+          }))
+        : [],
+      areaId: area.id,
+      area: area.nome,
+      areaDescricao: area.descricao,
+      disciplinaId: area.disciplina.id,
+      disciplina: area.disciplina.nome,
+      curso: area.disciplina.curso.nome,
+      corDestaque: cor,
+      corDisciplina: area.disciplina.cor_destaque && COR_VALIDA.test(area.disciplina.cor_destaque) ? area.disciplina.cor_destaque : null,
+      fundosClaros: [area.fundo_url_light, area.disciplina.curso.fundo_url_light].filter((u): u is string => !!u),
+      fundosEscuros: [area.fundo_url, area.disciplina.curso.fundo_url].filter((u): u is string => !!u),
+    };
+  });
 }

@@ -215,8 +215,8 @@
 > O aluno baixa o conteúdo do tema em PDF, montado no navegador. Desenho em [ADR 0033](decisions/0033-pdf-do-tema-no-navegador.md).
 
 - [x] Fase 1: PDF de um tema (portada, cabeçalho com UP, área e tema, rodapé com página, fundo suave da área, objetivo, artigo e tablas) e botão ao lado do título
-- [ ] Fase 2: janela de seleção (vários temas, matéria, UP) e sumário com os temas escolhidos
-- [ ] Fase 3: página de abertura por matéria, glossário opcional, barra de progresso e limites de tamanho
+- [x] Fase 2: janela de seleção (vários temas, matéria, UP), sumário com página de cada tema, abertura por matéria e portada conforme o que foi escolhido
+- [ ] Fase 3: botão nas páginas da matéria e da UP, glossário opcional e acabamento (marca d'água com o nome do aluno, compressão de imagens)
 
 ---
 

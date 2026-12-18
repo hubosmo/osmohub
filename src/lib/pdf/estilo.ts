@@ -1,4 +1,5 @@
 import { Font } from "@react-pdf/renderer";
+import { corLegivel } from "@/lib/cor";
 
 // O PDF não lê variáveis CSS: aqui ficam as cores neutras do documento (sempre sobre papel branco). O destaque vem do
 // banco (cor do nível) ou de MARCA.corPrincipal. Escritas em rgb() para não contar como cor hex nova no check:colors.
@@ -21,9 +22,10 @@ export function comAlfa(hex: string, alfa: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alfa})`;
 }
 
-// Escolhe a cor de destaque do documento
+// Escolhe a cor de destaque do documento; cores claras demais (amarelo, verde-limão) são escurecidas para o texto
+// continuar legível sobre o papel branco
 export function corDoDocumento(doBanco: string | null, daMarca: string): string {
-  return doBanco && HEX.test(doBanco) ? doBanco : daMarca;
+  return doBanco && HEX.test(doBanco) ? corLegivel(doBanco) : daMarca;
 }
 
 // A fonte do PDF não tem estas setas e sinais; troca por equivalentes que ela tem

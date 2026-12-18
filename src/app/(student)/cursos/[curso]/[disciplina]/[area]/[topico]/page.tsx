@@ -135,7 +135,7 @@ export default async function TopicoPage({ params }: PageProps) {
           style={{ borderColor: "var(--border)" }}
         >
           <SomDeConclusao key={topico.id} status={statusTopico} />
-          <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} acaoPdf={user ? <BotaoPdfTema topicoId={topico.id} slug={topico.slug} /> : null} />
+          <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} acaoPdf={user ? <BotaoPdfTema topicoId={topico.id} /> : null} />
           <div className="entra" style={cascata(3)}>
             <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} modelos3d={modelos3d} />
           </div>

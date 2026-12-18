@@ -38,3 +38,38 @@ export async function prepararFundo(urls: string[], opacidade: number): Promise<
   }
   return null;
 }
+
+// Fundo escuro da portada: a imagem é cortada na proporção da folha, desfocada (reduzida e ampliada de novo, que
+// funciona em qualquer navegador) e escurecida, para o texto branco por cima continuar legível.
+export async function prepararCapaEscura(urls: string[], escurecer = 0.45): Promise<string | null> {
+  for (const url of urls) {
+    try {
+      const img = await carregar(url);
+      const canvas = document.createElement("canvas");
+      canvas.width = LARGURA;
+      canvas.height = ALTURA;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      const escala = Math.max(LARGURA / img.naturalWidth, ALTURA / img.naturalHeight);
+      const w = img.naturalWidth * escala;
+      const h = img.naturalHeight * escala;
+      // Desfoque: desenha em miniatura e amplia
+      const mini = document.createElement("canvas");
+      mini.width = Math.round(LARGURA / 14);
+      mini.height = Math.round(ALTURA / 14);
+      const mctx = mini.getContext("2d");
+      if (!mctx) return null;
+      mctx.imageSmoothingQuality = "high";
+      mctx.drawImage(img, ((LARGURA - w) / 2) / 14, ((ALTURA - h) / 2) / 14, w / 14, h / 14);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(mini, 0, 0, LARGURA, ALTURA);
+      ctx.fillStyle = `rgba(0, 0, 0, ${escurecer})`;
+      ctx.fillRect(0, 0, LARGURA, ALTURA);
+      return canvas.toDataURL("image/jpeg", 0.8);
+    } catch {
+      // tenta o próximo fundo
+    }
+  }
+  return null;
+}

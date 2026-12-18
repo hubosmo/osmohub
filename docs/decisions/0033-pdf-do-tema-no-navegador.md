@@ -1,6 +1,6 @@
 # 0033 — PDF do tema montado no navegador, com react-pdf
 
-**Status:** Aceita (fase 1: um tema)
+**Status:** Aceita (fases 1 e 2: um ou vários temas)
 
 ## Contexto
 
@@ -20,6 +20,16 @@ Na Kiwify, o material de apoio de cada vídeo era um PDF separado. Na plataforma
 - Chromium no servidor (Puppeteer): estoura tamanho e tempo da função na Vercel hobby, e uma UP inteira não cabe.
 - `window.print()`: resultado depende do navegador e não permite portada, cabeçalho nem fundo confiáveis.
 
+## Vários temas (fase 2)
+
+- A janela (`JanelaPdf`) mostra a árvore UP → matéria → temas (`getArvoreParaPdf`: só temas publicados com objetivo, artigo ou tablas ligados). O aluno marca o que quer e o que incluir (objetivos, artigo, tablas). Máximo de 150 temas por PDF; acima de 30 a janela avisa que pode demorar.
+- Os temas saem sempre na ordem da árvore (`getDadosPdfTemas`), e não na ordem em que foram marcados.
+- A portada (`components/pdf/CapaPdf.tsx`, dados em `lib/pdf/portada.ts`) tem fundo escuro desfocado (`prepararCapaEscura`: o escuro da matéria quando é uma só, senão o do curso, senão o da marca) e o título no estilo das capas do site, em duas formas no centro: o nome da matéria (na cor dela) ou, com várias matérias, o do curso (na cor da marca). Embaixo à esquerda, a UP e as matérias com a quantidade de temas (ou o nº de temas, ou o título se for um só); no rodapé, o ano, o nome e o e-mail do aluno.
+- Com mais de um tema há sumário com a página de cada um e uma abertura por matéria (nome, descrição e lista de temas). Os números do sumário vêm de uma primeira montagem sem fundos (não mudam a paginação) em que cada título anota a página em que caiu; a segunda montagem já os escreve.
+- O fundo é sempre `fixed`: uma imagem do tamanho da folha fora do fluxo gerava uma página em branco.
+- O nome e o e-mail de quem gerou saem na portada e no rodapé de todas as páginas. Vêm do usuário da sessão no servidor (`obterDadosPdfTemasAction`), nunca de um dado enviado pelo cliente.
+- Cores de destaque claras demais são escurecidas com `corLegivel`.
+
 ## Próximas fases
 
-Seletor em janela (vários temas, matéria, UP), sumário com os temas escolhidos, página de abertura por matéria, glossário opcional, barra de progresso e limites de tamanho.
+Botão nas páginas da matéria e da UP, glossário opcional, compressão de imagens.
