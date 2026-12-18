@@ -8,9 +8,9 @@ import { OXIGENO_LOGO } from "./oxigeno-contornos";
 const [VB_X, VB_Y, VB_W, VB_H] = OXIGENO_LOGO.viewBox.split(" ").map(Number);
 
 // Nome do nível embaixo do "o₂" (manual da marca, "Variaciones"): alinhado à direita com o fim do "o"
-// (x 447.6 no desenho) e logo abaixo da linha de base (y 142). Medidas tiradas dos contornos.
+// (x 447.6 no desenho) e abaixo da linha de base (y 142), com folga para não encostar no "o". Medidas tiradas dos contornos.
 const NIVEL_DIREITA = `${(((VB_X + VB_W - 447.6) / VB_W) * 100).toFixed(2)}%`;
-const NIVEL_TOPO = `${(((146 - VB_Y) / VB_H) * 100).toFixed(2)}%`;
+const NIVEL_TOPO = `${(((156 - VB_Y) / VB_H) * 100).toFixed(2)}%`;
 
 // Animação de entrada: "Oxígen" aparece letra a letra (máquina de escrever), o "o" cai e quica,
 // e o "2" surge por último com um pequeno salto. Junto com o "o", começa um reflexo que atravessa as letras uma vez e está passando quando o "2" surge.
