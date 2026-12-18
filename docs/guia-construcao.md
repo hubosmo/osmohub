@@ -210,6 +210,16 @@
 
 ---
 
+## PDF do tema
+
+> O aluno baixa o conteúdo do tema em PDF, montado no navegador. Desenho em [ADR 0033](decisions/0033-pdf-do-tema-no-navegador.md).
+
+- [x] Fase 1: PDF de um tema (portada, cabeçalho com UP, área e tema, rodapé com página, fundo suave da área, objetivo, artigo e tablas) e botão ao lado do título
+- [ ] Fase 2: janela de seleção (vários temas, matéria, UP) e sumário com os temas escolhidos
+- [ ] Fase 3: página de abertura por matéria, glossário opcional, barra de progresso e limites de tamanho
+
+---
+
 ## Fase 9b — Atlas 3D
 
 > Modelos 3D interativos com pontos numerados. Desenho e regras em [ADR 0017](decisions/0017-atlas-3d-biblioteca-de-modelos.md).

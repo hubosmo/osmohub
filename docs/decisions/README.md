@@ -75,3 +75,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0030](0030-glossario-e-links-de-tema-no-artigo.md) | Glossário compartilhado e links de tema dentro do artigo | Aceita |
 | [0031](0031-importar-conteudo-por-resposta-de-ia.md) | Importar o conteúdo do tema a partir da resposta colada de uma IA | Aceita |
 | [0032](0032-videos-complementares-do-tema.md) | Vídeos complementares do tema (clase animada, refuerzo) | Aceita |
+| [0033](0033-pdf-do-tema-no-navegador.md) | PDF do tema montado no navegador, com react-pdf | Aceita |

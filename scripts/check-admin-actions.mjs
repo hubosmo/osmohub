@@ -14,6 +14,7 @@ const PUBLIC_ACTION_FILES = new Set([
   "progresso.ts", // marca o artigo lido e o vídeo assistido para o usuário da sessão
   "novedades.ts", // grava quando o aluno da sessão abriu o sino de novedades
   "pastas.ts", // Mi Plan: pastas do aluno; toda action usa o usuário da sessão e a camada de dados filtra pelo dono
+  "pdf.ts", // entrega o conteúdo de um tema publicado ao aluno logado para montar o PDF; só lê, e exige sessão
 ]);
 
 function isRequireAdminCall(stmt) {

@@ -1,5 +1,6 @@
 import { corValida } from "@/lib/brand";
 import { corLegivel } from "@/lib/cor";
+import { rotuloDoLogo } from "@/lib/rotulo-do-logo";
 
 // Pinta a interface inteira (botões, links, o "o₂" do logo) com a cor do curso aberto.
 // Na Oxígeno cada disciplina tem a sua cor (manual da marca, "Variaciones"). Os layouts de /cursos/[curso],
@@ -22,15 +23,6 @@ export function CorDoCurso({ cor, nome }: { cor: string | null; nome?: string | 
   --accent-subtle: color-mix(in srgb, ${c} 13%, transparent);${rotulo}
 }`;
   return <style>{css}</style>;
-}
-
-// Minúsculas como no manual ("biología"), mas siglas continuam em maiúsculas ("UP 01")
-function rotuloDoLogo(nome: string): string {
-  return nome
-    .trim()
-    .split(/\s+/)
-    .map((p) => (/^[A-ZÁÉÍÓÚÑ]{2}/.test(p) ? p : p.toLocaleLowerCase("es")))
-    .join(" ");
 }
 
 // Texto seguro dentro de uma string CSS: escapa aspas e barras, e "<" (para nunca fechar o <style>)

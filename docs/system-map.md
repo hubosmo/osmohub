@@ -214,6 +214,7 @@ src/components/student/
   TopicSidebarNav.tsx     → sidebar do tópico (desktop): links de seção com destaque da seção ativa pelo scroll
   TopicBreadcrumb.tsx     → breadcrumb fixo da página do tópico
   TopicHeader.tsx         → título, bookmark, selo de status (Incompleta, En progreso, Completa), objetivos (id "objetivo" do tour)
+  BotaoPdfTema.tsx     → botão ao lado do título do tema: baixa o PDF (portada, objetivo, artigo e tablas). Busca os dados na action `obterDadosPdfTemaAction` e monta o PDF no navegador com `components/pdf/` e `lib/pdf/` (ADR 0033)
   TopicSections.tsx       → seções numeradas (vídeo, artigo, atlas, quiz, tabelas); define os ids de âncora do tour
   ArtigoLidoTracker.tsx   → marca o artigo como lido quando o fim fica visível por 2 s
   StatusBadgeConDica.tsx  → selo de status com dica (hover/foco/toque) listando o que falta para completar

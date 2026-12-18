@@ -15,9 +15,11 @@ interface TopicHeaderProps {
   partes?: ParteDoTopico[];
   // Botão de guardar o tópico em uma carpeta de Mi plan
   acaoGuardar?: ReactNode;
+  // Botão de baixar o tema em PDF
+  acaoPdf?: ReactNode;
 }
 
-export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, partes = [], acaoGuardar }: TopicHeaderProps) {
+export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, partes = [], acaoGuardar, acaoPdf }: TopicHeaderProps) {
   return (
     <>
       {/* Título + bookmark */}
@@ -25,6 +27,7 @@ export function TopicHeader({ titulo, objetivo, descricaoCurta, status = null, p
         <h1 className="flex-1 text-2xl font-bold leading-snug" style={{ color: "var(--text-primary)" }}>
           {titulo}
         </h1>
+        {acaoPdf}
         {acaoGuardar}
       </div>
 

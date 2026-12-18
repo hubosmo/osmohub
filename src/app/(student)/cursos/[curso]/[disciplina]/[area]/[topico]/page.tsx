@@ -16,6 +16,7 @@ import { TopicTour } from "@/components/student/TopicTour";
 import { TopicSidebarNav } from "@/components/student/TopicSidebarNav";
 import { TopicBreadcrumb } from "@/components/student/TopicBreadcrumb";
 import { TopicHeader } from "@/components/student/TopicHeader";
+import { BotaoPdfTema } from "@/components/student/BotaoPdfTema";
 import { SomDeConclusao } from "@/components/student/SomDeConclusao";
 import { SalvarTopicoSlot } from "@/components/student/pastas/SalvarTopicoSlot";
 import { TopicSections, type TopicSection } from "@/components/student/TopicSections";
@@ -134,7 +135,7 @@ export default async function TopicoPage({ params }: PageProps) {
           style={{ borderColor: "var(--border)" }}
         >
           <SomDeConclusao key={topico.id} status={statusTopico} />
-          <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} />
+          <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} acaoPdf={user ? <BotaoPdfTema topicoId={topico.id} slug={topico.slug} /> : null} />
           <div className="entra" style={cascata(3)}>
             <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} modelos3d={modelos3d} />
           </div>
