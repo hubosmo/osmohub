@@ -1,10 +1,11 @@
 import { FolderOpen } from "lucide-react";
-import { atualizarAreaContent, uploadCapaArea } from "@/lib/actions/content-structure";
+import { atualizarAreaContent, uploadCapaArea, removerCapaArea } from "@/lib/actions/content-structure";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
 import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { ExcluirConteudoButton } from "@/components/admin/ExcluirConteudoButton";
 import { CapaUploadSection } from "@/components/admin/panels/CapaUploadSection";
 import { FundoUploadSection } from "@/components/admin/panels/FundoUploadSection";
+import { ImportarDeMateria } from "@/components/admin/panels/ImportarDeMateria";
 import type { DadosFundo } from "@/lib/fundos";
 import { nomeDoNivel } from "@/lib/brand";
 
@@ -43,7 +44,7 @@ export function AreaPanel({ data }: { data: AreaData }) {
       </div>
 
       <div className="rounded-xl p-5" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)" }}>
-        <AdminSaveForm id="form-area-panel" action={saveAction} className="flex flex-col gap-3">
+        <AdminSaveForm key={data.cor_destaque ?? ""} id="form-area-panel" action={saveAction} className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Nombre *</label>
@@ -84,8 +85,11 @@ export function AreaPanel({ data }: { data: AreaData }) {
         capaUrlDark={data.capa_url}
         capaUrlLight={data.capa_url_light}
         uploadAction={uploadCapaArea}
+        removeAction={removerCapaArea}
         aspectRatio="1/1"
       />
+
+      <ImportarDeMateria areaId={data.id} temFundos={!!(data.fundo_url || data.fundo_url_light || data.fundo_mobile_url || data.fundo_mobile_url_light)} />
 
       <FundoUploadSection nivel="area" entityId={data.id} urls={data} desfoque={data.fundo_desfoque} />
     </div>

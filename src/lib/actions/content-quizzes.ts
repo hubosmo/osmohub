@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/admin";
 import { normalizarTermo } from "@/lib/termo";
+import { apagarImagensSemUso } from "@/lib/storage/limpar-imagem";
 
 function revalidate() {
   revalidatePath("/admin/quizzes", "layout");
@@ -31,10 +32,12 @@ export async function atualizarQuiz(quizId: string, fd: FormData) {
   const capa_url = (fd.get("capa_url") as string | null)?.trim() || null;
   const publicado = fd.get("publicado") === "on";
 
+  const antes = await prisma.quiz.findUnique({ where: { id: quizId }, select: { capa_url: true } });
   await prisma.quiz.update({
     where: { id: quizId },
     data: { titulo: titulo ?? undefined, descricao, capa_url, publicado },
   });
+  await apagarImagensSemUso([antes?.capa_url]);
   revalidate();
   revalidatePath(`/admin/quizzes/${quizId}`);
 }
@@ -49,7 +52,15 @@ export async function alternarPublicacaoQuiz(quizId: string, publicado: boolean)
 
 export async function deletarQuiz(quizId: string) {
   await requireAdmin();
+  const antes = await prisma.quiz.findUnique({
+    where: { id: quizId },
+    select: { capa_url: true, questoes: { select: { imagem_url: true, opcoes: { select: { imagem_url: true } } } } },
+  });
   await prisma.quiz.delete({ where: { id: quizId } });
+  await apagarImagensSemUso([
+    antes?.capa_url,
+    ...(antes?.questoes.flatMap((q) => [q.imagem_url, ...q.opcoes.map((o) => o.imagem_url)]) ?? []),
+  ]);
   revalidatePath("/admin/quizzes");
 }
 
@@ -100,16 +111,23 @@ export async function atualizarQuestao(questaoId: string, quizId: string, fd: Fo
   const imagem_url = (fd.get("imagem_url") as string | null)?.trim() || null;
   const termo = normalizarTermo(fd.get("termo") as string | null);
 
+  const antes = await prisma.questao.findUnique({ where: { id: questaoId }, select: { imagem_url: true } });
   await prisma.questao.update({
     where: { id: questaoId },
     data: { enunciado: enunciado ?? undefined, explicacao, imagem_url, termo },
   });
+  await apagarImagensSemUso([antes?.imagem_url]);
   revalidatePath(`/admin/quizzes/${quizId}`);
 }
 
 export async function deletarQuestao(questaoId: string, quizId: string) {
   await requireAdmin();
+  const antes = await prisma.questao.findUnique({
+    where: { id: questaoId },
+    select: { imagem_url: true, opcoes: { select: { imagem_url: true } } },
+  });
   await prisma.questao.delete({ where: { id: questaoId } });
+  await apagarImagensSemUso([antes?.imagem_url, ...(antes?.opcoes.map((o) => o.imagem_url) ?? [])]);
   revalidatePath(`/admin/quizzes/${quizId}`);
 }
 
@@ -153,10 +171,12 @@ export async function atualizarOpcao(opcaoId: string, quizId: string, fd: FormDa
   const imagem_url = (fd.get("imagem_url") as string | null)?.trim() || null;
   const correta = fd.get("correta") === "on";
 
+  const antes = await prisma.opcao.findUnique({ where: { id: opcaoId }, select: { imagem_url: true } });
   await prisma.opcao.update({
     where: { id: opcaoId },
     data: { texto, imagem_url, correta },
   });
+  await apagarImagensSemUso([antes?.imagem_url]);
   revalidatePath(`/admin/quizzes/${quizId}`);
 }
 
@@ -176,7 +196,9 @@ export async function marcarOpcaoCorreta(opcaoId: string, questaoId: string, qui
 
 export async function deletarOpcao(opcaoId: string, quizId: string) {
   await requireAdmin();
+  const antes = await prisma.opcao.findUnique({ where: { id: opcaoId }, select: { imagem_url: true } });
   await prisma.opcao.delete({ where: { id: opcaoId } });
+  await apagarImagensSemUso([antes?.imagem_url]);
   revalidatePath(`/admin/quizzes/${quizId}`);
 }
 

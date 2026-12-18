@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { enviarImagem } from "@/lib/storage/upload-imagem";
+import { enviarImagem, removerImagem } from "@/lib/storage/upload-imagem";
 import { requireAdmin } from "@/lib/auth/admin";
 import { corValida } from "@/lib/brand";
 import { exibicaoValida } from "@/lib/exibicao";
@@ -238,4 +238,38 @@ export async function uploadCapaArea(id: string, formData: FormData) {
   await uploadCapa("capas", `areas/${id}/capa`, formData, (url, field) =>
     prisma.area.update({ where: { id }, data: { [field]: url } }).then(() => {})
   );
+}
+
+// Remove a portada de um tema (escuro ou claro): zera o campo e apaga o arquivo do Storage
+async function removerCapa(
+  basePath: string,
+  variant: string,
+  limpar: (field: "capa_url" | "capa_url_light") => Promise<unknown>
+) {
+  const v = variant === "light" ? "light" : "dark";
+  await limpar(v === "light" ? "capa_url_light" : "capa_url");
+  await removerImagem("capas", `${basePath}-${v}`);
+  revalidate();
+}
+
+export async function removerCapaCurso(id: string, variant: string) {
+  await requireAdmin();
+  await removerCapa(`cursos/${id}/capa`, variant, (f) => prisma.curso.update({ where: { id }, data: { [f]: null } }));
+}
+
+export async function removerCapaDisciplina(id: string, variant: string) {
+  await requireAdmin();
+  await removerCapa(`disciplinas/${id}/capa`, variant, (f) => prisma.disciplina.update({ where: { id }, data: { [f]: null } }));
+}
+
+export async function removerCapaVerticalDisciplina(id: string, variant: string) {
+  await requireAdmin();
+  await removerCapa(`disciplinas/${id}/capa-vertical`, variant, (f) =>
+    prisma.disciplina.update({ where: { id }, data: { [f === "capa_url" ? "capa_vertical_url" : "capa_vertical_url_light"]: null } })
+  );
+}
+
+export async function removerCapaArea(id: string, variant: string) {
+  await requireAdmin();
+  await removerCapa(`areas/${id}/capa`, variant, (f) => prisma.area.update({ where: { id }, data: { [f]: null } }));
 }

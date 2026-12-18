@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import { atualizarCursoContent, uploadCapaCurso } from "@/lib/actions/content-structure";
+import { atualizarCursoContent, uploadCapaCurso, removerCapaCurso } from "@/lib/actions/content-structure";
 import { CapaUploadSection } from "./CapaUploadSection";
 import { FundoUploadSection } from "./FundoUploadSection";
 import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
@@ -103,7 +103,7 @@ export function CursoPanel({ data }: { data: CursoData }) {
         </div>
       </div>
 
-      <CapaUploadSection entityId={data.id} capaUrlDark={data.capa_url} capaUrlLight={data.capa_url_light} uploadAction={uploadCapaCurso} />
+      <CapaUploadSection entityId={data.id} capaUrlDark={data.capa_url} capaUrlLight={data.capa_url_light} uploadAction={uploadCapaCurso} removeAction={removerCapaCurso} />
 
       {/* key: trocar de item no painel reinicia o controle de desfoque */}
       <FundoUploadSection key={data.id} nivel="curso" entityId={data.id} urls={data} desfoque={data.fundo_desfoque} />

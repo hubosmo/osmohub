@@ -337,8 +337,10 @@ src/lib/actions/
   auth.ts                    → login, cadastro, logout, getUser
   search.ts                  → busca de conteúdo
   content-ultimo-topico.ts   → salvarUltimoTopico (usado pelo LastTopicTracker)
-  content-structure.ts       → CRUD: curso, disciplina, área, tópico, capas, reordenar (sem excluir)
+  content-structure.ts       → CRUD: curso, disciplina, área, tópico, capas (subir e quitar), reordenar (sem excluir)
   content-fundos.ts          → uploadFundo, removerFundo, salvarDesfoqueFundo, por curso ou área (ADR 0021; arquivos via lib/storage/upload-imagem.ts)
+  content-importar-materia.ts → buscarMateriasParaImportar, criarAreaDeMateria, importarDaMateria: reaproveitar nome/cor/fundos de uma matéria de outra UP; copia os arquivos (ADR 0034; lib/storage/copiar-fundos.ts)
+  (lib/storage/limpar-imagem.ts → apagarImagensSemUso: ao trocar ou apagar imagem de questão, opção, capa de quiz ou atlas, apaga do Storage o arquivo antigo se nenhuma outra imagem o usa)
   content-exclusao.ts        → resumoExclusaoAction, excluirConteudoAction: apaga o item e tudo abaixo (ADR 0020)
   content-atlas.ts           → imagens standalone + grupos de imagens
   content-tabelas.ts         → tabelas e linhas
@@ -367,6 +369,8 @@ src/lib/db/
   admin.ts      → queries admin (listagem, contagens, árvore completa)
   modelos3d.ts  → listarModelos3d, getModelo3dAdmin (Atlas 3D)
   exclusao-conteudo.ts → resumoExclusao, excluirConteudo: exclusão em cascata numa transação (ADR 0020)
+  materias-importaveis.ts → buscarMateriasImportaveis: sugestões de matéria (uma por nome, a da UP mais antiga) com cor ou fundos
+  imagens-uso.ts      → caminhosEmUso: quais imagens (questão, opção, capa de quiz, atlas, artigo) ainda usam um arquivo do Storage
   quizzes.ts    → listarQuizzes, getQuizAdmin, getQuizzesDoTopico, getQuizParaSessao, listarImagensDisponiveis
   progresso.ts  → getProgressoTopico, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
   tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor e total do aluno por quiz)
@@ -523,6 +527,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 
 ## Importar conteúdo do tema (admin)
 
+- `NovaAreaForm` (na ContentTree) e `AreaPanel` → «Importar de otra materia» (`CampoBuscaMateria`, `panels/ImportarDeMateria.tsx`): copia nome/cor/fundos de outra UP (ADR 0034)
 - `TopicoPanel` → card «Importar contenido» (`components/admin/ImportarConteudo.tsx`)
 - Copiar prompt: `lib/importacao/prompt.ts` (texto base + formato pedido)
 - Revisar e importar: `lib/actions/content-importacao.ts` → `lib/importacao/ler.ts` (lê a resposta) e `converter.ts` (HTML, Tiptap e marcas do glossário) → `lib/db/importacao.ts` (uma transação)

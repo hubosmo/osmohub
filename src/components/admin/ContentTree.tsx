@@ -38,10 +38,10 @@ import {
   GripVertical,
 } from "lucide-react";
 import { novoNivel } from "@/lib/brand";
+import { NovaAreaForm } from "@/components/admin/NovaAreaForm";
 import {
   criarCursoContent,
   criarDisciplinaContent,
-  criarAreaContent,
   criarTopicoContent,
   reordenarItens,
 } from "@/lib/actions/content-structure";
@@ -436,8 +436,8 @@ export function ContentTree({ tree, selectedId, selectedType }: Props) {
                                     </SortableContext>
 
                                     {creating?.type === "area" && creating.parentId === disc.id && (
-                                      <InlineForm
-                                        action={criarAreaContent.bind(null, disc.id)}
+                                      <NovaAreaForm
+                                        disciplinaId={disc.id}
                                         onCancel={() => setCreating(null)}
                                         placeholder={`${novoNivel("area")}...`}
                                         indent={52}

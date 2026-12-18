@@ -76,3 +76,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0031](0031-importar-conteudo-por-resposta-de-ia.md) | Importar o conteúdo do tema a partir da resposta colada de uma IA | Aceita |
 | [0032](0032-videos-complementares-do-tema.md) | Vídeos complementares do tema (clase animada, refuerzo) | Aceita |
 | [0033](0033-pdf-do-tema-no-navegador.md) | PDF do tema montado no navegador, com react-pdf | Aceita |
+| [0034](0034-importar-materia-de-outra-up.md) | Reaproveitar cor e fundos de uma matéria de outra UP copiando os arquivos | Aceita |

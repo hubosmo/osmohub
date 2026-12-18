@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { ImagePlus, X, Moon, Sun } from "lucide-react";
+import { ImagePlus, X, Moon, Sun, Trash2 } from "lucide-react";
 import { COMPRESSAO_CAPA, comprimirImagem } from "@/lib/comprimir-imagem";
 
 type Variant = "dark" | "light";
@@ -11,10 +11,11 @@ type Props = {
   capaUrlDark: string | null;
   capaUrlLight: string | null;
   uploadAction: (id: string, formData: FormData) => Promise<void>;
+  removeAction?: (id: string, variant: Variant) => Promise<void>;
   aspectRatio?: string;
 };
 
-export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadAction, aspectRatio = "9/16" }: Props) {
+export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadAction, removeAction, aspectRatio = "9/16" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Variant>("dark");
   const [pendingDark, setPendingDark] = useState<string | null>(null);
@@ -23,11 +24,13 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
   const [uploadedLight, setUploadedLight] = useState<string | null>(null);
   const [compressedFile, setCompressedFile] = useState<File | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Variantes cuja portada foi removida nesta sessão (a prop ainda traz a URL antiga até a página atualizar)
+  const [removidas, setRemovidas] = useState<Variant[]>([]);
 
   const currentPending = activeTab === "dark" ? pendingDark : pendingLight;
   const currentUploaded = activeTab === "dark" ? uploadedDark : uploadedLight;
   const currentSaved = activeTab === "dark" ? capaUrlDark : capaUrlLight;
-  const displaySrc = currentPending ?? currentUploaded ?? currentSaved;
+  const displaySrc = currentPending ?? currentUploaded ?? (removidas.includes(activeTab) ? null : currentSaved);
   const currentPreview = currentPending;
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -48,6 +51,17 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
     if (inputRef.current) inputRef.current.value = "";
   }
 
+  function handleRemove() {
+    if (!removeAction || !window.confirm("¿Quitar esta portada? Se eliminará la imagen.")) return;
+    const variant = activeTab;
+    startTransition(async () => {
+      await removeAction(entityId, variant);
+      setRemovidas((r) => [...r.filter((x) => x !== variant), variant]);
+      if (variant === "dark") setUploadedDark(null);
+      else setUploadedLight(null);
+    });
+  }
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!compressedFile) return;
@@ -58,6 +72,7 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
     startTransition(async () => {
       await uploadAction(entityId, formData);
       setCompressedFile(null);
+      setRemovidas((r) => r.filter((x) => x !== activeTab));
       if (activeTab === "dark") {
         setUploadedDark(pendingUrl);
         setPendingDark(null);
@@ -99,7 +114,7 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
           >
             {tab === "dark" ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
             {tab === "dark" ? "Tema oscuro" : "Tema claro"}
-            {((tab === "dark" && capaUrlDark) || (tab === "light" && capaUrlLight)) && (
+            {((tab === "dark" && capaUrlDark) || (tab === "light" && capaUrlLight)) && !removidas.includes(tab) && (
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--accent)" }} />
             )}
           </button>
@@ -169,6 +184,17 @@ export function CapaUploadSection({ entityId, capaUrlDark, capaUrlLight, uploadA
             >
               {isPending ? "Subiendo…" : "Guardar portada"}
             </button>
+            {removeAction && displaySrc && !currentPreview && (
+              <button
+                type="button"
+                onClick={handleRemove}
+                disabled={isPending}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs disabled:opacity-40"
+                style={{ color: "var(--error)", border: "1px solid var(--border)" }}
+              >
+                <Trash2 className="h-3 w-3" /> Quitar imagen
+              </button>
+            )}
           </form>
         </div>
       </div>

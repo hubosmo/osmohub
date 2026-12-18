@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth/admin";
+import { apagarImagensSemUso } from "@/lib/storage/limpar-imagem";
 
 function s(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
@@ -166,6 +167,8 @@ export async function atualizarLegendaImagem(id: string, topicoId: string, formD
 
 export async function deletarImagemContent(id: string) {
   await requireAdmin();
+  const antes = await prisma.imagemTopico.findUnique({ where: { id }, select: { url: true } });
   await prisma.imagemTopico.delete({ where: { id } });
+  await apagarImagensSemUso([antes?.url]);
   revalidate();
 }
