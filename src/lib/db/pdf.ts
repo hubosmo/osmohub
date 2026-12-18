@@ -155,6 +155,7 @@ export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
       corDestaque: cor,
       corDisciplina: area.disciplina.cor_destaque && COR_VALIDA.test(area.disciplina.cor_destaque) ? area.disciplina.cor_destaque : null,
       fundosClaros: [area.fundo_url_light, area.disciplina.curso.fundo_url_light].filter((u): u is string => !!u),
+      fundosClarosCurso: area.disciplina.curso.fundo_url_light ? [area.disciplina.curso.fundo_url_light] : [],
       fundosCapaArea: urls(area.fundo_mobile_url, area.fundo_url, area.disciplina.curso.fundo_mobile_url, area.disciplina.curso.fundo_url),
       fundosCapaCurso: urls(area.disciplina.curso.fundo_mobile_url, area.disciplina.curso.fundo_url),
       cursoDescricao: area.disciplina.curso.descricao?.trim() || null,

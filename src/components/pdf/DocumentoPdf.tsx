@@ -1,6 +1,6 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import { MARCA } from "@/lib/brand";
-import type { AlunoPdf, DadosPdfTema } from "@/lib/pdf/tipos";
+import { FUNDO_DO_CURSO, type AlunoPdf, type DadosPdfTema } from "@/lib/pdf/tipos";
 import { CORES, FONTE, comAlfa, corDoDocumento, limpar } from "@/lib/pdf/estilo";
 import { htmlParaBlocos } from "@/lib/pdf/html-para-blocos";
 import { BlocosPdf } from "./BlocosPdf";
@@ -35,7 +35,7 @@ export function DocumentoPdf({ temas, fundos, fundoCapa, ano, aluno, paginas, re
   const varios = temas.length > 1;
   const areas = agruparPorArea(temas);
   const glossario = montarGlossario(temas);
-  const primeiroFundo = fundos[temas[0]?.areaId] ?? null;
+  const fundoDoCurso = fundos[FUNDO_DO_CURSO] ?? null;
   const fonteTitulo = fonteDosTitulos();
 
   return (
@@ -45,7 +45,7 @@ export function DocumentoPdf({ temas, fundos, fundoCapa, ano, aluno, paginas, re
       {/* ── Sumário ── */}
       {varios && (
         <Page size="A4" wrap style={{ fontFamily: FONTE, color: CORES.texto, paddingTop: 70, paddingBottom: 56, paddingHorizontal: MARGEM }}>
-          <FundoDaFolha fundo={primeiroFundo} />
+          <FundoDaFolha fundo={fundoDoCurso} />
           <Cabecalho esquerda={temas[0].disciplina} direita="Contenido" destaque={destaqueGeral} />
           <Rodape aluno={aluno} />
           <Text style={{ fontFamily: fonteTitulo, fontWeight: 700, fontSize: 26, marginBottom: 16 }}>Contenido</Text>
@@ -97,7 +97,7 @@ export function DocumentoPdf({ temas, fundos, fundoCapa, ano, aluno, paginas, re
       {/* ── Glossário: os termos marcados nos artigos escolhidos, em ordem alfabética ── */}
       {glossario.length > 0 && (
         <Page size="A4" wrap style={{ fontFamily: FONTE, color: CORES.texto, paddingTop: 70, paddingBottom: 56, paddingHorizontal: MARGEM }}>
-          <FundoDaFolha fundo={primeiroFundo} />
+          <FundoDaFolha fundo={fundoDoCurso} />
           <Cabecalho esquerda={temas[0].disciplina} direita="Glosario" destaque={destaqueGeral} />
           <Rodape aluno={aluno} />
           <Text

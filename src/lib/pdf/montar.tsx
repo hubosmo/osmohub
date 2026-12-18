@@ -1,5 +1,5 @@
 import { DocumentoPdf } from "@/components/pdf/DocumentoPdf";
-import type { AlunoPdf, DadosPdfTema, OpcoesPdf } from "./tipos";
+import { FUNDO_DO_CURSO, type AlunoPdf, type DadosPdfTema, type OpcoesPdf } from "./tipos";
 
 export type EtapaDoPdf = "fundos" | "indice" | "documento";
 
@@ -36,13 +36,18 @@ export async function montarPdf(
   aoMudarEtapa("fundos");
   const fundos: Record<string, string | null> = {};
   const jaPreparados = new Map<string, string | null>();
-  for (const t of temas) {
-    if (t.areaId in fundos) continue;
-    const urls = [...t.fundosClaros, ...(MARCA.dashboard.fundoClaro ? [MARCA.dashboard.fundoClaro] : [])];
+  const daMarcaClaro = MARCA.dashboard.fundoClaro ? [MARCA.dashboard.fundoClaro] : [];
+  const preparar = async (urls: string[]) => {
     const chave = urls.join("|");
     if (!jaPreparados.has(chave)) jaPreparados.set(chave, await prepararFundo(urls, 0.15));
-    fundos[t.areaId] = jaPreparados.get(chave) ?? null;
+    return jaPreparados.get(chave) ?? null;
+  };
+  for (const t of temas) {
+    if (t.areaId in fundos) continue;
+    fundos[t.areaId] = await preparar([...t.fundosClaros, ...daMarcaClaro]);
   }
+  // Páginas neutras (sumário e glosario): o fundo claro do curso, não o de uma matéria
+  fundos[FUNDO_DO_CURSO] = await preparar([...temas[0].fundosClarosCurso, ...daMarcaClaro]);
 
   // Portada: fundo escuro da matéria (se for uma só) ou do curso, e na falta deles o da marca
   const escuros = new Set(temas.map((t) => t.areaId)).size === 1 ? temas[0].fundosCapaArea : temas[0].fundosCapaCurso;

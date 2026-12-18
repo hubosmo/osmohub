@@ -19,16 +19,18 @@ function TituloDaCapa({ nome, cor }: { nome: string; cor: string }) {
   const maior = Math.max(cima.length, baixo.length);
   const t = maior > 16 ? 40 : maior > 11 ? 54 : 66;
   const c = t * 0.82;
+  // O react-pdf pinta na ordem do código (não respeita zIndex): a forma de baixo vem primeiro e a de cima depois, para
+  // ficar por cima dela; `column-reverse` mantém a de cima visualmente acima
   return (
-    <View style={{ alignItems: "center" }}>
+    <View style={{ alignItems: "center", flexDirection: "column-reverse" }}>
+      <View style={{ backgroundColor: cor, borderRadius: t * 0.55, paddingTop: cima ? t * 0.24 : t * 0.12, paddingBottom: t * 0.16, paddingHorizontal: t * 0.6 }}>
+        <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: t, color: BRANCO, textTransform: "uppercase" }}>{limpar(baixo)}</Text>
+      </View>
       {cima && (
-        <View style={{ backgroundColor: BRANCO, zIndex: 1, borderRadius: c * 0.55, paddingTop: c * 0.12, paddingBottom: c * 0.2, paddingHorizontal: c * 0.7, transform: "rotate(-1.5deg)" }}>
+        <View style={{ backgroundColor: BRANCO, borderRadius: c * 0.55, paddingTop: c * 0.12, paddingBottom: c * 0.2, paddingHorizontal: c * 0.7, marginBottom: -t * 0.22, transform: "rotate(-1.5deg)" }}>
           <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: c, color: TINTA, textTransform: "lowercase" }}>{limpar(cima)}</Text>
         </View>
       )}
-      <View style={{ backgroundColor: cor, borderRadius: t * 0.55, paddingTop: cima ? t * 0.24 : t * 0.12, paddingBottom: t * 0.16, paddingHorizontal: t * 0.6, marginTop: cima ? -t * 0.22 : 0 }}>
-        <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: t, color: BRANCO, textTransform: "uppercase" }}>{limpar(baixo)}</Text>
-      </View>
     </View>
   );
 }

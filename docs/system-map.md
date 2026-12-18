@@ -240,7 +240,7 @@ src/components/student/
   CuestionariosLista.tsx  → lista de /cuestionarios: filtros, busca e melhor nota
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
-  TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra um balão com o texto inteiro ao passar o mouse
+  TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra «Ver más»: ao clicar, a descrição se abre inteira dentro do próprio card
   ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
   AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)
   CapaReflexo.tsx         → reflexo colorido sobre as imagens (hover no computador; no toque passa sozinho ao carregar, um card após o outro). Cores e o contorno de luz dos cards em globals.css (ADR 0028)

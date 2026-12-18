@@ -30,7 +30,10 @@ Na Kiwify, o material de apoio de cada vídeo era um PDF separado. Na plataforma
 - O fundo é sempre `fixed`: uma imagem do tamanho da folha fora do fluxo gerava uma página em branco.
 - O nome e o e-mail de quem gerou saem na portada e no rodapé de todas as páginas. Vêm do usuário da sessão no servidor (`obterDadosPdfTemasAction`), nunca de um dado enviado pelo cliente.
 - Cores de destaque claras demais são escurecidas com `corLegivel`.
+- O arquivo baixado leva o contexto no nome, para o aluno não confundir os PDFs: curso + UP + matéria + tema (um tema), curso + UP + matéria (uma matéria) ou curso + UP(s) (várias matérias). Mais de 3 UPs vira "varias-up"; o nome é cortado em ~120 caracteres (`nomeDoArquivo`).
+- Fundos claros: as páginas de cada matéria usam o fundo claro dela (na falta, o do curso e o da marca); as páginas neutras (sumário e glosario) usam o fundo claro do curso (`FUNDO_DO_CURSO`).
+- Compressão: os fundos são desenhados a 750 px de largura em JPEG 70% (≈12 KB cada). O react-pdf guarda uma imagem repetida em todas as páginas uma única vez; medido: 174 páginas de texto ≈ 750 KB, com o fundo ocupando ~29 KB. O peso do PDF vem do texto, não das imagens.
 
 ## Próximas fases
 
-Botão nas páginas da matéria e da UP, glossário opcional, compressão de imagens.
+Botão nas páginas da matéria e da UP.

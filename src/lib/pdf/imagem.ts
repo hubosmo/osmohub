@@ -1,6 +1,8 @@
 // Fundo das páginas do PDF. O react-pdf só lê JPG e PNG, e a imagem do tema pode ser WebP e muito pesada: aqui ela
 // é desenhada num canvas, cortada na proporção da folha A4, clareada (misturada ao branco) e exportada como JPG leve.
-const LARGURA = 1050;
+// 750 px na largura (~90 dpi na A4) basta: o fundo claro aparece a 15% e o da portada é desfocado. Cada fundo
+// fica em ~12 KB em vez de ~35 KB, e o PDF só o guarda uma vez, mesmo repetido em todas as páginas.
+const LARGURA = 750;
 const ALTURA = Math.round(LARGURA * (842 / 595));
 
 function carregar(url: string): Promise<HTMLImageElement> {
@@ -31,7 +33,7 @@ export async function prepararFundo(urls: string[], opacidade: number): Promise<
       const h = img.naturalHeight * escala;
       ctx.globalAlpha = opacidade;
       ctx.drawImage(img, (LARGURA - w) / 2, (ALTURA - h) / 2, w, h);
-      return canvas.toDataURL("image/jpeg", 0.82);
+      return canvas.toDataURL("image/jpeg", 0.7);
     } catch {
       // tenta o próximo fundo
     }
@@ -67,7 +69,7 @@ export async function prepararCapaEscura(urls: string[], escurecer = 0.3, desfoq
       ctx.drawImage(mini, 0, 0, LARGURA, ALTURA);
       ctx.fillStyle = `rgba(0, 0, 0, ${escurecer})`;
       ctx.fillRect(0, 0, LARGURA, ALTURA);
-      return canvas.toDataURL("image/jpeg", 0.8);
+      return canvas.toDataURL("image/jpeg", 0.7);
     } catch {
       // tenta o próximo fundo
     }

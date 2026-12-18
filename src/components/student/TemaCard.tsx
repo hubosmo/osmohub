@@ -77,7 +77,7 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
         <span className="block truncate font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--tema-cor)] transition-colors">
           {tema.titulo}
         </span>
-        <TemaDescricao texto={tema.descricao_curta} comBalao={!isMobile} />
+        <TemaDescricao texto={tema.descricao_curta} expande={!isMobile} />
         {isMobile && <div className="mt-1.5">{conteudos}</div>}
       </div>
 

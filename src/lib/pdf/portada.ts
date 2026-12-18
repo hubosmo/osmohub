@@ -48,13 +48,33 @@ export function portadaDe(temas: DadosPdfTema[]): Portada {
   return { titulo: mesmoCurso ? primeiro.curso : "Material de estudio", cor: null, nivelDoLogo: null, subtitulo: mesmoCurso ? primeiro.cursoDescricao : null, grupos };
 }
 
-// Nome do arquivo baixado: o título da portada, sem acentos nem símbolos
-export function nomeDoArquivo(temas: DadosPdfTema[]): string {
-  const base = portadaDe(temas).titulo
+const paraArquivo = (texto: string) =>
+  texto
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+// Nome do arquivo baixado, completo para o aluno não confundir os PDFs que guarda:
+// - um tema: curso, UP, matéria e tema; uma matéria: curso, UP e matéria; várias matérias: curso e UP(s)
+export function nomeDoArquivo(temas: DadosPdfTema[]): string {
+  const primeiro = temas[0];
+  const mesmoCurso = temas.every((t) => t.curso === primeiro.curso);
+  const ups = [...new Set(temas.map((t) => t.disciplina))];
+  const areas = new Set(temas.map((t) => t.areaId));
+
+  const partes: string[] = [mesmoCurso ? primeiro.curso : "Material de estudio"];
+  if (mesmoCurso) {
+    partes.push(ups.length <= 3 ? ups.join(" ") : "varias UP");
+    if (areas.size === 1) {
+      partes.push(primeiro.area);
+      if (temas.length === 1) partes.push(primeiro.titulo);
+    }
+  }
+
+  // Corta no último hífen inteiro para nunca passar de ~120 caracteres
+  let base = paraArquivo(partes.join(" "));
+  if (base.length > 120) base = base.slice(0, 120).replace(/-[^-]*$/, "");
   return `${base || "material"}.pdf`;
 }
