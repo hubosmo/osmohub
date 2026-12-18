@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import type { JSONContent } from "@tiptap/react";
+import { idsDosEnlaces } from "@/lib/artigo-enlaces";
 import { MAXIMO_TEMAS_PDF, type AlunoPdf, type ArvorePdf, type DadosPdfTema } from "@/lib/pdf/tipos";
 
 const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
@@ -97,12 +98,13 @@ export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
           cor_destaque: true,
           fundo_url: true,
           fundo_url_light: true,
+          fundo_mobile_url: true,
           disciplina: {
             select: {
               id: true,
               nome: true,
               cor_destaque: true,
-              curso: { select: { nome: true, fundo_url: true, fundo_url_light: true } },
+              curso: { select: { nome: true, descricao: true, fundo_url: true, fundo_url_light: true, fundo_mobile_url: true } },
             },
           },
         },
@@ -115,6 +117,18 @@ export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
   const posicao = new Map<string, number>();
   for (const c of await getArvoreParaPdf()) for (const d of c.disciplinas) for (const a of d.areas) for (const t of a.topicos) posicao.set(t.id, posicao.size);
   const ordenados = temas.sort((x, y) => (posicao.get(x.id) ?? Infinity) - (posicao.get(y.id) ?? Infinity));
+
+  // Termos do glossário marcados nos artigos, buscados de uma vez
+  const idsDosTermos = new Set<string>();
+  const termosDoTema = new Map<string, string[]>();
+  for (const t of ordenados) {
+    const ids = t.artigo_ativo && t.artigo ? idsDosEnlaces(t.artigo.content as JSONContent).termos : [];
+    termosDoTema.set(t.id, ids);
+    for (const i of ids) idsDosTermos.add(i);
+  }
+  const termos = idsDosTermos.size > 0 ? await prisma.termo.findMany({ where: { id: { in: [...idsDosTermos] } }, select: { id: true, termo: true, definicao: true } }) : [];
+  const termoPorId = new Map(termos.map((x) => [x.id, { termo: x.termo, definicao: x.definicao }]));
+  const urls = (...v: (string | null)[]) => v.filter((u): u is string => !!u);
 
   return ordenados.map((t) => {
     const { area } = t;
@@ -141,7 +155,10 @@ export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
       corDestaque: cor,
       corDisciplina: area.disciplina.cor_destaque && COR_VALIDA.test(area.disciplina.cor_destaque) ? area.disciplina.cor_destaque : null,
       fundosClaros: [area.fundo_url_light, area.disciplina.curso.fundo_url_light].filter((u): u is string => !!u),
-      fundosEscuros: [area.fundo_url, area.disciplina.curso.fundo_url].filter((u): u is string => !!u),
+      fundosCapaArea: urls(area.fundo_mobile_url, area.fundo_url, area.disciplina.curso.fundo_mobile_url, area.disciplina.curso.fundo_url),
+      fundosCapaCurso: urls(area.disciplina.curso.fundo_mobile_url, area.disciplina.curso.fundo_url),
+      cursoDescricao: area.disciplina.curso.descricao?.trim() || null,
+      termos: (termosDoTema.get(t.id) ?? []).flatMap((i) => termoPorId.get(i) ?? []),
     };
   });
 }

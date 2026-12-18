@@ -44,7 +44,7 @@ type Props = {
 // Janela para montar o PDF: o aluno marca temas, matérias ou UPs inteiras, escolhe o que incluir e baixa o arquivo.
 export function JanelaPdf({ aberta, onFechar, arvore, topicoAtualId }: Props) {
   const [marcados, setMarcados] = useState<Set<string>>(new Set([topicoAtualId]));
-  const [opcoes, setOpcoes] = useState<OpcoesPdf>({ objetivo: true, artigo: true, tabelas: true });
+  const [opcoes, setOpcoes] = useState<OpcoesPdf>({ objetivo: true, artigo: true, tabelas: true, glossario: false });
   const [etapa, setEtapa] = useState<EtapaDoPdf | "contenido" | null>(null);
   const gerando = etapa !== null;
 
@@ -87,9 +87,9 @@ export function JanelaPdf({ aberta, onFechar, arvore, topicoAtualId }: Props) {
     }
   }
 
-  const opcao = (chave: keyof OpcoesPdf, rotulo: string) => (
-    <label className="flex cursor-pointer items-center gap-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-      <input type="checkbox" checked={opcoes[chave]} disabled={gerando} onChange={(e) => setOpcoes((o) => ({ ...o, [chave]: e.target.checked }))} className="h-4 w-4 cursor-pointer" style={{ accentColor: "var(--accent)" }} />
+  const opcao = (chave: keyof OpcoesPdf, rotulo: string, bloqueada = false) => (
+    <label className={`flex items-center gap-2 text-sm ${bloqueada ? "opacity-50" : "cursor-pointer"}`} style={{ color: "var(--text-secondary)" }}>
+      <input type="checkbox" checked={opcoes[chave] && !bloqueada} disabled={gerando || bloqueada} onChange={(e) => setOpcoes((o) => ({ ...o, [chave]: e.target.checked }))} className="h-4 w-4 cursor-pointer" style={{ accentColor: "var(--accent)" }} />
       {rotulo}
     </label>
   );
@@ -135,6 +135,7 @@ export function JanelaPdf({ aberta, onFechar, arvore, topicoAtualId }: Props) {
           {opcao("objetivo", "Objetivos")}
           {opcao("artigo", "Artículo")}
           {opcao("tabelas", "Tablas")}
+          {opcao("glossario", "Glosario", !opcoes.artigo)}
         </div>
 
         {total > AVISO_TEMAS_PDF && (

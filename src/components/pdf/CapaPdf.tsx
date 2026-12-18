@@ -11,22 +11,23 @@ const BRANCO = "rgb(255, 255, 255)";
 const BRANCO_SUAVE = "rgba(255, 255, 255, 0.78)";
 const TINTA = "rgb(16, 18, 30)";
 
-// Título no estilo das capas do site: duas formas arredondadas na fonte New Era Casual, a de cima branca e em
-// minúsculas, a de baixo na cor e em MAIÚSCULAS. O tamanho cai conforme o nome é longo, para caber na folha.
+// Título como o do site (.titulo-capa em globals.css): duas formas arredondadas na fonte New Era Casual. A de cima é
+// branca, em minúsculas, 0,82× o tamanho e inclinada; a de baixo vem na cor, em MAIÚSCULAS, e entra por baixo da de
+// cima. As medidas são as do CSS, em múltiplos do tamanho da fonte; o tamanho cai conforme o nome é longo.
 function TituloDaCapa({ nome, cor }: { nome: string; cor: string }) {
   const [cima, baixo] = partirNome(nome);
   const maior = Math.max(cima.length, baixo.length);
-  const tamanho = maior > 16 ? 38 : maior > 10 ? 50 : 58;
-  const forma = (fonte: number) => ({ borderRadius: fonte * 0.42, paddingHorizontal: fonte * 0.5, paddingTop: fonte * 0.12, paddingBottom: fonte * 0.2 });
+  const t = maior > 16 ? 40 : maior > 11 ? 54 : 66;
+  const c = t * 0.82;
   return (
     <View style={{ alignItems: "center" }}>
       {cima && (
-        <View style={{ ...forma(tamanho * 0.7), backgroundColor: BRANCO, zIndex: 1 }}>
-          <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: tamanho * 0.7, color: TINTA, textTransform: "lowercase" }}>{limpar(cima)}</Text>
+        <View style={{ backgroundColor: BRANCO, zIndex: 1, borderRadius: c * 0.55, paddingTop: c * 0.12, paddingBottom: c * 0.2, paddingHorizontal: c * 0.7, transform: "rotate(-1.5deg)" }}>
+          <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: c, color: TINTA, textTransform: "lowercase" }}>{limpar(cima)}</Text>
         </View>
       )}
-      <View style={{ ...forma(tamanho), backgroundColor: cor, marginTop: cima ? -tamanho * 0.1 : 0 }}>
-        <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: tamanho, color: BRANCO, textTransform: "uppercase" }}>{limpar(baixo)}</Text>
+      <View style={{ backgroundColor: cor, borderRadius: t * 0.55, paddingTop: cima ? t * 0.24 : t * 0.12, paddingBottom: t * 0.16, paddingHorizontal: t * 0.6, marginTop: cima ? -t * 0.22 : 0 }}>
+        <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: t, color: BRANCO, textTransform: "uppercase" }}>{limpar(baixo)}</Text>
       </View>
     </View>
   );
@@ -34,17 +35,18 @@ function TituloDaCapa({ nome, cor }: { nome: string; cor: string }) {
 
 type Props = { portada: Portada; fundo: string | null; destaque: string; aluno: AlunoPdf; ano: number };
 
-// Portada: fundo escuro desfocado, título grande no centro, embaixo à esquerda a UP e o que o PDF traz, e no
+// Portada: fundo escuro com pouco desfoque, título grande no centro, embaixo à esquerda a UP e o que o PDF traz, e no
 // rodapé o ano e quem gerou o PDF
 export function CapaPdf({ portada, fundo, destaque, aluno, ano }: Props) {
   return (
     <Page size="A4" style={{ fontFamily: FONTE, backgroundColor: MARCA.corFundo }}>
       <FundoDaFolha fundo={fundo} />
       <View style={{ flex: 1, paddingHorizontal: 56, paddingTop: 52, paddingBottom: 46 }}>
-        <Logo destaque={destaque} nivel={null} corTexto={BRANCO} />
+        <Logo destaque={destaque} nivel={portada.nivelDoLogo} corTexto={BRANCO} />
 
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <TituloDaCapa nome={portada.titulo} cor={destaque} />
+          {portada.subtitulo && <Text style={{ fontFamily: FONTE_CAPA, fontWeight: 700, fontSize: 15, color: BRANCO, marginTop: 14 }}>{limpar(portada.subtitulo)}</Text>}
         </View>
 
         <View>

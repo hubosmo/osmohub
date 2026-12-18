@@ -41,7 +41,8 @@ export async function prepararFundo(urls: string[], opacidade: number): Promise<
 
 // Fundo escuro da portada: a imagem é cortada na proporção da folha, desfocada (reduzida e ampliada de novo, que
 // funciona em qualquer navegador) e escurecida, para o texto branco por cima continuar legível.
-export async function prepararCapaEscura(urls: string[], escurecer = 0.45): Promise<string | null> {
+// `desfoque` é quantas vezes a imagem é reduzida antes de ampliar (maior = mais borrada)
+export async function prepararCapaEscura(urls: string[], escurecer = 0.3, desfoque = 4): Promise<string | null> {
   for (const url of urls) {
     try {
       const img = await carregar(url);
@@ -55,12 +56,12 @@ export async function prepararCapaEscura(urls: string[], escurecer = 0.45): Prom
       const h = img.naturalHeight * escala;
       // Desfoque: desenha em miniatura e amplia
       const mini = document.createElement("canvas");
-      mini.width = Math.round(LARGURA / 14);
-      mini.height = Math.round(ALTURA / 14);
+      mini.width = Math.round(LARGURA / desfoque);
+      mini.height = Math.round(ALTURA / desfoque);
       const mctx = mini.getContext("2d");
       if (!mctx) return null;
       mctx.imageSmoothingQuality = "high";
-      mctx.drawImage(img, ((LARGURA - w) / 2) / 14, ((ALTURA - h) / 2) / 14, w / 14, h / 14);
+      mctx.drawImage(img, ((LARGURA - w) / 2) / desfoque, ((ALTURA - h) / 2) / desfoque, w / desfoque, h / desfoque);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(mini, 0, 0, LARGURA, ALTURA);

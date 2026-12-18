@@ -10,6 +10,7 @@ function aplicarOpcoes(temas: DadosPdfTema[], o: OpcoesPdf): DadosPdfTema[] {
     objetivo: o.objetivo ? t.objetivo : null,
     artigo: o.artigo ? t.artigo : null,
     tabelas: o.tabelas ? t.tabelas : [],
+    termos: o.glossario && o.artigo ? t.termos : [],
   }));
 }
 
@@ -44,8 +45,9 @@ export async function montarPdf(
   }
 
   // Portada: fundo escuro da matéria (se for uma só) ou do curso, e na falta deles o da marca
-  const escuros = new Set(temas.map((t) => t.areaId)).size === 1 ? temas[0].fundosEscuros : temas[0].fundosEscuros.slice(-1);
-  const fundoCapa = await prepararCapaEscura([...escuros, ...(MARCA.dashboard.fundoEscuro ? [MARCA.dashboard.fundoEscuro] : [])]);
+  const escuros = new Set(temas.map((t) => t.areaId)).size === 1 ? temas[0].fundosCapaArea : temas[0].fundosCapaCurso;
+  const daMarca = [MARCA.dashboard.fundoEscuroMobile, MARCA.dashboard.fundoEscuro].filter((u): u is string => !!u);
+  const fundoCapa = await prepararCapaEscura([...escuros, ...daMarca]);
   const ano = new Date().getFullYear();
 
   let paginas: Record<string, number> | undefined;

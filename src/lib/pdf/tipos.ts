@@ -28,8 +28,14 @@ export type DadosPdfTema = {
   // Cor só da UP, para a portada de um PDF da UP inteira
   corDisciplina: string | null;
   fundosClaros: string[];
-  // Fundos escuros candidatos para a portada (área e depois curso)
-  fundosEscuros: string[];
+  // Fundos escuros candidatos para a portada, do mais para o menos específico: o da área (versão mobile primeiro,
+  // que é vertical como a folha) quando o PDF é de uma só matéria, ou o do curso quando são várias
+  fundosCapaArea: string[];
+  fundosCapaCurso: string[];
+  // Descrição do curso («Primer año UNR»), que acompanha o título na portada de várias matérias
+  cursoDescricao: string | null;
+  // Termos do glossário marcados no artigo do tema
+  termos: { termo: string; definicao: string }[];
 };
 
 // Quem gerou o PDF: o nome e o e-mail saem na portada e no rodapé de todas as páginas
@@ -47,7 +53,7 @@ export type ArvorePdf = {
 }[];
 
 // O que o aluno escolhe incluir de cada tema
-export type OpcoesPdf = { objetivo: boolean; artigo: boolean; tabelas: boolean };
+export type OpcoesPdf = { objetivo: boolean; artigo: boolean; tabelas: boolean; glossario: boolean };
 
 // Mais temas que isto num só PDF trava o navegador
 export const MAXIMO_TEMAS_PDF = 150;

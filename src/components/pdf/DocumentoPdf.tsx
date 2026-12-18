@@ -34,6 +34,7 @@ export function DocumentoPdf({ temas, fundos, fundoCapa, ano, aluno, paginas, re
   const destaqueGeral = corDoDocumento(temas[0]?.corDestaque ?? null, MARCA.corPrincipal);
   const varios = temas.length > 1;
   const areas = agruparPorArea(temas);
+  const glossario = montarGlossario(temas);
   const primeiroFundo = fundos[temas[0]?.areaId] ?? null;
   const fonteTitulo = fonteDosTitulos();
 
@@ -58,6 +59,7 @@ export function DocumentoPdf({ temas, fundos, fundoCapa, ano, aluno, paginas, re
               ))}
             </View>
           ))}
+          {glossario.length > 0 && <LinhaDoSumario id="glosario" titulo="Glosario" pagina={paginas?.glosario} destaque={destaqueGeral} />}
         </Page>
       )}
 
@@ -91,6 +93,36 @@ export function DocumentoPdf({ temas, fundos, fundoCapa, ano, aluno, paginas, re
           ...a.temas.map((t) => <PaginasDoTema key={t.id} tema={t} destaque={destaque} fundo={fundo} aluno={aluno} registro={registro} />),
         ];
       })}
+
+      {/* ── Glossário: os termos marcados nos artigos escolhidos, em ordem alfabética ── */}
+      {glossario.length > 0 && (
+        <Page size="A4" wrap style={{ fontFamily: FONTE, color: CORES.texto, paddingTop: 70, paddingBottom: 56, paddingHorizontal: MARGEM }}>
+          <FundoDaFolha fundo={primeiroFundo} />
+          <Cabecalho esquerda={temas[0].disciplina} direita="Glosario" destaque={destaqueGeral} />
+          <Rodape aluno={aluno} />
+          <Text
+            id="t-glosario"
+            style={{ fontFamily: fonteTitulo, fontWeight: 700, fontSize: 26, marginBottom: 14 }}
+            render={({ pageNumber }) => {
+              registro?.set("glosario", pageNumber - 1);
+              return "Glosario";
+            }}
+          />
+          {glossario.map((g) => (
+            <View key={g.letra}>
+              <Text minPresenceAhead={50} style={{ fontFamily: fonteTitulo, fontWeight: 700, fontSize: 16, color: destaqueGeral, marginTop: 8, marginBottom: 5 }}>{g.letra}</Text>
+              {g.termos.map((x) => (
+                <View key={x.termo} wrap={false} style={{ marginBottom: 7 }}>
+                  <Text style={{ fontSize: 10, lineHeight: 1.45 }}>
+                    <Text style={{ fontWeight: 700 }}>{limpar(x.termo)}</Text>
+                    {"  —  "}{limpar(x.definicao)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ))}
+        </Page>
+      )}
     </Document>
   );
 }
@@ -134,6 +166,23 @@ function PaginasDoTema({ tema, destaque, fundo, aluno, registro }: { tema: Dados
       )}
     </Page>
   );
+}
+
+type GrupoDoGlossario = { letra: string; termos: { termo: string; definicao: string }[] };
+
+// Termos sem repetir, em ordem alfabética (sem contar acentos) e agrupados pela inicial
+function montarGlossario(temas: DadosPdfTema[]): GrupoDoGlossario[] {
+  const unicos = new Map<string, { termo: string; definicao: string }>();
+  for (const t of temas) for (const x of t.termos) if (!unicos.has(x.termo)) unicos.set(x.termo, x);
+  const ordenados = [...unicos.values()].sort((a, b) => a.termo.localeCompare(b.termo, "es"));
+  const grupos: GrupoDoGlossario[] = [];
+  for (const x of ordenados) {
+    const letra = x.termo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").charAt(0).toUpperCase() || "#";
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.letra === letra) ultimo.termos.push(x);
+    else grupos.push({ letra, termos: [x] });
+  }
+  return grupos;
 }
 
 type GrupoDeArea = { id: string; nome: string; temas: DadosPdfTema[] };
