@@ -36,10 +36,10 @@ export async function montarPdf(
   aoMudarEtapa("fundos");
   const fundos: Record<string, string | null> = {};
   const jaPreparados = new Map<string, string | null>();
-  const daMarcaClaro = MARCA.dashboard.fundoClaro ? [MARCA.dashboard.fundoClaro] : [];
+  const daMarcaClaro = [MARCA.dashboard.fundoClaroMobile, MARCA.dashboard.fundoClaro].filter((u): u is string => !!u);
   const preparar = async (urls: string[]) => {
     const chave = urls.join("|");
-    if (!jaPreparados.has(chave)) jaPreparados.set(chave, await prepararFundo(urls, 0.15));
+    if (!jaPreparados.has(chave)) jaPreparados.set(chave, await prepararFundo(urls, 0.28));
     return jaPreparados.get(chave) ?? null;
   };
   for (const t of temas) {

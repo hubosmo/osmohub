@@ -99,12 +99,13 @@ export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
           fundo_url: true,
           fundo_url_light: true,
           fundo_mobile_url: true,
+          fundo_mobile_url_light: true,
           disciplina: {
             select: {
               id: true,
               nome: true,
               cor_destaque: true,
-              curso: { select: { nome: true, descricao: true, fundo_url: true, fundo_url_light: true, fundo_mobile_url: true } },
+              curso: { select: { nome: true, descricao: true, fundo_url: true, fundo_url_light: true, fundo_mobile_url: true, fundo_mobile_url_light: true } },
             },
           },
         },
@@ -154,8 +155,9 @@ export async function getDadosPdfTemas(ids: string[]): Promise<DadosPdfTema[]> {
       curso: area.disciplina.curso.nome,
       corDestaque: cor,
       corDisciplina: area.disciplina.cor_destaque && COR_VALIDA.test(area.disciplina.cor_destaque) ? area.disciplina.cor_destaque : null,
-      fundosClaros: [area.fundo_url_light, area.disciplina.curso.fundo_url_light].filter((u): u is string => !!u),
-      fundosClarosCurso: area.disciplina.curso.fundo_url_light ? [area.disciplina.curso.fundo_url_light] : [],
+      // Claros: o mobile primeiro (vertical, como a folha), depois o de PC; o da matéria antes do do curso
+      fundosClaros: urls(area.fundo_mobile_url_light, area.fundo_url_light, area.disciplina.curso.fundo_mobile_url_light, area.disciplina.curso.fundo_url_light),
+      fundosClarosCurso: urls(area.disciplina.curso.fundo_mobile_url_light, area.disciplina.curso.fundo_url_light),
       fundosCapaArea: urls(area.fundo_mobile_url, area.fundo_url, area.disciplina.curso.fundo_mobile_url, area.disciplina.curso.fundo_url),
       fundosCapaCurso: urls(area.disciplina.curso.fundo_mobile_url, area.disciplina.curso.fundo_url),
       cursoDescricao: area.disciplina.curso.descricao?.trim() || null,
