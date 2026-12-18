@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { fonteCapa } from "@/components/student/fonte-capa";
 import { OXIGENO_LOGO } from "./oxigeno-contornos";
 
 const [VB_X, VB_Y, VB_W, VB_H] = OXIGENO_LOGO.viewBox.split(" ").map(Number);
@@ -10,7 +11,7 @@ const [VB_X, VB_Y, VB_W, VB_H] = OXIGENO_LOGO.viewBox.split(" ").map(Number);
 // Nome do nível embaixo do "o₂" (manual da marca, "Variaciones"): alinhado à direita com o fim do "o"
 // (x 447.6 no desenho) e abaixo da linha de base (y 142), com folga para não encostar no "o". Medidas tiradas dos contornos.
 const NIVEL_DIREITA = `${(((VB_X + VB_W - 447.6) / VB_W) * 100).toFixed(2)}%`;
-const NIVEL_TOPO = `${(((156 - VB_Y) / VB_H) * 100).toFixed(2)}%`;
+const NIVEL_TOPO = `${(((170 - VB_Y) / VB_H) * 100).toFixed(2)}%`;
 
 // Animação de entrada: "Oxígen" aparece letra a letra (máquina de escrever), o "o" cai e quica,
 // e o "2" surge por último com um pequeno salto. Junto com o "o", começa um reflexo que atravessa as letras uma vez e está passando quando o "2" surge.
@@ -122,12 +123,12 @@ export function OxigenoLogo({ width = 160, className, color, accentColor, animat
       {svg}
       <motion.span
         aria-hidden
-        className="logo-nivel absolute font-bold whitespace-nowrap overflow-hidden text-ellipsis text-right"
+        className={`logo-nivel ${fonteCapa.className} absolute whitespace-nowrap overflow-hidden text-ellipsis text-right`}
         style={{
           right: NIVEL_DIREITA,
           top: NIVEL_TOPO,
           maxWidth: "94%",
-          fontSize: Math.max(10, Math.round(height * 0.26)),
+          fontSize: Math.max(9, Math.round(height * 0.28)),
           lineHeight: 1,
           color: corDestaque,
         }}
