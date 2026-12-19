@@ -61,7 +61,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
             </button>
           </div>
 
-          <nav className="flex flex-col gap-0.5 p-3 flex-1 overflow-y-auto">
+          <nav className="rolagem-sistema flex flex-col gap-0.5 p-3 flex-1 overflow-y-auto">
 
             {/* CURSOS — accordion nível 1 */}
             <div>

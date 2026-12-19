@@ -1057,16 +1057,18 @@ html[data-splash="visto"] .osmo-splash {
 .artigo-content .enlace-definicion { text-decoration-style: dotted; }
 .artigo-content :is(.enlace-tema, .enlace-definicion):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--accent) 18%, transparent); }
 
-/* Barra de rolagem de quadros internos, na cor de destaque: fina, arredondada e sem as setas do sistema */
-.rolagem-sistema::-webkit-scrollbar { width: 10px; }
-.rolagem-sistema::-webkit-scrollbar-track { background: transparent; margin-block: 8px; }
-.rolagem-sistema::-webkit-scrollbar-thumb {
+/* Barra de rolagem da página e dos quadros internos (.rolagem-sistema), na cor de destaque: fina, arredondada e
+   sem as setas do sistema. Usa --accent, então muda sozinha com a cor da matéria (CorDoCurso) e, fora dela, fica
+   na cor padrão da marca. */
+html::-webkit-scrollbar, .rolagem-sistema::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track, .rolagem-sistema::-webkit-scrollbar-track { background: transparent; margin-block: 8px; }
+html::-webkit-scrollbar-thumb, .rolagem-sistema::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 70%, transparent) padding-box;
 }
-.rolagem-sistema::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
+html::-webkit-scrollbar-thumb:hover, .rolagem-sistema::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
 /* Firefox não tem os pseudo-elementos acima */
 @supports not selector(::-webkit-scrollbar) {
-  .rolagem-sistema { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  html, .rolagem-sistema { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 }

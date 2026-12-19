@@ -103,7 +103,7 @@ export function SalvarTopicoButton({ topicoId, pastas, idsIniciais }: SalvarTopi
           {arvore.length === 0 ? (
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aún no tienes carpetas. Crea la primera:</p>
           ) : (
-            <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+            <ul className="rolagem-sistema flex max-h-64 flex-col gap-1 overflow-y-auto">
               {arvore.map((p) => {
                 const marcada = salvas.has(p.id);
                 return (

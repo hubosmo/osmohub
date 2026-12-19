@@ -87,6 +87,8 @@ Regras:
 
 **Reflexo nas capas:** usar `components/student/CapaReflexo.tsx` (o card pai tem a classe `group`; `ordem` = posição na lista), só sobre imagem. No computador passa no hover; no toque passa sozinho ao carregar.
 
+**Barra de rolagem** (`html` e `.rolagem-sistema`, em `globals.css`): fina, arredondada, sem setas, na cor `--accent`. A da página já vem pronta. Em quadro interno que rola (lista, painel, menu), acrescentar a classe `rolagem-sistema`. Como usa `--accent`, nas telas de uma matéria ela ganha a cor da matéria (`CorDoCurso`) e, nas demais, a cor padrão da marca. Não escrever `scrollbar-color` à mão.
+
 **Responsividade:** prefixos (`sm:`, `md:`, `lg:`) para ajustes só de aparência; `useIsMobile()` quando muda estrutura ou comportamento ([ADR 0002](decisions/0002-viewport-via-hook.md)).
 
 **Reflexo nas letras** (`.texto-reflexo`, em `globals.css`): um brilho azul gelo e lilás atravessa o texto **uma vez**, ao entrar. É para título ou nome que se quer destacar, não para texto corrido nem botão; no máximo alguns por tela, em sequência. Envolver só o texto (`<span className="texto-reflexo">`), nunca o elemento que tem fundo. `--letra` informa a cor normal do texto (padrão `--text-primary`) e `--atraso` quando passa, para esperar a entrada do elemento. Com «reduzir movimento» não anima. Em uso: chamada e legenda do átomo na página inicial. O logo animado da Oxígeno tem o mesmo reflexo, desenhado no próprio SVG (`OxigenoLogo`).

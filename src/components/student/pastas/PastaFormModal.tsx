@@ -125,7 +125,7 @@ function Formulario({ modo, onClose, onCriada }: Omit<PastaFormModalProps, "open
 
 export function PastaFormModal({ open, onClose, modo, onCriada }: PastaFormModalProps) {
   return (
-    <Modal open={open} onClose={onClose} panelClassName="max-h-[90vh] overflow-y-auto" label={modo.tipo === "editar" ? "Editar carpeta" : "Nueva carpeta"}>
+    <Modal open={open} onClose={onClose} panelClassName="rolagem-sistema max-h-[90vh] overflow-y-auto" label={modo.tipo === "editar" ? "Editar carpeta" : "Nueva carpeta"}>
       <Formulario modo={modo} onClose={onClose} onCriada={onCriada} />
     </Modal>
   );

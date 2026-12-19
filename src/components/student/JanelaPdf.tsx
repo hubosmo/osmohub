@@ -121,7 +121,7 @@ export function JanelaPdf({ aberta, onFechar, arvore, topicoAtualId }: Props) {
         </div>
       )}
 
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-4">
+      <div className="rolagem-sistema mt-4 min-h-0 flex-1 overflow-y-auto px-4">
         {arvore ? (
           <ArvoreDeTemas arvore={arvore} marcados={marcados} alternar={alternar} abertosAoComecar={contexto?.abertos ?? []} />
         ) : (

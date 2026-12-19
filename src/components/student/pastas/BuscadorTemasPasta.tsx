@@ -152,7 +152,7 @@ export function BuscadorTemasPasta({ pastaId, idsNaPasta }: BuscadorTemasPastaPr
           <p className="mt-3 text-xs" style={{ color: "var(--text-muted)" }} aria-live="polite">
             {total} {total === 1 ? "tema encontrado" : "temas encontrados"}
           </p>
-          <ul className="mt-2 flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">
+          <ul className="rolagem-sistema mt-2 flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">
             {resultados.map((r) => {
               const agregado = agregados.has(r.id);
               return (

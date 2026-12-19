@@ -76,7 +76,7 @@ export function NovedadesBell({ resumen, tamanho = "sm", conTexto = false }: { r
                   </span>
                 )}
               </div>
-              <div className="max-h-96 overflow-y-auto">
+              <div className="rolagem-sistema max-h-96 overflow-y-auto">
                 {items.length === 0 ? (
                   <p className="py-8 text-center text-xs" style={{ color: "var(--text-muted)" }}>Aún no hay novedades.</p>
                 ) : (

@@ -192,7 +192,7 @@ export function AtlasCarousel({ titulo, legenda, modo_legenda, imagens }: Props)
             transition={STANDARD} style={ACCORDION_STYLE}
           >
           <div
-            className="flex flex-col gap-0 overflow-y-auto"
+            className="rolagem-sistema flex flex-col gap-0 overflow-y-auto"
             style={{ maxHeight: 260, borderTop: "1px solid var(--border)" }}
           >
             {imagens.map((img, i) => (
