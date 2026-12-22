@@ -8,11 +8,13 @@ interface Props {
   // Vazio = todas entram na prática
   marcadas: string[];
   onMudar: (marcadas: string[]) => void;
+  // Nome do grupo para leitores de tela
+  rotulo?: string;
 }
 
 // Uma bolha por matéria, como atalho: com todas valendo, tocar fica só com aquela; os toques seguintes somam ou tiram.
 // Fileira que desliza para o lado quando não cabe: no toque, com o dedo; no computador, arrastando com o mouse.
-export function BolhasDeMateria({ materias, marcadas, onMudar }: Props) {
+export function BolhasDeMateria({ materias, marcadas, onMudar, rotulo = "Materias de la práctica" }: Props) {
   const fileira = useArrastarParaRolar<HTMLDivElement>();
   const todas = materias.map((m) => m.nome);
   const ativas = marcadas.length === 0 ? todas : marcadas;
@@ -24,7 +26,7 @@ export function BolhasDeMateria({ materias, marcadas, onMudar }: Props) {
   }
 
   return (
-    <div ref={fileira} role="group" aria-label="Materias de la práctica" className="fileira-esfumada scrollbar-none flex min-w-0 gap-3 overflow-x-auto px-1 py-3">
+    <div ref={fileira} role="group" aria-label={rotulo} className="fileira-esfumada scrollbar-none flex min-w-0 gap-3 overflow-x-auto px-1 py-3">
       {materias.map(({ nome, cor }, i) => {
         const ativa = ativas.includes(nome);
         return (

@@ -1,20 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
-function useIsDark() {
-  const [isDark, setIsDark] = useState(true);
-  useEffect(() => {
-    const el = document.documentElement;
-    const check = () => setIsDark(el.getAttribute("data-theme") !== "light");
-    check();
-    const obs = new MutationObserver(check);
-    obs.observe(el, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
-  return isDark;
-}
-
 type Props = {
   capaUrlDark: string | null;
   capaUrlLight: string | null;
@@ -22,12 +5,24 @@ type Props = {
   className?: string;
 };
 
-export function ThemeAwareCapa({ capaUrlDark, capaUrlLight, alt, className }: Props) {
-  const isDark = useIsDark();
-  const src = isDark
-    ? (capaUrlDark ?? capaUrlLight)
-    : (capaUrlLight ?? capaUrlDark);
-  if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
-  return <img src={src} alt={alt} className={className} />;
+// Capa com uma imagem para cada tema. As duas entram na página e o CSS esconde a do tema que não está em uso
+// (.capa-escura / .capa-clara em globals.css): ao trocar de tema a outra já está baixada e a troca é instantânea,
+// sem esperar JavaScript nem rede, e a página já nasce com a capa certa no tema claro.
+export function ThemeAwareCapa({ capaUrlDark, capaUrlLight, alt, className = "" }: Props) {
+  const escura = capaUrlDark ?? capaUrlLight;
+  const clara = capaUrlLight ?? capaUrlDark;
+  if (!escura || !clara) return null;
+  // Mesma imagem nos dois temas: só uma
+  if (escura === clara) {
+    // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
+    return <img src={escura} alt={alt} className={className} />;
+  }
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner */}
+      <img src={escura} alt={alt} className={`${className} capa-escura`} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- idem; a do outro tema baixa com prioridade baixa */}
+      <img src={clara} alt={alt} aria-hidden={alt === "" ? undefined : true} fetchPriority="low" className={`${className} capa-clara`} />
+    </>
+  );
 }

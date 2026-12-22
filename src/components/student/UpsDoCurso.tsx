@@ -48,7 +48,7 @@ export function UpsDoCurso({ ups, inicial, aquiVas }: { ups: ProgressoUp[]; inic
           const idPainel = `up-${up.slug}`;
           const materias = [...up.materias].sort((x, y) => estado(x) - estado(y));
           return (
-            <div key={up.slug} className="rounded-xl border border-[var(--border)]" style={VIDRO_FOSCO}>
+            <div key={up.slug} className="sombra-cartao rounded-xl border border-[var(--border)]" style={VIDRO_FOSCO}>
               <button
                 type="button"
                 onClick={() => alternar(up.slug)}

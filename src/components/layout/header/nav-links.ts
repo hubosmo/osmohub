@@ -1,4 +1,5 @@
 export const OTHER_NAV = [
+  { href: "/videos", label: "VIDEOS" },
   { href: "/cuestionarios", label: "CUESTIONARIOS" },
   { href: "/simulaciones", label: "SIMULACIONES" },
   { href: "/plan-de-estudios", label: "MI PLAN" },

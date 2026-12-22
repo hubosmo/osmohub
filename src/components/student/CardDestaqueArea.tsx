@@ -45,7 +45,7 @@ export function CardDestaqueArea({ titulo, descricao, capa, capaAlt, completos, 
 
   return (
     <div
-      className="borda-luz entra group rounded-2xl overflow-hidden mb-6 flex flex-row"
+      className="sombra-cartao borda-luz entra group rounded-2xl overflow-hidden mb-6 flex flex-row"
       style={{ border: "1px solid var(--border)", ...VIDRO_FOSCO, ...cascata(2), "--tema-cor": accentColor } as CSSProperties}
     >
       {/* Capa solta, quadrada e do mesmo tamanho aberto ou recolhido: o texto cresce ao lado, sem esticar nem recortar a imagem

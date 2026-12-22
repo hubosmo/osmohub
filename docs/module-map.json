@@ -468,6 +468,33 @@
       ],
       "notes": "A página só orquestra; as seções ficam em Topic*.tsx. Vídeo (YouTube/Vimeo embed), artigo (Tiptap), atlas, tabelas e quiz prontos. O selo de status e os vistos do índice refletem vídeo assistido (80 %), artigo lido e quiz aprovado (ADR 0015). Pendente: simulações."
     },
+    "student.videos": {
+      "status": "done",
+      "description": "Seção Videos do aluno: lista com filtros (UP, matéria, visto) e página própria do player por tema, para ver só o vídeo sem passar pelo tema",
+      "files": [
+        "src/lib/db/videos.ts",
+        "src/lib/videos-ruta.ts",
+        "src/lib/ruta.ts",
+        "src/components/student/VideosLista.tsx",
+        "src/components/student/VideosSeguir.tsx",
+        "src/components/student/VideoCard.tsx",
+        "src/components/student/AtajoDeEstudio.tsx",
+        "src/components/ui/Pildora.tsx",
+        "src/app/(student)/videos/page.tsx",
+        "src/app/(student)/videos/[id]/page.tsx"
+      ],
+      "depends_on": [
+        "student.topico",
+        "student.progresso"
+      ],
+      "used_by": [],
+      "tables": [
+        "topicos",
+        "videos",
+        "videos_extras",
+        "progresso_topicos"
+      ]
+    },
     "student.progresso": {
       "status": "planned",
       "description": "Página de progresso com gráficos por disciplina",

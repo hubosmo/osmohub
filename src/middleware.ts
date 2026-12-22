@@ -10,6 +10,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/cursos") ||
     pathname.startsWith("/quizzes") ||
     pathname.startsWith("/cuestionarios") ||
+    pathname.startsWith("/videos") ||
     pathname.startsWith("/plan-de-estudios") ||
     pathname.startsWith("/mi-progreso") ||
     pathname.startsWith("/novedades") ||

@@ -1,19 +1,12 @@
+import { compararRuta } from "@/lib/ruta";
 import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import type { Cuestionario } from "@/lib/db/cuestionarios";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
 
 // «Ruta» de cuestionarios: a ordem da estrutura (curso, UP, matéria, tema), usando o primeiro tema de cada cuestionario
 
-function comparar(a: number[], b: number[]): number {
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const d = (a[i] ?? 0) - (b[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
-}
-
 export function ordenarPorRuta(cuestionarios: Cuestionario[]): Cuestionario[] {
-  return [...cuestionarios].sort((x, y) => comparar(x.temas[0]?.ordemRuta ?? [], y.temas[0]?.ordemRuta ?? []) || x.titulo.localeCompare(y.titulo, "es", { numeric: true }));
+  return [...cuestionarios].sort((x, y) => compararRuta(x.temas[0]?.ordemRuta ?? [], y.temas[0]?.ordemRuta ?? []) || x.titulo.localeCompare(y.titulo, "es", { numeric: true }));
 }
 
 const aprobado = (resumo?: ResumoTentativas) => (resumo?.melhor ?? -1) >= PONTUACAO_APROVACAO;

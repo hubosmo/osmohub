@@ -101,6 +101,18 @@
 }
 
 /* ── Light theme ─────────────────────────────────── */
+/* Capas com uma imagem por tema (ThemeAwareCapa): as duas ficam na página e aqui some a do tema que não está em uso.
+   Só esconde (nunca define display), para não brigar com as classes de layout da imagem */
+:root:not([data-theme="light"]) .capa-clara,
+:root[data-theme="light"] .capa-escura { display: none; }
+
+/* Tema claro: sombra inferior discreta nos cards (clicáveis, com data-som="cartao", e os que levam .sombra-cartao), para
+   se destacarem do fundo claro. Quem já tem sombra no hover (hover:shadow-*) fica de fora, para não perdê-la */
+:root[data-theme="light"] [data-som="cartao"]:not([class*="hover:shadow"]),
+:root[data-theme="light"] .sombra-cartao {
+  box-shadow: 0 1px 2px color-mix(in srgb, black 6%, transparent), 0 4px 10px -3px color-mix(in srgb, black 11%, transparent);
+}
+
 :root[data-theme="light"] {
   --bg-base: #f0f4f8;
   --bg-surface: #ffffff;

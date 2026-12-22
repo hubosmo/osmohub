@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useIsClient } from "@/hooks/useIsClient";
+import { useImagePreload } from "@/hooks/useImagePreload";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import type { LastTopicData } from "./LastTopicTracker";
@@ -33,6 +34,9 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
       return null;
     }
   }, [serverData, rawLocal]);
+
+  // As duas capas (escura e clara) já baixadas e decodificadas: trocar de tema não espera a imagem
+  useImagePreload([topic?.thumbnail ?? "", topic?.thumbnailLight ?? ""]);
 
   if (!serverData && !isClient) return <ContinuarSkeleton />;
 

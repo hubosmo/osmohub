@@ -6,6 +6,7 @@ import { Settings, X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { VIDRO_FOSCO, VIDRO_FOSCO_JANELA } from "@/components/ui/vidro-fosco";
 import { LoadingButton } from "@/components/ui/LoadingButton";
+import { Pildora } from "@/components/ui/Pildora";
 import { BolhasDeMateria } from "@/components/student/BolhasDeMateria";
 import { fonteCapa } from "@/components/student/fonte-capa";
 import { MARCA, corValida, nomeDoNivel } from "@/lib/brand";
@@ -61,7 +62,7 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
   return (
     <>
       <section
-        className="borda-luz entra mb-6 rounded-2xl border border-[var(--border)] p-4"
+        className="sombra-cartao borda-luz entra mb-6 rounded-2xl border border-[var(--border)] p-4"
         style={{ ...VIDRO_FOSCO, backgroundImage: brilho, ...cascata(2) }}
         aria-labelledby="arma-practica"
       >
@@ -170,23 +171,5 @@ function Fila({ rotulo, children }: { rotulo: string; children: React.ReactNode 
       <p aria-hidden="true" className="mb-1.5 text-xs" style={{ color: "var(--text-muted)" }}>{rotulo}</p>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
-  );
-}
-
-function Pildora({ activa, onClick, children }: { activa: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={activa}
-      className="canto-pilula shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
-      style={{
-        borderColor: activa ? "var(--accent)" : "var(--border)",
-        backgroundColor: activa ? "var(--accent)" : "var(--bg-elevated)",
-        color: activa ? "white" : "var(--text-secondary)",
-      }}
-    >
-      {children}
-    </button>
   );
 }

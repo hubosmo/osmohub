@@ -48,7 +48,7 @@ export function SituacionProblema({ texto, compacto = false, onAlternar }: { tex
     <section
       // A margem de cima abre espaço para o selo, que fica montado na borda
       // Ao lado da capa ela entra pela direita, ao encontro da capa (a classe não muda ao abrir, para não repetir)
-      className={`situacion-cartao ${compacto ? "entra-lado [--de:24px]" : "entra"} relative mt-4 rounded-2xl ${apertado ? "flex flex-1 flex-col px-3 pt-6 pb-3" : "px-5 pt-9 pb-5"}`}
+      className={`situacion-cartao sombra-cartao ${compacto ? "entra-lado [--de:24px]" : "entra"} relative mt-4 rounded-2xl ${apertado ? "flex flex-1 flex-col px-3 pt-6 pb-3" : "px-5 pt-9 pb-5"}`}
       style={{ ...VIDRO_FOSCO, border: "1px solid var(--border)" }}
       aria-labelledby="situacion-problema-titulo"
     >

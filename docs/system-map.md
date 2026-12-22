@@ -61,6 +61,8 @@
 ├── /dashboard
 ├── /cuestionarios                       ← atalhos «Tu último cuestionario» e «Sigue en la ruta» (CuestionariosSeguir), «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
 │   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
+├── /videos                              ← atalho «Sigue en la ruta», filtros (UP, matéria, visto, busca) e lista agrupada por UP e matéria
+│   └── /videos/[id]                     ← página própria do player do tema (vídeo + extras), com «Ver el tema completo» e «Siguiente video»
 ├── /simulaciones                        ← «muy pronto» (ainda sem simulações)
 │
 ├── /quizzes/[id]/session                ← sessão de quiz em tela cheia (route group `(quiz)`, ver ADR 0004)
@@ -172,7 +174,7 @@ src/components/layout/
     HeaderUtilityBar.tsx → barra superior desktop: tema, notificações, menu do usuário (perfil, admin, logout)
     DesktopNav.tsx       → navegação desktop com mega-menu de cursos (estado de hover próprio)
     MobileDrawer.tsx     → gaveta mobile com acordeão de cursos e disciplinas, tema, usuário e logout
-    nav-links.ts         → OTHER_NAV, isCursosActive, isPathActive
+    nav-links.ts         → OTHER_NAV (inclui VIDEOS), isCursosActive, isPathActive
   Sidebar.tsx           → sidebar colapsável desktop
   AdminLayout.tsx       → layout admin (sidebar + conteúdo)
   AdminSidebar.tsx      → menu lateral do admin, recolhível (ícones só; escolha salva em localStorage "osmo-admin-sidebar")
@@ -246,6 +248,10 @@ src/components/student/
   BolhasDeMateria.tsx     → círculos por matéria no «Arma tu práctica» (PracticaArmador): tocar fica só com aquela, os toques seguintes somam ou tiram; a fileira rola arrastando com o mouse e esfuma a borda que corta (hook `useArrastarParaRolar`)
   CuestionariosLista.tsx  → lista de /cuestionarios: chips de UP (lembrada no aparelho), busca, melhor nota e «Ver más» por grupo «UP · materia»
   CuestionariosSeguir.tsx → atalhos no alto de /cuestionarios: o último cuestionario feito (repetir) e o seguinte na ruta de estudo (primeiro não aprobado depois dele, em lib/cuestionarios-ruta.ts)
+  AtajoDeEstudio.tsx      → card de atalho (etiqueta, título, detalhe e botão) do alto de /cuestionarios e /videos
+  VideosLista.tsx         → lista de /videos: chips de UP (lembrada no aparelho), bolhas de matéria, filtro Todos/Sin ver/Vistos, busca e «Ver más» por grupo
+  VideosSeguir.tsx        → atalho de /videos: o próximo vídeo da ruta ainda não assistido
+  VideoCard.tsx           → card do vídeo: miniatura (ou arte da matéria), duração e marca «Visto»
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
   TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra «Ver más»: ao clicar, a descrição se abre inteira dentro do próprio card
@@ -385,6 +391,7 @@ src/lib/db/
   continuar.ts  → getContinuarEstudio: último tema visto e o progresso da UP dele (card do painel)
   meu-progresso.ts → getMeuProgresso: curso → UP → matéria com temas completos, cuestionarios aprobados e os para repasar (faixa do painel e /mi-progreso)
   cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
+  videos.ts → listarVideos, getVideoDoTema, getVideosAssistidos (seção Videos do aluno)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
 

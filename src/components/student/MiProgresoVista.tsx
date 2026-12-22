@@ -57,7 +57,7 @@ export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, contin
       <div className="entra mb-8 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" style={cascata(2)}>
         <section aria-labelledby="progreso-general" className="flex min-w-0 flex-col">
           <h2 id="progreso-general" className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>Tu avance</h2>
-          <div className="flex flex-1 flex-col rounded-2xl border border-[var(--border)] p-4" style={VIDRO_FOSCO}>
+          <div className="sombra-cartao flex flex-1 flex-col rounded-2xl border border-[var(--border)] p-4" style={VIDRO_FOSCO}>
             <div className="flex items-center gap-4">
               <div className="relative shrink-0 [&>svg]:h-20 [&>svg]:w-20">
                 <AnelProgresso completos={actual.completos} total={actual.total} cor="var(--accent)" tamanho={80} espessura={1.7} trilha={0.18} brilho />

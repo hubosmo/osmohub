@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { FundoDeTela } from "./FundoDeTela";
+import { useImagePreload } from "@/hooks/useImagePreload";
 import type { DadosFundo } from "@/lib/fundos";
 import { cascata } from "@/lib/motion";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
@@ -68,6 +69,8 @@ export function DisciplinaAreas({
   const capaDisplay = selectedArea
     ? (isLight && selectedArea.capa_url_light) ? selectedArea.capa_url_light : selectedArea.capa_url
     : null;
+  // As duas capas da área já baixadas e decodificadas: trocar de tema não espera a imagem
+  useImagePreload([selectedArea?.capa_url ?? "", selectedArea?.capa_url_light ?? ""]);
   const query = search.trim().toLowerCase();
 
   const filteredTopicos = selectedArea

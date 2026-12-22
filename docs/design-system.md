@@ -83,6 +83,10 @@ Regras:
 
 **Vidro fosco** (superfície semitransparente sobre um fundo com imagem ou sobre a página): usar `VIDRO_FOSCO` de `components/ui/vidro-fosco.ts` no `style`. Hoje: boas-vindas do dashboard, menu lateral do celular e barras de navegação (breadcrumb) de todas as telas do aluno e barra superior do header (numa camada `absolute`, para não prender os menus). Barra nova desse tipo também usa. Popup com vidro usa `VIDRO_FOSCO_JANELA` (mais opaco, por causa do véu escuro); hoje: configuração do questionário no tópico e do «Arma tu práctica». Não repetir `backdropFilter` à mão.
 
+**Sombra do card no tema claro**: `globals.css` dá uma sombra inferior discreta aos cards clicáveis (`data-som="cartao"`) e aos que levam `.sombra-cartao` (card que não é clicável, como o de «Arma tu práctica» ou o resumo de «Mi progreso»). No tema escuro não há sombra. Card com `hover:shadow-*` próprio fica de fora, para não perdê-la. Não criar `box-shadow` à mão em card novo.
+
+**Capas com imagem por tema**: usar `ThemeAwareCapa`, que põe as duas imagens na página e deixa o CSS esconder a do outro tema (`.capa-escura` / `.capa-clara`); a troca de tema é instantânea. Quando a imagem muda por estado de JavaScript (como no card «Continúa donde lo dejaste»), pré-carregar as duas com `useImagePreload`. Nunca trocar o `src` só depois de o tema mudar.
+
 **Contorno de luz** ([ADR 0028](decisions/0028-contorno-de-luz-e-reflexo-nos-cards.md)): vem de `globals.css` para card clicável (`data-som="cartao"`), card que só tem botão dentro (`.borda-luz`) e campo de busca (`.busca-campo`, quando selecionado), também usado nos campos de login e cadastro (`AuthInput`). Não criar `hover:border-*` nem borda de foco própria nesses elementos; `--tema-cor` troca a cor inicial.
 
 **Reflexo nas capas:** usar `components/student/CapaReflexo.tsx` (o card pai tem a classe `group`; `ordem` = posição na lista), só sobre imagem. No computador passa no hover; no toque passa sozinho ao carregar.
