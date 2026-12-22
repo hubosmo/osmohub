@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { HelpCircle, Search } from "lucide-react";
+import { ChevronDown, HelpCircle, Search } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 import { cascata } from "@/lib/motion";
@@ -10,6 +10,7 @@ import { PracticaArmador } from "@/components/student/PracticaArmador";
 import { PortadaMateria } from "@/components/student/PortadaMateria";
 import { BolhaNota } from "@/components/student/QuizResultadoVisual";
 import { fonteCapa } from "@/components/student/fonte-capa";
+import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import { MARCA, corValida } from "@/lib/brand";
 import { corLegivel } from "@/lib/cor";
 import { SIN_FILTRO, filtrarPorTema, temaCoincide, type FiltroPractica } from "@/lib/practica";
@@ -17,12 +18,24 @@ import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import type { Cuestionario } from "@/lib/db/cuestionarios";
 import type { ResumoTentativas } from "@/lib/db/tentativas";
 
+// Cuestionarios que cada grupo «UP · materia» mostra antes do «Ver más» (3 fileiras no computador)
+const LIMITE_DO_GRUPO = 6;
+
 export function CuestionariosLista({ cuestionarios, resumos }: {
   cuestionarios: Cuestionario[];
   resumos: Record<string, ResumoTentativas>;
 }) {
-  const [filtro, setFiltro] = useState<FiltroPractica>(SIN_FILTRO);
+  const [filtroLocal, setFiltroLocal] = useState<FiltroPractica>(SIN_FILTRO);
   const [busca, setBusca] = useState("");
+  const [abertos, setAbertos] = useState<ReadonlySet<string>>(new Set());
+  // A UP escolhida fica guardada no aparelho; só vale se ainda existir (e, no servidor, começa vazia)
+  const [upGuardada, guardarUp] = useLocalStorageValue("cuestionarios:up");
+  const up = cuestionarios.some((c) => c.temas.some((t) => t.up === upGuardada)) ? (upGuardada ?? "") : "";
+  const filtro: FiltroPractica = { ...filtroLocal, up };
+  function setFiltro(f: FiltroPractica) {
+    setFiltroLocal({ ...f, up: "" });
+    guardarUp(f.up);
+  }
 
   const termo = busca.trim().toLowerCase();
   const filtrados = filtrarPorTema(cuestionarios, filtro).filter(
@@ -41,6 +54,14 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
   function limpar() {
     setFiltro(SIN_FILTRO);
     setBusca("");
+  }
+
+  function alternarGrupo(grupo: string) {
+    setAbertos((atuais) => {
+      const proximos = new Set(atuais);
+      if (!proximos.delete(grupo)) proximos.add(grupo);
+      return proximos;
+    });
   }
 
   if (cuestionarios.length === 0) {
@@ -72,14 +93,38 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
           acao={<button type="button" onClick={limpar} className={CLASSE_ACAO_VAZIO}>Limpiar filtros</button>}
         />
       ) : (
-        ordenados.map(([grupo, lista], g) => (
-          <section key={grupo} className="mb-6">
-            <h2 className="entra mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)", ...cascata(4 + g) }}>{grupo}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {lista.map((c, i) => <CuestionarioCard key={c.id} cuestionario={c} resumo={resumos[c.id]} ordem={5 + g + i} />)}
-            </div>
-          </section>
-        ))
+        ordenados.map(([grupo, lista], g) => {
+          // Na busca aparece tudo que combina; sem busca, cada grupo mostra os primeiros e abre com «Ver más»
+          const todos = !!termo || abertos.has(grupo);
+          const visiveis = todos ? lista : lista.slice(0, LIMITE_DO_GRUPO);
+          const aprovados = lista.filter((c) => (resumos[c.id]?.melhor ?? -1) >= PONTUACAO_APROVACAO).length;
+          return (
+            <section key={grupo} className="mb-6">
+              <h2 className="entra mb-2 flex items-baseline justify-between gap-3 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)", ...cascata(4 + g) }}>
+                <span>{grupo}</span>
+                <span className="text-[11px] font-semibold normal-case tracking-normal">
+                  {lista.length} cuestionario{lista.length !== 1 ? "s" : ""}{aprovados > 0 ? ` · ${aprovados} aprobado${aprovados !== 1 ? "s" : ""}` : ""}
+                </span>
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {visiveis.map((c, i) => <CuestionarioCard key={c.id} cuestionario={c} resumo={resumos[c.id]} ordem={5 + g + i} />)}
+              </div>
+              {!termo && lista.length > LIMITE_DO_GRUPO && (
+                <button
+                  type="button"
+                  data-som="clique"
+                  aria-expanded={abertos.has(grupo)}
+                  onClick={() => alternarGrupo(grupo)}
+                  className="mx-auto mt-3 flex cursor-pointer items-center gap-1 text-xs font-semibold"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {abertos.has(grupo) ? "Ver menos" : `Ver más (${lista.length - LIMITE_DO_GRUPO})`}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${abertos.has(grupo) ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              )}
+            </section>
+          );
+        })
       )}
     </>
   );

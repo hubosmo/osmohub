@@ -79,7 +79,18 @@ export function PracticaArmador({ cuestionarios, filtro, onFiltro }: {
               {bolhas.length <= 1 ? "Por ahora hay preguntas de una materia" : filtro.materias.length === 0 ? "Toca una materia para practicar solo esa" : "Toca otra para mezclarlas"}
             </p>
           </div>
-          <BolhasDeMateria materias={bolhas} marcadas={filtro.materias} onMudar={(m) => onFiltro({ ...filtro, materias: m })} />
+          <div className="min-w-0">
+            {/* Atalho de UP: o mesmo filtro do modal, à mão; escolher uma UP também recorta a lista de baixo */}
+            {ups.length > 1 && (
+              <div role="group" aria-label={nomeDoNivel("disciplina")} className="flex flex-wrap gap-1.5 px-1 sm:justify-end">
+                <Pildora activa={!filtro.up} onClick={() => onFiltro({ ...filtro, up: "", materias: [] })}>Todas</Pildora>
+                {ups.map((up) => (
+                  <Pildora key={up} activa={filtro.up === up} onClick={() => onFiltro({ ...filtro, up, materias: [] })}>{up}</Pildora>
+                ))}
+              </div>
+            )}
+            <BolhasDeMateria materias={bolhas} marcadas={filtro.materias} onMudar={(m) => onFiltro({ ...filtro, materias: m })} />
+          </div>
         </div>
 
         <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border)] pt-3 sm:flex-row sm:items-center">

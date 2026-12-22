@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { MARCA } from "@/lib/brand";
 
-// Fundo fixo do sistema das páginas /dashboard, /cursos e da seção /cuestionarios (por marca, tema e viewport).
+// Fundo fixo do sistema das páginas /dashboard, /cursos e das seções /cuestionarios e /mi-progreso (por marca, tema e viewport).
 // As imagens sobem nítidas; o desfoque é feito aqui, para poder ajustar sem refazer os arquivos.
 const DESFOQUE_PX = 6;
 const FOLGA_PX = DESFOQUE_PX * 3;
@@ -19,7 +19,7 @@ export function DashboardFundo() {
   const fundoDesktop = theme === "light" ? fundoClaro : fundoEscuro;
   const fundoMobile = (theme === "light" ? fundoClaroMobile : fundoEscuroMobile) ?? fundoDesktop;
 
-  if (!fundoDesktop || (!ROTAS_COM_FUNDO.has(pathname) && !pathname.startsWith("/cuestionarios"))) return null;
+  if (!fundoDesktop || (!ROTAS_COM_FUNDO.has(pathname) && !pathname.startsWith("/cuestionarios") && !pathname.startsWith("/mi-progreso"))) return null;
 
   return (
     <div

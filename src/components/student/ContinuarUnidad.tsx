@@ -80,11 +80,11 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
       <div className="flex items-center gap-2 flex-1 min-w-0">
         {!!progresso?.total && (
           <>
-            <div className="flex-1 max-w-64 rounded-full overflow-hidden" style={{ height: 6, backgroundColor: "var(--bg-elevated)" }}>
+            <div className="flex-1 max-w-48 rounded-full overflow-hidden" style={{ height: 6, backgroundColor: "var(--bg-elevated)" }}>
               <div className="barra-enche h-full rounded-full" style={{ width: `${(progresso.completos / progresso.total) * 100}%`, backgroundColor: "var(--accent)" }} />
             </div>
             <span className="truncate text-[11px] tabular-nums" style={{ color: "var(--text-secondary)" }}>
-              {topic.disciplinaNome}: {progresso.completos} de {progresso.total} tema{progresso.total !== 1 ? "s" : ""}
+              {topic.disciplinaNome} · {progresso.completos} de {progresso.total}
             </span>
           </>
         )}

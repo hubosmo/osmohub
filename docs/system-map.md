@@ -18,7 +18,7 @@
 | **Autenticação** | Login, cadastro, verificar-email, callback OAuth, hook useUser, middleware |
 | **Layout aluno** | StudentLayout, Header (com mega-menu de cursos), Sidebar, ThemeToggle |
 | **Layout admin** | AdminLayout, AdminNavGuard, AdminSaveForm |
-| **Dashboard** | Boas-vindas, DashboardCursos, DashboardNavegar, ContinuarUnidad |
+| **Dashboard** | Boas-vindas, DashboardCursos, DashboardNavegar, ContinuarUnidad, ProgresoResumen (card de progresso) |
 | **Navegação de conteúdo** | Cursos → Disciplinas → Áreas → Tópicos (hierarquia completa) |
 | **Página de tópico** | Vídeo, Artigo (Tiptap), Atlas (imagens + carrossel), Tabelas, Cuestionario (card + configuração de sessão) |
 | **Quiz — aluno** | Sessão em tela cheia (`QuizPlayer`): timer em contagem regressiva, 1 ou 2 tentativas, navegação para questões já respondidas, filtro por termo, tela de resultado personalizada, retorno ao tópico de origem |
@@ -59,7 +59,7 @@
 │               └── /[topico]            ← página unificada do tópico
 │
 ├── /dashboard
-├── /cuestionarios                       ← «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
+├── /cuestionarios                       ← atalhos «Tu último cuestionario» e «Sigue en la ruta» (CuestionariosSeguir), «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
 │   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
 ├── /simulaciones                        ← «muy pronto» (ainda sem simulações)
 │
@@ -202,6 +202,13 @@ src/components/student/
   AtlasImageViewer.tsx    → imagem standalone com legenda colapsável
   CollapsibleCaption.tsx  → legenda expansível (usada pelo AtlasImageViewer)
   ContinuarUnidad.tsx     → card do painel com o último tema: caminho, status, o que falta ou próximo tema e progresso da UP (dados em lib/db/continuar.ts)
+  BarraDeProgresso.tsx    → barra fina de temas completos (faixa do painel e /mi-progreso)
+  ProgresoDoPainel.tsx    → busca o progresso do curso do último tema dentro de <Suspense> e mostra o card (ProgresoResumen) ao lado do ContinuarUnidad
+  ProgresoResumen.tsx     → card «Tu progreso» ao lado do ContinuarUnidad (2/3 + 1/3 no computador): nome do curso em título de capa, anel com o % (número que sobe), próxima meta (`proximaMeta`, de 10 em 10 temas) e chip com o cuestionario de menor nota para repasar; leva a /mi-progreso
+  NumeroQueSobe.tsx       → número que conta de 0 até o valor junto com o anel (anima o texto direto no DOM)
+  SecaoDoPainel.tsx       → título + conteúdo de uma coluna do painel
+  MiProgresoVista.tsx     → /mi-progreso (com o fundo do sistema, DashboardFundo): abas de curso (inclusive curso ainda sem temas, com EstadoVazio), card «Tu avance» estreito (título de capa, anel dos temas, barra dos cuestionarios e botão «Continuar» para o último tema) com os cuestionarios para repasar (abaixo de 70 %, com a nota contra a meta) ao lado, na mesma altura, e depois as UPs
+  UpsDoCurso.tsx          → client: UPs em três colunas; fechada mostra anel, temas e um ponto por matéria; aberta cresce na própria coluna (sem mexer nos vizinhos) com as esferas, 4 por linha (esfera pequena), (em curso primeiro, com rótulo de estado); resumo "N unidades · em curso · completas" e a UP do último tema nasce aberta
   CursoDisciplinas.tsx    → grade de disciplinas de um curso
   CursosExplorer.tsx      → explorador de cursos
   DashboardCursos.tsx     → carrossel de cursos no dashboard
@@ -236,8 +243,9 @@ src/components/student/
   SomDeConclusao.tsx      → toca quando o tema passa a completo na página do tema. Sons em lib/sons.ts; liga/desliga em layout/SomToggle (barra e menu do celular); clique dos botões principais (data-som) em layout/SonsDeClique
   RevelarAoRolar.tsx      → seções da página do tema que surgem ao rolar; BarraDeLeitura.tsx enche no rodapé do caminho
   PortadaMateria.tsx      → capa gerada dos questionários (cor da área, ícone Phosphor em dois tons dentro de uma bolha, animação no hover) e selo matéria/Cuestionario; imagem enviada no admin tem prioridade. O ícone sai do nome da área (lista `ICONES`; sem combinação, ponto de interrogação)
-  BolhasDeMateria.tsx     → círculos por matéria no «Arma tu práctica» (PracticaArmador): tocar fica só com aquela, os toques seguintes somam ou tiram
-  CuestionariosLista.tsx  → lista de /cuestionarios: filtros, busca e melhor nota
+  BolhasDeMateria.tsx     → círculos por matéria no «Arma tu práctica» (PracticaArmador): tocar fica só com aquela, os toques seguintes somam ou tiram; a fileira rola arrastando com o mouse e esfuma a borda que corta (hook `useArrastarParaRolar`)
+  CuestionariosLista.tsx  → lista de /cuestionarios: chips de UP (lembrada no aparelho), busca, melhor nota e «Ver más» por grupo «UP · materia»
+  CuestionariosSeguir.tsx → atalhos no alto de /cuestionarios: o último cuestionario feito (repetir) e o seguinte na ruta de estudo (primeiro não aprobado depois dele, em lib/cuestionarios-ruta.ts)
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
   TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra «Ver más»: ao clicar, a descrição se abre inteira dentro do próprio card
@@ -373,8 +381,9 @@ src/lib/db/
   imagens-uso.ts      → caminhosEmUso: quais imagens (questão, opção, capa de quiz, atlas, artigo) ainda usam um arquivo do Storage
   quizzes.ts    → listarQuizzes, getQuizAdmin, getQuizzesDoTopico, getQuizParaSessao, listarImagensDisponiveis
   progresso.ts  → getProgressoTopico, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
-  tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor e total do aluno por quiz)
+  tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor, total e data da última tentativa do aluno por quiz)
   continuar.ts  → getContinuarEstudio: último tema visto e o progresso da UP dele (card do painel)
+  meu-progresso.ts → getMeuProgresso: curso → UP → matéria com temas completos, cuestionarios aprobados e os para repasar (faixa do painel e /mi-progreso)
   cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
@@ -476,6 +485,7 @@ opcoes               → opções de uma questão (texto, imagem_url, correta)
 
 ## Mi plan (ADR 0016)
 
+- Rota `/mi-progreso` (`?curso=slug`): progresso do aluno por curso, UP e matéria e cuestionarios para repasar; o painel tem a faixa que leva a ela.
 - Rotas: `/plan-de-estudios` (pastas da raiz) e `/plan-de-estudios/[pasta]` (subpastas e tópicos salvos).
 - Actions (`lib/actions/pastas.ts`, públicas do aluno): criarPastaAction, atualizarPastaAction, excluirPastaAction, salvarTopicoNaPastaAction, marcarItemConcluidoAction.
 - Componentes em `components/student/pastas/`; o marcador do cabeçalho do tópico é `SalvarTopicoButton` (via `SalvarTopicoSlot` no `TopicHeader`). Editar e eliminar: botões na página da pasta e menu de três pontos sobre cada card (`PastaAcoes`, variantes `botoes` e `menu`); em pasta da raiz o formulário também muda a profundidade (`atualizarPasta` valida pela árvore). Na pasta do último nível da árvore (onde ficam os conteúdos) a página mostra `BuscadorTemasPasta`, que usa `buscarTopicosPaginado` (20 por página, com total; busca pelo radical das palavras em `lib/busca-topicos.ts`, então "anatomia" acha "anatómicos") e agrega o tema direto à pasta. Selo de status compartilhado: `student/StatusBadge.tsx`. `ConfirmModal` agora vive em `components/ui/`.

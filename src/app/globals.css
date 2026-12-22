@@ -788,6 +788,8 @@ html[data-splash="visto"] .osmo-splash {
 
 /* Situación problema: selo no estilo das capas (menor que o título da disciplina) e negrito como marca-texto */
 .titulo-capa.titulo-capa-selo { font-size: 1.15rem; }
+/* Nome do curso no card «Tu progreso» do painel */
+.titulo-capa.titulo-capa-card { font-size: 1.3rem; }
 /* O esmaecido do fim do texto recolhido é um comprimento registrado, para poder animar até sumir quando o texto abre */
 @property --situacion-fade { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 .situacion-texto {
@@ -1056,6 +1058,16 @@ html[data-splash="visto"] .osmo-splash {
 .artigo-content .enlace-tema::after { content: "\2197"; margin-left: 0.1em; font-size: 0.7em; font-weight: 700; vertical-align: super; color: var(--accent); }
 .artigo-content .enlace-definicion { text-decoration-style: dotted; }
 .artigo-content :is(.enlace-tema, .enlace-definicion):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* Fileira que rola para o lado (useArrastarParaRolar): a borda que corta o conteúdo some num esfumado leve, só no lado onde ainda tem mais */
+.fileira-esfumada {
+  --esfumado-esq: 0px;
+  --esfumado-dir: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--esfumado-esq), black calc(100% - var(--esfumado-dir)), transparent);
+  mask-image: linear-gradient(to right, transparent, black var(--esfumado-esq), black calc(100% - var(--esfumado-dir)), transparent);
+}
+.fileira-esfumada[data-esq] { --esfumado-esq: 2.5rem; }
+.fileira-esfumada[data-dir] { --esfumado-dir: 2.5rem; }
 
 /* Barra de rolagem da página e dos quadros internos (.rolagem-sistema), na cor de destaque: fina, arredondada e
    sem as setas do sistema. Usa --accent, então muda sozinha com a cor da matéria (CorDoCurso) e, fora dela, fica

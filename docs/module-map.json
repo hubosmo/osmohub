@@ -126,6 +126,7 @@
           "/cursos",
           "/quizzes",
           "/plan-de-estudios",
+          "/mi-progreso",
           "/simulaciones",
           "/biblioteca",
           "/configuracion"
@@ -359,7 +360,15 @@
         "src/components/student/DashboardWelcome.tsx",
         "src/components/student/DashboardCursos.tsx",
         "src/components/student/DashboardNavegar.tsx",
-        "src/components/student/ContinuarUnidad.tsx"
+        "src/components/student/ContinuarUnidad.tsx",
+        "src/components/student/ProgresoDoPainel.tsx",
+        "src/components/student/ProgresoResumen.tsx",
+        "src/components/student/SecaoDoPainel.tsx",
+        "src/components/student/NumeroQueSobe.tsx",
+        "src/components/student/BarraDeProgresso.tsx",
+        "src/components/student/MiProgresoVista.tsx",
+        "src/app/(student)/mi-progreso/page.tsx",
+        "src/lib/db/meu-progresso.ts"
       ],
       "depends_on": [
         "layout.student",
@@ -371,7 +380,7 @@
         "cursos",
         "disciplinas"
       ],
-      "notes": "Boas-vindas, cursos e ContinuarUnidad done. Progresso/plano pendentes."
+      "notes": "Boas-vindas, cursos, ContinuarUnidad, faixa de progresso e /mi-progreso done (progresso por UP e matéria, cuestionarios para repasar). Evolução no tempo pendente."
     },
     "student.disciplinas": {
       "status": "done",
@@ -708,6 +717,9 @@
         "src/app/(quiz)/quizzes/practica/session/page.tsx",
         "src/lib/db/cuestionarios.ts",
         "src/components/student/CuestionariosLista.tsx",
+        "src/components/student/CuestionariosSeguir.tsx",
+        "src/lib/cuestionarios-ruta.ts",
+        "src/lib/tempo-relativo.ts",
         "src/app/(student)/cuestionarios/page.tsx",
         "src/app/(student)/cuestionarios/[id]/page.tsx"
       ],

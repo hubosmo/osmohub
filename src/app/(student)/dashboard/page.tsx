@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { getDashboardCursos } from "@/lib/db/cursos";
 import { getContinuarEstudio } from "@/lib/db/continuar";
 import { createClient } from "@/lib/supabase/server";
@@ -6,6 +6,9 @@ import { DashboardWelcome } from "@/components/student/DashboardWelcome";
 import { DashboardCursos } from "@/components/student/DashboardCursos";
 import { TopicSearch } from "@/components/student/TopicSearch";
 import { ContinuarUnidad } from "@/components/student/ContinuarUnidad";
+import { ProgresoDoPainel } from "@/components/student/ProgresoDoPainel";
+import { ProgresoSkeleton } from "@/components/student/ProgresoResumen";
+import { SecaoDoPainel } from "@/components/student/SecaoDoPainel";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 export const metadata = { title: "Mi panel" };
@@ -18,6 +21,9 @@ export default async function DashboardPage() {
     getDashboardCursos().catch(() => []),
     user?.id ? getContinuarEstudio(user.id).catch(() => null) : null,
   ]);
+
+  // Curso do último tema visto (/cursos/{curso}/...): a faixa de progresso abaixo do card de continuar é desse curso
+  const cursoDoUltimo = ultimoTopico?.path.split("/")[2];
 
   return (
     <div className="-mx-4 lg:-mx-8 -mt-6">
@@ -46,13 +52,22 @@ export default async function DashboardPage() {
           <TopicSearch />
         </div>
 
-        {/* Continuar última unidad */}
-        <section className="entra" style={{ "--ordem": 2 } as CSSProperties}>
-          <h2 className="text-base font-semibold mb-3" style={{ color: "var(--text-primary)" }}>
-            Continúa donde lo dejaste
-          </h2>
-          <ContinuarUnidad serverData={ultimoTopico} />
-        </section>
+        {/* Continuar última unidad, con el progreso del curso al lado (en pantalla grande) */}
+        <div
+          className={`entra grid gap-6 ${user?.id && cursoDoUltimo ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}
+          style={{ "--ordem": 2 } as CSSProperties}
+        >
+          <SecaoDoPainel titulo="Continúa donde lo dejaste">
+            <ContinuarUnidad serverData={ultimoTopico} />
+          </SecaoDoPainel>
+          {user?.id && cursoDoUltimo && (
+            <SecaoDoPainel titulo="Tu progreso">
+              <Suspense fallback={<ProgresoSkeleton />}>
+                <ProgresoDoPainel userId={user.id} cursoSlug={cursoDoUltimo} />
+              </Suspense>
+            </SecaoDoPainel>
+          )}
+        </div>
 
       </div>
 

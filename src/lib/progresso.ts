@@ -55,6 +55,13 @@ export function resumoProgresso<T extends { id: string }>(topicos: T[], status: 
   return { completos, total: medidos.length, proximo: pendente ?? topicos[0], acao };
 }
 
+// Meta curta do card do painel: o próximo múltiplo de 10 temas completos; perto do fim, completar o curso
+export function proximaMeta(completos: number, total: number): { meta: number; faltan: number; final: boolean } {
+  const meta = (Math.floor(completos / 10) + 1) * 10;
+  if (meta >= total) return { meta: total, faltan: Math.max(total - completos, 0), final: true };
+  return { meta, faltan: meta - completos, final: false };
+}
+
 // Situação do último tema visto, para o card "Continúa donde lo dejaste" do painel
 export type ProgressoContinuar = {
   status: StatusTopico | null;

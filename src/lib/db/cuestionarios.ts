@@ -22,17 +22,20 @@ const SELECT_CUESTIONARIO = {
           id: true,
           slug: true,
           titulo: true,
+          ordem: true,
           area: {
             select: {
               slug: true,
               nome: true,
               cor_destaque: true,
+              ordem: true,
               disciplina: {
                 select: {
                   slug: true,
                   nome: true,
                   cor_destaque: true,
-                  curso: { select: { slug: true, nome: true, cor_destaque: true } },
+                  ordem: true,
+                  curso: { select: { slug: true, nome: true, cor_destaque: true, ordem: true } },
                 },
               },
             },
@@ -61,6 +64,8 @@ function paraAluno({ topicos, ...quiz }: Linha) {
       area: area.nome,
       // A cor mais específica vale, como nas páginas de conteúdo
       cor: area.cor_destaque ?? disciplina.cor_destaque ?? curso.cor_destaque,
+      // Posição na estrutura (curso, UP, matéria, tema): é a «ordem de estudo» que a seção Cuestionarios segue
+      ordemRuta: [curso.ordem, disciplina.ordem, area.ordem, topico.ordem],
     };
   });
   return { ...quiz, temas };

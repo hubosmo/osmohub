@@ -1,6 +1,7 @@
 "use client";
 
 import { EsferaDaMateria } from "@/components/student/EsferaDaMateria";
+import { useArrastarParaRolar } from "@/hooks/useArrastarParaRolar";
 
 interface Props {
   materias: { nome: string; cor: string }[];
@@ -10,8 +11,9 @@ interface Props {
 }
 
 // Uma bolha por matéria, como atalho: com todas valendo, tocar fica só com aquela; os toques seguintes somam ou tiram.
-// Fileira que desliza para o lado quando não cabe.
+// Fileira que desliza para o lado quando não cabe: no toque, com o dedo; no computador, arrastando com o mouse.
 export function BolhasDeMateria({ materias, marcadas, onMudar }: Props) {
+  const fileira = useArrastarParaRolar<HTMLDivElement>();
   const todas = materias.map((m) => m.nome);
   const ativas = marcadas.length === 0 ? todas : marcadas;
 
@@ -22,7 +24,7 @@ export function BolhasDeMateria({ materias, marcadas, onMudar }: Props) {
   }
 
   return (
-    <div role="group" aria-label="Materias de la práctica" className="scrollbar-none flex min-w-0 gap-3 overflow-x-auto px-1 py-3">
+    <div ref={fileira} role="group" aria-label="Materias de la práctica" className="fileira-esfumada scrollbar-none flex min-w-0 gap-3 overflow-x-auto px-1 py-3">
       {materias.map(({ nome, cor }, i) => {
         const ativa = ativas.includes(nome);
         return (
