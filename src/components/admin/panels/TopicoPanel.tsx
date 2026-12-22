@@ -152,7 +152,7 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
             </div>
           )}
 
-          <form action={saveVideoAction} className="flex flex-col gap-3">
+          <AdminSaveForm id={`form-video-${data.id}`} action={saveVideoAction} successMessage="¡Video guardado!" className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>Título</label>
@@ -185,12 +185,9 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
                 placeholder="ej. Resumen breve del contenido del video..." minRows={3} />
             </div>
             <div className="flex justify-end mt-1">
-              <button type="submit" className="px-5 py-2 rounded-lg text-sm font-medium text-white"
-                style={{ backgroundColor: "var(--accent)" }}>
-                {data.video ? "Actualizar video" : "Agregar video"}
-              </button>
+              <AdminSaveButton formId={`form-video-${data.id}`} label={data.video ? "Actualizar video" : "Agregar video"} />
             </div>
-          </form>
+          </AdminSaveForm>
 
           {data.video && <VideosExtrasForm topicoId={data.id} extras={data.videos_extras} />}
         </CollapsibleCard>
