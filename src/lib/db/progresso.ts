@@ -21,6 +21,24 @@ export async function registrarPosicaoVideo(usuarioId: string, topicoId: string,
   });
 }
 
+// Os dois vídeos de «Continúa tu estudio»: o que ficou pela metade (o mais recente) e o último que terminou.
+// O momento vem de atualizado_em da linha de progresso, então é uma boa aproximação, não a hora exata.
+export async function getAtividadeDeVideo(usuarioId: string): Promise<{ seguirId: string | null; ultimoId: string | null }> {
+  const [seguir, ultimo] = await Promise.all([
+    prisma.progressoTopico.findFirst({
+      where: { usuario_id: usuarioId, video_posicao_seg: { gt: 0 }, video_assistido: false },
+      orderBy: { atualizado_em: "desc" },
+      select: { topico_id: true },
+    }),
+    prisma.progressoTopico.findFirst({
+      where: { usuario_id: usuarioId, video_assistido: true },
+      orderBy: { atualizado_em: "desc" },
+      select: { topico_id: true },
+    }),
+  ]);
+  return { seguirId: seguir?.topico_id ?? null, ultimoId: ultimo?.topico_id ?? null };
+}
+
 // Onde o aluno parou em cada vídeo (tema → segundos): só os que ficaram pela metade
 export async function getPosicoesDeVideo(usuarioId: string): Promise<Record<string, number>> {
   const linhas = await prisma.progressoTopico.findMany({

@@ -42,6 +42,7 @@ function origem(topico: { slug: string; titulo: string; ordem: number }, area: A
     path: `/cursos/${curso.slug}/${disciplina.slug}/${area.slug}/${topico.slug}`,
     curso: curso.nome,
     up: disciplina.nome,
+    upSlug: disciplina.slug,
     area: area.nome,
     // A cor mais específica vale, como nas páginas de conteúdo
     cor: area.cor_destaque ?? disciplina.cor_destaque ?? curso.cor_destaque,

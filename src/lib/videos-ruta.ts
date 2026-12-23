@@ -27,3 +27,33 @@ export function duracaoTotal(seg: number): string {
   const m = Math.round((seg % 3600) / 60);
   return h > 0 ? `${h} h ${m} min` : `${m} min`;
 }
+
+export type ResumoUp = {
+  slug: string;
+  nome: string;
+  total: number;
+  vistos: number;
+  duracao: number;
+  thumbnail: string | null;
+  materias: { nome: string; cor: string | null }[];
+};
+
+// Um resumo por UP (na ordem da ruta) para os cards de /videos; a capa é a do primeiro vídeo ainda não visto
+export function agruparPorUp(videos: VideoItem[], asistidos: ReadonlySet<string>): ResumoUp[] {
+  const porUp = new Map<string, VideoItem[]>();
+  for (const v of ordenarVideosPorRuta(videos)) porUp.set(v.upSlug, [...(porUp.get(v.upSlug) ?? []), v]);
+  return [...porUp].map(([slug, lista]) => {
+    const materias = new Map<string, string | null>();
+    for (const v of lista) if (!materias.has(v.area)) materias.set(v.area, v.cor);
+    const capa = lista.find((v) => !asistidos.has(v.id) && v.thumbnail) ?? lista.find((v) => v.thumbnail);
+    return {
+      slug,
+      nome: lista[0].up,
+      total: lista.length,
+      vistos: lista.filter((v) => asistidos.has(v.id)).length,
+      duracao: lista.reduce((s, v) => s + (v.duracao ?? 0), 0),
+      thumbnail: capa?.thumbnail ?? null,
+      materias: [...materias].map(([nome, cor]) => ({ nome, cor })),
+    };
+  });
+}

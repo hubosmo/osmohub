@@ -61,7 +61,8 @@
 ├── /dashboard
 ├── /cuestionarios                       ← atalhos «Tu último cuestionario» e «Sigue en la ruta» (CuestionariosSeguir), «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
 │   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
-├── /videos                              ← atalho «Sigue en la ruta», filtros (UP, matéria, visto, busca) e lista agrupada por UP e matéria
+├── /videos                              ← «Continúa tu estudio» (3 cards: Seguir viendo com a barra do ponto em que parou, Último visto, Siguiente da ruta), busca global e um card por UP
+│   ├── /videos/up/[up]                  ← vídeos de uma UP: filtros (matéria, visto), busca e lista agrupada por matéria
 │   └── /videos/[id]                     ← página própria do player do tema (vídeo + extras), com «Ver el tema completo» e «Siguiente video»; usa o fundo e a cor da matéria (curso + área, como as páginas de conteúdo) e, sem fundo próprio, o do sistema
 ├── /simulaciones                        ← «muy pronto» (ainda sem simulações)
 │
@@ -249,8 +250,10 @@ src/components/student/
   CuestionariosLista.tsx  → lista de /cuestionarios: chips de UP (lembrada no aparelho), busca, melhor nota e «Ver más» por grupo «UP · materia»
   CuestionariosSeguir.tsx → atalhos no alto de /cuestionarios: o último cuestionario feito (repetir) e o seguinte na ruta de estudo (primeiro não aprobado depois dele, em lib/cuestionarios-ruta.ts)
   AtajoDeEstudio.tsx      → card de atalho (etiqueta, título, detalhe e botão) do alto de /cuestionarios e /videos
-  VideosLista.tsx         → lista de /videos: chips de UP (lembrada no aparelho), bolhas de matéria, filtro Todos/Sin ver/Vistos, busca e «Ver más» por grupo
-  VideosSeguir.tsx        → atalho de /videos: o próximo vídeo da ruta ainda não assistido
+  VideosLista.tsx         → lista de /videos/up/[up]: chips de UP (lembrada no aparelho), bolhas de matéria, filtro Todos/Sin ver/Vistos, busca e «Ver más» por grupo
+  VideosContinuar.tsx     → «Continúa tu estudio» de /videos: Seguir viendo / Último visto / Siguiente (VideoCard com etiqueta)
+  VideosInicio.tsx        → busca global de /videos e grade de cards de UP (VideoUpCard); com busca mostra os vídeos de todas as UPs
+  VideoUpCard.tsx         → card de uma UP: capa, vistos/total, duração, matérias; leva a /videos/up/[up]
   VideoCard.tsx           → card do vídeo: miniatura (ou arte da matéria), duração e marca «Visto»
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
@@ -386,12 +389,12 @@ src/lib/db/
   materias-importaveis.ts → buscarMateriasImportaveis: sugestões de matéria (uma por nome, a da UP mais antiga) com cor ou fundos
   imagens-uso.ts      → caminhosEmUso: quais imagens (questão, opção, capa de quiz, atlas, artigo) ainda usam um arquivo do Storage
   quizzes.ts    → listarQuizzes, getQuizAdmin, getQuizzesDoTopico, getQuizParaSessao, listarImagensDisponiveis
-  progresso.ts  → getProgressoTopico, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
+  progresso.ts  → getProgressoTopico (com posição do vídeo), registrarPosicaoVideo, getPosicoesDeVideo, getAtividadeDeVideo, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
   tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor, total e data da última tentativa do aluno por quiz)
   continuar.ts  → getContinuarEstudio: último tema visto e o progresso da UP dele (card do painel)
   meu-progresso.ts → getMeuProgresso: curso → UP → matéria com temas completos, cuestionarios aprobados e os para repasar (faixa do painel e /mi-progreso)
   cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
-  videos.ts → listarVideos, getVideoDoTema, getVideosAssistidos (seção Videos do aluno)
+  videos.ts → listarVideos (com upSlug), getVideoDoTema, getVideosAssistidos (seção Videos do aluno)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
 
