@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { guardarPosicaoVideo, marcarVideoAssistido } from "@/lib/actions/progresso";
 import { FRACAO_VIDEO_ASSISTIDO } from "@/lib/progresso";
@@ -44,14 +44,16 @@ function posicaoParaGuardar(tempo: number, duracao: number | null): number {
 // postMessage) e, ao chegar a FRACAO_VIDEO_ASSISTIDO da duração, marca o vídeo como assistido.
 // Com `guardarPosicao` (o vídeo principal do tema) também grava o ponto em que o aluno parou e, ao abrir, retoma de
 // `posicaoInicial`.
-export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicaoInicial = 0, guardarPosicao = false }: {
-  topicoId: string; provedor: ProvedorVideo; jaAssistido: boolean; posicaoInicial?: number; guardarPosicao?: boolean;
+export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicaoInicial = 0, guardarPosicao = false, duracaoSeg = null }: {
+  topicoId: string; provedor: ProvedorVideo; jaAssistido: boolean; posicaoInicial?: number; guardarPosicao?: boolean; duracaoSeg?: number | null;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const router = useRouter();
   // O ponto de retomada vale só ao abrir a página: não muda quando o servidor recarrega os dados no meio do vídeo
   const retomarDe = useRef(posicaoInicial);
   const retomado = useRef(false);
+  // Enquanto o aluno não dá play, a capa fica à mostra com a barra do ponto em que parou por cima
+  const [iniciado, setIniciado] = useState(false);
 
   useEffect(() => {
     const iframe = ref.current?.parentElement?.querySelector("iframe");
@@ -100,14 +102,15 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
       iframe?.contentWindow?.postMessage(JSON.stringify(msg), origem);
     }
 
-    // Leva o player ao ponto em que o aluno parou (uma vez só por abertura da página)
+    // Leva o player ao ponto em que o aluno parou (uma vez só por abertura da página). Só acontece quando o aluno dá
+    // play: assim a capa do vídeo continua aparecendo até lá, em vez de um quadro solto do meio do vídeo.
     function retomar() {
       if (retomado.current) return;
       retomado.current = true;
+      setIniciado(true);
       if (!guardarPosicao || retomarDe.current < INICIO_MINIMO_S) return;
       if (provedor === "youtube") {
         enviar({ event: "command", func: "seekTo", args: [retomarDe.current, true] });
-        enviar({ event: "command", func: "pauseVideo", args: [] });
       } else {
         enviar({ context: "player.js", version: "0.0.11", method: "setCurrentTime", value: retomarDe.current });
       }
@@ -118,7 +121,7 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
       if (provedor === "youtube") {
         enviar({ event: "listening", id: 1, channel: "widget" });
       } else {
-        for (const evento of ["timeupdate", "ready", "pause", "ended"]) {
+        for (const evento of ["timeupdate", "play", "pause", "ended"]) {
           enviar({ context: "player.js", version: "0.0.11", method: "addEventListener", value: evento, listener: evento });
         }
       }
@@ -136,15 +139,14 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
         if (tempo === null) return;
         // playerState 1 = reproduzindo, 2 = pausado, 0 = terminou
         const estado = num(info.playerState);
-        if (!retomado.current && estado !== 1) { retomar(); return; }
+        if (estado === 1) retomar();
         somar(tempo, num(info.duration), estado === null || estado === 1);
         if (estado === 2) gravarAgora();
         if (estado === 0) gravar(0);
         return;
       }
 
-      if (msg.event === "ready") {
-        assinar();
+      if (msg.event === "play") {
         retomar();
         return;
       }
@@ -160,7 +162,7 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
         const v = msg.value as Mensagem | undefined;
         const tempo = num(v?.seconds);
         if (tempo === null) return;
-        // Se o player nunca avisou "ready", a retomada acontece no primeiro sinal de reprodução
+        // Garante a retomada mesmo se o aviso "play" não chegou
         retomar();
         somar(tempo, num(v?.duration), true);
       }
@@ -191,5 +193,21 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
     };
   }, [topicoId, provedor, jaAssistido, guardarPosicao, router]);
 
-  return <span ref={ref} aria-hidden="true" hidden />;
+  const mostrarAvance = guardarPosicao && !iniciado && !!duracaoSeg && posicaoInicial >= INICIO_MINIMO_S;
+  return (
+    <>
+      <span ref={ref} aria-hidden="true" hidden />
+      {mostrarAvance && duracaoSeg && (
+        // Por cima da capa, sem bloquear os cliques no player: a barra mostra até onde o aluno já viu
+        <span className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold tabular-nums text-white">
+            Sigues en {Math.floor(posicaoInicial / 60)}:{String(posicaoInicial % 60).padStart(2, "0")}
+          </span>
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50">
+            <span className="block h-full" style={{ width: `${Math.min(100, (posicaoInicial / duracaoSeg) * 100)}%`, backgroundColor: "var(--accent)" }} />
+          </span>
+        </span>
+      )}
+    </>
+  );
 }

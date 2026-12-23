@@ -74,7 +74,7 @@ function PlayerDoVideo({ video, playerId, topicoId, jaAssistido, posicaoInicial 
 
       {embedUrl ? (
         <div id={playerId} className="rounded-xl" style={{ border: "1px solid var(--border)", overflow: "clip" }}>
-          <div className="video-aspect-box" style={{ aspectRatio: "16/9" }}>
+          <div className="video-aspect-box relative" style={{ aspectRatio: "16/9" }}>
             <iframe
               src={embedUrl}
               className="w-full h-full block"
@@ -82,7 +82,7 @@ function PlayerDoVideo({ video, playerId, topicoId, jaAssistido, posicaoInicial 
               allowFullScreen
               title={video?.titulo ?? "Video"}
             />
-            {topicoId && provedor && <VideoAssistidoTracker topicoId={topicoId} provedor={provedor} jaAssistido={jaAssistido} posicaoInicial={posicaoInicial} guardarPosicao={guardarPosicao} />}
+            {topicoId && provedor && <VideoAssistidoTracker topicoId={topicoId} provedor={provedor} jaAssistido={jaAssistido} posicaoInicial={posicaoInicial} guardarPosicao={guardarPosicao} duracaoSeg={video?.duracao_seg ?? null} />}
           </div>
 
           {video?.legenda ? (

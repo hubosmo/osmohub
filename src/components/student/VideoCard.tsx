@@ -13,7 +13,7 @@ export function VideoCard({ video, visto, posicion, ordem }: { video: VideoItem;
   const escolhida = corValida(video.cor);
   const cor = escolhida ? corLegivel(escolhida) : "var(--accent)";
   // O tema costuma ter o mesmo nome do vídeo: aí a linha mostra a matéria, para não repetir
-  // Fração já vista de um vídeo que ficou pela metade (a barra fininha no pé da miniatura)
+  // Fração já vista de um vídeo que ficou pela metade (a barra fininha no pé da miniatura, na cor da marca como a do player e a do tema)
   const avance = !visto && posicion && video.duracao ? Math.min(1, posicion / video.duracao) : 0;
   const linha = video.tema === video.titulo ? video.area : video.tema;
 
@@ -39,7 +39,7 @@ export function VideoCard({ video, visto, posicion, ordem }: { video: VideoItem;
         ) : null}
         {avance > 0 && (
           <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50" role="progressbar" aria-label="Avance del video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)}>
-            <span className="block h-full" style={{ width: `${avance * 100}%`, backgroundColor: cor }} />
+            <span className="block h-full" style={{ width: `${avance * 100}%`, backgroundColor: "var(--accent)" }} />
           </span>
         )}
         {visto && (
