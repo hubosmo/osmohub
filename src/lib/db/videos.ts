@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { CAMPOS_FUNDO } from "@/lib/db/cursos";
 import { provedorDoVideo } from "@/lib/video/provedor";
 import { resolveVideoThumbnail } from "@/lib/video/thumbnail";
 
@@ -96,11 +97,23 @@ export async function getVideoDoTema(topicoId: string) {
         orderBy: { tipo: "asc" },
         select: { tipo: true, titulo: true, descricao: true, legenda: true, youtube_url: true, duracao_seg: true },
       },
-      area: { select: SELECT_AREA },
+      // Mesmos fundos das páginas do curso e da matéria: o do curso embaixo e o da matéria por cima
+      area: {
+        select: {
+          ...SELECT_AREA,
+          ...CAMPOS_FUNDO,
+          disciplina: {
+            select: {
+              ...SELECT_AREA.disciplina.select,
+              curso: { select: { ...SELECT_AREA.disciplina.select.curso.select, ...CAMPOS_FUNDO } },
+            },
+          },
+        },
+      },
     },
   });
   if (!t?.video || provedorDoVideo(t.video.youtube_url) === null) return null;
-  return { ...origem(t, t.area), id: t.id, video: t.video, extras: t.videos_extras };
+  return { ...origem(t, t.area), id: t.id, video: t.video, extras: t.videos_extras, fundoCurso: t.area.disciplina.curso, fundoArea: t.area };
 }
 
 // Temas cujo vídeo o aluno já assistiu (a mesma marca da página do tema)

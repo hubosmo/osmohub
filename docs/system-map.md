@@ -62,7 +62,7 @@
 ├── /cuestionarios                       ← atalhos «Tu último cuestionario» e «Sigue en la ruta» (CuestionariosSeguir), «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
 │   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
 ├── /videos                              ← atalho «Sigue en la ruta», filtros (UP, matéria, visto, busca) e lista agrupada por UP e matéria
-│   └── /videos/[id]                     ← página própria do player do tema (vídeo + extras), com «Ver el tema completo» e «Siguiente video»
+│   └── /videos/[id]                     ← página própria do player do tema (vídeo + extras), com «Ver el tema completo» e «Siguiente video»; usa o fundo e a cor da matéria (curso + área, como as páginas de conteúdo) e, sem fundo próprio, o do sistema
 ├── /simulaciones                        ← «muy pronto» (ainda sem simulações)
 │
 ├── /quizzes/[id]/session                ← sessão de quiz em tela cheia (route group `(quiz)`, ver ADR 0004)

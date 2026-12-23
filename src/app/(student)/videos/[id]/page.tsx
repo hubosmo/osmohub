@@ -9,6 +9,7 @@ import { getProgressoTopico } from "@/lib/db/progresso";
 import { siguienteVideo, formatarDuracao } from "@/lib/videos-ruta";
 import { TopicVideoSection } from "@/components/student/TopicVideoSection";
 import { CorDoCurso } from "@/components/student/CorDoCurso";
+import { FundoDeTela } from "@/components/student/FundoDeTela";
 import { cascata } from "@/lib/motion";
 
 interface PageProps {
@@ -40,6 +41,9 @@ export default async function VideoPage({ params }: PageProps) {
   return (
     <div className="mx-auto max-w-4xl py-4">
       <CorDoCurso cor={item.cor} nome={item.area} />
+      {/* Fundo da matéria (e do curso), como nas páginas de conteúdo; sem eles continua o fundo do sistema */}
+      <FundoDeTela fundo={item.fundoCurso} classe="fundo-curso" />
+      <FundoDeTela fundo={item.fundoArea} classe="fundo-area" />
       <Link href="/videos" className="breadcrumb-link mb-4 inline-flex items-center gap-1 text-sm">
         <ChevronLeft className="h-4 w-4" /> Videos
       </Link>
