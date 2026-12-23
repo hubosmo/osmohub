@@ -79,7 +79,6 @@ function PlayerDoVideo({ video, playerId, topicoId, jaAssistido, posicaoInicial 
               src={embedUrl}
               className="w-full h-full block"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              allowFullScreen
               title={video?.titulo ?? "Video"}
             />
             {topicoId && provedor && <VideoAssistidoTracker topicoId={topicoId} provedor={provedor} jaAssistido={jaAssistido} posicaoInicial={posicaoInicial} guardarPosicao={guardarPosicao} duracaoSeg={video?.duracao_seg ?? null} />}

@@ -41,13 +41,13 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 ### Alto
 
-**R2. Chaves expostas no chat.** As chaves da Bunny e as do Supabase da Oxígeno foram coladas na conversa. Antes do lançamento: gerar chaves novas na Bunny, rotacionar as do Supabase da Oxígeno, atualizar `.env.oxigeno.local` e a Vercel, e fazer Redeploy.
+**R2. Chaves expostas no chat. Fazer na hora de colocar a Oxígeno em produção** (decidido em 2026-12-23: hoje não há alunos reais, e as variáveis da Vercel precisam ser cadastradas nessa hora de qualquer jeito). **Não lançar com as chaves que passaram pelo chat.** As chaves da Bunny e as do Supabase da Oxígeno foram coladas na conversa; o risco é só quem tiver acesso a esse histórico (fica em texto no computador do usuário). A chave pública (`anon`) não precisa trocar; se uma senha de banco foi colada, troca junto. Passos: gerar chaves novas na Bunny, rotacionar as do Supabase da Oxígeno, atualizar `.env.oxigeno.local` e a Vercel, e fazer Redeploy.
 
 **R3. Dependências com falhas (alta).** Depois da atualização do Next restam 5 achados em produção (4 altos, 1 médio): `zod` (usamos a 3.x; a correção está na 4.6.6, uma troca de versão maior que pede migração), `source-map-js` e `semver` (via Next, dependem de uma versão nova do Next), e `deepmerge-ts` e `effect` (só no CLI do Prisma, entram na próxima atualização dele). Nenhum é crítico.
 
 ### Médio
 
-**R4. Sem cabeçalhos de segurança.** `next.config.ts` não define nenhum: falta `Content-Security-Policy`, `Strict-Transport-Security` (HSTS), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors` e `Permissions-Policy`. A CSP precisa liberar Bunny, YouTube, Vimeo, Supabase Storage e Mercado Pago; fazer em modo «só relatar» primeiro, para não quebrar vídeos.
+**R4. EM ANDAMENTO (ADR 0035, 2026-12-23): cabeçalhos de segurança.** Já ativos: HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`. A CSP está em modo «só relatar» (`Content-Security-Policy-Report-Only`): falta uma rodada de testes sem avisos no console e então passar para o modo que bloqueia. Texto original: `next.config.ts` não definia nenhum, faltava `Content-Security-Policy`, `Strict-Transport-Security` (HSTS), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors` e `Permissions-Policy`. A CSP precisa liberar Bunny, YouTube, Vimeo, Supabase Storage e Mercado Pago; fazer em modo «só relatar» primeiro, para não quebrar vídeos.
 
 **R5. HTML do conteúdo sem sanitizar.** `RichOrPlain`, `CollapsibleCaption` e `TopicVideoSection` mostram HTML com `dangerouslySetInnerHTML`. O HTML vem do editor Tiptap (só admin escreve), então o risco é baixo hoje; fica alto se uma conta de admin for invadida ou se um dia houver conteúdo importado ou escrito por alunos. Sanitizar (por exemplo com DOMPurify) antes de renderizar.
 
@@ -55,7 +55,7 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 ### Baixo
 
-**R7. `allowedOrigins` de Server Actions inclui `localhost`** em produção. Não abre brecha prática (a origem precisa bater com o host), mas deve valer só fora de produção.
+**R7. RESOLVIDO: `allowedOrigins` das Server Actions só inclui `localhost` fora de produção** (`next.config.ts`).
 
 **R8. Texto de erro.** Em várias actions `throw new Error("No autorizado")` é aceitável, mas não foi verificado se algum erro devolve mensagem interna (do Prisma ou do Supabase) ao navegador.
 
@@ -94,7 +94,7 @@ Itens que ainda não existem e que a auditoria completa tem que cobrir:
 1. ~~R1: atualizar o Next.js~~ (feito). Falta testar em produção.
 2. R2: trocar as chaves da Bunny e do Supabase da Oxígeno (passos do usuário; o código só muda se algo estiver fixo).
 3. Verificar a lista da seção 3 (pelo painel de cada serviço).
-4. R4: cabeçalhos de segurança, começando só por relatório.
+4. R4: cabeçalhos de segurança (feito; falta testar a CSP e passar para o modo que bloqueia).
 5. R5: sanitizar o HTML.
 6. R6: limite de tentativas, junto com o pagamento.
 7. Fase 12 com a seção 4 como checklist; depois, a auditoria completa.
