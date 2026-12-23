@@ -32,6 +32,8 @@ interface PageProps {
 export default async function TopicoPage({ params }: PageProps) {
   const { curso: cursoSlug, disciplina: disciplinaSlug, area: areaSlug, topico: topicoSlug } = await params;
 
+  // A sessão não depende do tema: começa já, junto com a busca do tema (o layout reaproveita a mesma chamada)
+  const userPromise = getSessionUser();
   const topico = await getTopicoPorSlug(cursoSlug, disciplinaSlug, areaSlug, topicoSlug).catch(() => null);
   if (!topico) notFound();
 
@@ -44,16 +46,22 @@ export default async function TopicoPage({ params }: PageProps) {
   const prevTopico = currentIdx > 0 ? area.topicos[currentIdx - 1] : null;
   const nextTopico = currentIdx < area.topicos.length - 1 ? area.topicos[currentIdx + 1] : null;
 
-  // Histórico do aluno nos quizzes deste tópico (última e melhor pontuação)
-  const user = await getSessionUser();
+  const user = await userPromise;
   const quizIds = (topico.quizzes ?? []).map((j) => j.quiz.id);
-  const resumoQuizzes: Record<string, ResumoTentativas> = user
-    ? await getResumoTentativas(user.id, quizIds).catch(() => ({} as Record<string, ResumoTentativas>))
-    : {};
-
-  // Progresso: artigo lido e quiz aprovado
   const semProgresso = { artigoLido: false, videoAssistido: false, videoPosicaoSeg: 0 };
-  const progresso = user ? await getProgressoTopico(user.id, topico.id).catch(() => semProgresso) : semProgresso;
+
+  // Quatro buscas independentes entre si: rodam juntas (antes, uma esperava a outra)
+  const [resumoQuizzes, progresso, modelosBrutos, thumbnailVideo] = await Promise.all([
+    // Histórico do aluno nos quizzes deste tópico (última e melhor pontuação)
+    user
+      ? getResumoTentativas(user.id, quizIds).catch(() => ({} as Record<string, ResumoTentativas>))
+      : Promise.resolve({} as Record<string, ResumoTentativas>),
+    // Progresso: artigo lido e vídeo assistido
+    user ? getProgressoTopico(user.id, topico.id).catch(() => semProgresso) : Promise.resolve(semProgresso),
+    // Atlas 3D: consulta separada; se as tabelas ainda não existem no banco, a seção simplesmente não aparece
+    getModelos3dDoTopico(topico.id).catch(() => []),
+    area.capa_url ? Promise.resolve(area.capa_url) : resolveVideoThumbnail(topico.video?.youtube_url, topico.video?.thumbnail_url),
+  ]);
   const quizzesPublicados = (topico.quizzes ?? []).map((j) => j.quiz).filter((q) => q.publicado);
   const quizAprovado = quizzesPublicados.some((q) => (resumoQuizzes[q.id]?.melhor ?? 0) >= PONTUACAO_APROVACAO);
   const partesProgresso = {
@@ -66,8 +74,7 @@ export default async function TopicoPage({ params }: PageProps) {
   };
   const statusTopico = calcularStatusTopico(partesProgresso);
 
-  // Atlas 3D: consulta separada; se as tabelas ainda não existem no banco, a seção simplesmente não aparece
-  const modelos3d: ModeloParaAluno[] = (await getModelos3dDoTopico(topico.id).catch(() => [])).flatMap((m) =>
+  const modelos3d: ModeloParaAluno[] = modelosBrutos.flatMap((m) =>
     m.arquivo_path ? [{ id: m.id, titulo: m.titulo, descricao: m.descricao, licenca: m.licenca, creditos: m.creditos, pontos: m.pontos, url: urlPublicaDoArquivo(env.NEXT_PUBLIC_SUPABASE_URL, m.arquivo_path) }] : [],
   );
 
@@ -100,7 +107,7 @@ export default async function TopicoPage({ params }: PageProps) {
         areaNome: area.nome,
         disciplinaNome: disciplina.nome,
         cursoNome: disciplina.curso.nome,
-        thumbnail: area.capa_url ?? await resolveVideoThumbnail(topico.video?.youtube_url, topico.video?.thumbnail_url),
+        thumbnail: thumbnailVideo,
         thumbnailLight: area.capa_url_light ?? null,
         totalTopicos: area.topicos.length,
       }} />

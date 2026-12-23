@@ -61,9 +61,9 @@ Cada consulta aparece no log com mais 3 comandos (`BEGIN`, `DEALLOCATE ALL`, `CO
 
 ### Médio
 
-**P3. O layout do aluno faz tudo em sequência, em toda navegação.** `getUser` (chamada ao Supabase Auth, sem usar o `getSessionUser` que tem `cache`), depois `isAdminUser` (banco), depois `getNavData` (árvore de cursos) e depois as novedades, um `await` depois do outro. Além disso o middleware faz outra chamada de `getUser`. Melhorias: usar `getSessionUser` no layout; rodar as consultas independentes com `Promise.all`; guardar a árvore de cursos em cache e invalidá-la quando o admin editar conteúdo. Cuidado: o `getUser` do middleware **deve continuar**, porque é ele que derruba as sessões encerradas (ADR 0036).
+**P3. PARCIAL em 2026-12-23: layout do aluno.** Antes, em cada navegação: `getUser` direto (sem o `cache` do `getSessionUser`), depois a checagem de admin, depois a árvore de cursos e por fim as novedades, tudo em fila (cerca de 8 idas ao banco). Agora o layout usa `getSessionUser` (a página reaproveita a mesma chamada) e roda a checagem de admin, a árvore e as novedades juntas com `Promise.all`. **Falta:** guardar a árvore de cursos em cache (`getNavData` são 3 consultas, uma por nível da relação) e invalidá-la quando o admin editar conteúdo. Antes de fazer, ler a documentação de cache do Next 16 e conferir que toda ação de admin que muda cursos, UPs, matérias ou temas invalida o cache. O `getUser` do middleware **deve continuar** (é ele que derruba as sessões encerradas, ADR 0036).
 
-**P4. A página do tema espera uma consulta por vez.** Depois de achar o tema, o resumo de tentativas, o progresso e os modelos 3D são independentes e esperam um ao outro. Juntar com `Promise.all`. Além disso, 22 a 44 consultas por requisição sugerem repetição: falta um rastreio por consulta para achar as duplicadas.
+**P4. PARCIAL em 2026-12-23: página do tema.** A sessão agora começa junto com a busca do tema, e o resumo de tentativas, o progresso, os modelos 3D e a miniatura do vídeo rodam juntos (`Promise.all`); antes cada um esperava o anterior. **Falta:** o tema em si (`getTopicoPorSlug`) e as consultas de estrutura repetidas (cursos 5x, áreas 5x, disciplinas 4x, tópicos 3x no log): carregar as relações com um só `JOIN` no Prisma (`relationLoadStrategy: "join"`), a confirmar na versão em uso. Os 7 `SELECT 1` idênticos por página não têm origem identificada (talvez só do desenvolvimento).
 
 **P5. Nenhuma atualização otimista nas ações do aluno.** O `useOptimistic` não é usado em nenhum componente do aluno. Salvar na pasta, marcar progresso e concluir esperam a resposta do servidor antes de mudar a tela. Começar pelas mais frequentes.
 
@@ -83,7 +83,7 @@ Cada consulta aparece no log com mais 3 comandos (`BEGIN`, `DEALLOCATE ALL`, `CO
 
 1. ~~**P1**: converter os fundos para WebP~~ (feito).
 2. **P2**: o login está estático (feito); falta a portada `/` estática com renovação e o `/recuperar-senha`.
-3. **P3 e P4**: layout e página do tema em paralelo, e `getSessionUser` no layout.
+3. **P3 e P4**: layout e página do tema em paralelo, e `getSessionUser` no layout (feito). Faltam o cache da árvore de cursos e o `JOIN` das relações.
 4. Rastrear as consultas repetidas da página do tema e da UP (a parte de MEDIR de P4).
 5. **P5** nas ações mais usadas.
 6. **P6** depois de medir o pacote.
