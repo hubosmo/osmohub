@@ -50,7 +50,7 @@ export function VideoCard({ video, visto, posicion, ordem }: { video: VideoItem;
       </div>
       <div className="min-w-0 p-3">
         <p className="truncate text-[11px]" style={{ color: "var(--text-muted)" }}>{linha}{video.extras > 0 ? ` · +${video.extras} extra${video.extras !== 1 ? "s" : ""}` : ""}</p>
-        <p className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug" style={{ color: "var(--text-primary)" }}>{video.titulo}</p>
+        <p className="mt-0.5 truncate text-sm font-bold leading-snug" title={video.titulo} style={{ color: "var(--text-primary)" }}>{video.titulo}</p>
       </div>
     </Link>
   );

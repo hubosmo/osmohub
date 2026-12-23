@@ -169,7 +169,7 @@ Regras de quiz: ver [ADR 0006](decisions/0006-tentativas-em-questoes-binarias.md
 ```
 src/components/layout/
   StudentLayout.tsx     → wrapper px-4 lg:px-8 py-6 para área do aluno
-  DashboardFundo.tsx    → fundo fixo das páginas /dashboard, /cursos e das seções /cuestionarios, /videos, /plan-de-estudios (Mi plan) e /mi-progreso (configurado por marca em lib/brand.ts)
+  DashboardFundo.tsx    → fundo fixo das páginas /dashboard, /cursos e das seções /cuestionarios, /videos, /simulaciones, /plan-de-estudios (Mi plan) e /mi-progreso (configurado por marca em lib/brand.ts)
   StudentHeader.tsx     → header do aluno: monta logo, barra de utilidades, navegação e gaveta mobile
   header/
     HeaderUtilityBar.tsx → barra superior desktop: tema, notificações, menu do usuário (perfil, admin, logout)
@@ -259,6 +259,7 @@ src/components/student/
   VideoCard.tsx           → card do vídeo: miniatura (ou arte da matéria), duração e marca «Visto»
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
+  LegendaDeStatus.tsx     → legenda minúscula dos círculos do TemaCard (por iniciar / en progreso / completo), ao lado do «N temas» da página da UP (DisciplinaAreas) e da da matéria (AreaTopicos)
   TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra «Ver más»: ao clicar, a descrição se abre inteira dentro do próprio card
   ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
   AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)
@@ -394,13 +395,13 @@ src/lib/db/
   progresso.ts  → getProgressoTopico (com posição do vídeo), registrarPosicaoVideo, getPosicoesDeVideo, getAtividadeDeVideo, registrarArtigoLido, registrarVideoAssistido, existeTopicoPublicado
   tentativas.ts → registrarTentativa, getResumoTentativas (última, melhor, total e data da última tentativa do aluno por quiz)
   continuar.ts  → getContinuarEstudio: último tema visto e o progresso da UP dele (card do painel)
-  meu-progresso.ts → getMeuProgresso: curso → UP → matéria com temas completos, cuestionarios aprobados e os para repasar (faixa do painel e /mi-progreso)
+  meu-progresso.ts → getMeuProgresso: curso → UP → matéria com temas completos, cuestionarios aprobados e os para repasar (faixa do painel e /mi-progreso); busca árvore, progresso e notas em uma só rodada paralela e calcula as partes dos temas em memória (montarPartes, de progresso.ts)
   cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
   videos.ts → listarVideos (com upSlug), getVideoDoTema, getVideosAssistidos (seção Videos do aluno)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
 
-`pastas.ts` (Mi plan): listarPastasDoUsuario, criarPasta, atualizarPasta, excluirPasta, idsDasPastasComTopico, definirTopicoNaPasta, definirItemConcluido, listarItensDaPasta. `progresso.ts` também tem getStatusDosTopicos e getPartesDosTopicos.
+`pastas.ts` (Mi plan): listarPastasDoUsuario, criarPasta, atualizarPasta, excluirPasta, idsDasPastasComTopico, definirTopicoNaPasta, definirItemConcluido, listarItensDaPasta. `progresso.ts` também tem getStatusDosTopicos e getPartesDosTopicos e montarPartes (a conta pura, usada também por meu-progresso.ts).
 
 No cliente: `lib/sons.ts` (sons por Web Audio) e `hooks/useSom.ts` (ligar e desligar, lembrado no aparelho).
 

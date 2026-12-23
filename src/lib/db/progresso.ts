@@ -110,8 +110,30 @@ export async function getPartesDosTopicos(usuarioId: string, topicoIds: string[]
     for (const m of melhores) melhorPorQuiz.set(m.quiz_id, m._max.pontuacao ?? 0);
   }
 
-  const lidos = new Set(progresso.filter((p) => p.artigo_lido).map((p) => p.topico_id));
-  const assistidos = new Set(progresso.filter((p) => p.video_assistido).map((p) => p.topico_id));
+  return montarPartes(
+    topicos,
+    new Set(progresso.filter((p) => p.artigo_lido).map((p) => p.topico_id)),
+    new Set(progresso.filter((p) => p.video_assistido).map((p) => p.topico_id)),
+    melhorPorQuiz,
+  );
+}
+
+// O que um tema tem de mensurável e o que o aluno já fez, calculado em memória a partir de dados já buscados
+export type TemaParaPartes = {
+  id: string;
+  video_ativo: boolean;
+  video: { youtube_url: string | null } | null;
+  artigo_ativo: boolean;
+  artigo: { id: string } | null;
+  quizzes: { quiz: { id: string; publicado: boolean } }[];
+};
+
+export function montarPartes(
+  topicos: TemaParaPartes[],
+  lidos: ReadonlySet<string>,
+  assistidos: ReadonlySet<string>,
+  melhorPorQuiz: ReadonlyMap<string, number>,
+): Record<string, PartesTopico> {
   const resultado: Record<string, PartesTopico> = {};
   for (const t of topicos) {
     const publicados = t.quizzes.map((q) => q.quiz).filter((q) => q.publicado);

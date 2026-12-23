@@ -38,7 +38,7 @@ export const getConteudoPublico = cache(() =>
                 select: {
                   video_ativo: true,
                   artigo_ativo: true,
-                  video: { select: { id: true } },
+                  video: { select: { youtube_url: true } },
                   artigo: { select: { id: true } },
                   quizzes: { where: { quiz: { publicado: true } }, select: { quiz_id: true } },
                 },

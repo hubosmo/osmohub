@@ -857,7 +857,7 @@ html[data-splash="visto"] .osmo-splash {
    border-radius do laço em MapaDoMetodo). O caminho começa no canto de cima à esquerda e gira para a direita; a distância
    100cqw pula a borda de cima (que não é desenhada), então o ponto sai do canto de cima à direita, desce, cruza e sobe */
 .mapa-volta-laco { container-type: inline-size; }
-.mapa-pulso-volta { top: 0; left: 0; margin: 0 0 0 0; translate: -0.25rem -0.25rem; offset-path: inset(1px round 0 0 calc(2.5rem - 1px) calc(2.5rem - 1px)); offset-rotate: 0deg; offset-distance: 100cqw; }
+.mapa-pulso-volta { top: 0; left: 0; margin: 0 0 0 0; offset-path: inset(1px round 0 0 calc(2.5rem - 1px) calc(2.5rem - 1px)); offset-rotate: 0deg; offset-distance: 100cqw; }
 @keyframes mapa-pulso-x { 0% { left: 0; opacity: 0; } 3% { opacity: 1; } 45% { left: 100%; opacity: 1; } 48%, 100% { left: 100%; opacity: 0; } }
 @keyframes mapa-pulso-volta { 0%, 50% { offset-distance: 100cqw; opacity: 0; } 52% { offset-distance: 100cqw; opacity: 1; } 98% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 /* Fora da tela, o pulso de luz fica pausado (PausaForaDaTela) */

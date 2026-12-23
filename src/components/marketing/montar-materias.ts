@@ -1,3 +1,4 @@
+import { provedorDoVideo } from "@/lib/video/provedor";
 import type { CursoPublico, UnidadePublica } from "@/lib/db/portada";
 
 export type UnidadeDaPortada = {
@@ -18,7 +19,8 @@ export type MateriaDaPortada = { nome: string; cor: string | null; unidades: Uni
 function contarConteudo(areas: UnidadePublica["areas"]): UnidadeDaPortada["conteudo"] {
   const temas = areas.flatMap((area) => area.topicos);
   return {
-    videos: temas.filter((t) => t.video_ativo && t.video).length,
+    // Só vale vídeo com link de um provedor que o player reconhece: o registro do vídeo existe em todo tema, mesmo sem link
+    videos: temas.filter((t) => t.video_ativo && provedorDoVideo(t.video?.youtube_url) !== null).length,
     artigos: temas.filter((t) => t.artigo_ativo && t.artigo).length,
     // O mesmo questionário pode estar em mais de um tema
     questionarios: new Set(temas.flatMap((t) => t.quizzes.map((q) => q.quiz_id))).size,

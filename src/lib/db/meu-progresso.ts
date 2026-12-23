@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import { getPartesDosTopicos } from "@/lib/db/progresso";
+import { montarPartes } from "@/lib/db/progresso";
 import { PONTUACAO_APROVACAO, calcularStatusTopico, resumoProgresso, type StatusTopico } from "@/lib/progresso";
 
 export type ProgressoMateria = { slug: string; nome: string; cor: string | null; completos: number; total: number; path: string };
@@ -23,55 +23,63 @@ const MAXIMO_REPASAR = 6;
 // Com `cursoSlug`, só calcula esse curso (o painel precisa de um só) e o devolve apenas se tiver temas mensuráveis;
 // sem ele (página «Mi progreso»), devolve todos os cursos publicados, mesmo os ainda sem temas.
 export async function getMeuProgresso(usuarioId: string, cursoSlug?: string): Promise<ProgressoCurso[]> {
-  const cursos = await prisma.curso.findMany({
-    where: { publicado: true, ...(cursoSlug ? { slug: cursoSlug } : {}) },
-    orderBy: [{ ordem: "asc" }, { nome: "asc" }],
-    select: {
-      slug: true,
-      nome: true,
-      disciplinas: {
-        where: { publicado: true },
-        orderBy: [{ ordem: "asc" }, { nome: "asc" }],
-        select: {
-          slug: true,
-          nome: true,
-          cor_destaque: true,
-          areas: {
-            where: { publicado: true },
-            orderBy: [{ ordem: "asc" }, { nome: "asc" }],
-            select: {
-              slug: true,
-              nome: true,
-              cor_destaque: true,
-              topicos: {
-                where: { publicado: true },
-                orderBy: { ordem: "asc" },
-                select: {
-                  id: true,
-                  titulo: true,
-                  quizzes: { select: { quiz: { select: { id: true, titulo: true, publicado: true } } } },
+  // Em paralelo: a árvore do curso e, só com o usuário (sem esperar pelos ids dos temas), o que ele já fez e as suas notas
+  const [cursos, progresso, melhores] = await Promise.all([
+    prisma.curso.findMany({
+      where: { publicado: true, ...(cursoSlug ? { slug: cursoSlug } : {}) },
+      orderBy: [{ ordem: "asc" }, { nome: "asc" }],
+      select: {
+        slug: true,
+        nome: true,
+        disciplinas: {
+          where: { publicado: true },
+          orderBy: [{ ordem: "asc" }, { nome: "asc" }],
+          select: {
+            slug: true,
+            nome: true,
+            cor_destaque: true,
+            areas: {
+              where: { publicado: true },
+              orderBy: [{ ordem: "asc" }, { nome: "asc" }],
+              select: {
+                slug: true,
+                nome: true,
+                cor_destaque: true,
+                topicos: {
+                  where: { publicado: true },
+                  orderBy: { ordem: "asc" },
+                  select: {
+                    id: true,
+                    titulo: true,
+                    // Também o que o tema tem de mensurável, para não buscar os mesmos temas de novo
+                    video_ativo: true,
+                    video: { select: { youtube_url: true } },
+                    artigo_ativo: true,
+                    artigo: { select: { id: true } },
+                    quizzes: { select: { quiz: { select: { id: true, titulo: true, publicado: true } } } },
+                  },
                 },
               },
             },
           },
         },
       },
-    },
-  });
-
-  const temaIds = cursos.flatMap((c) => c.disciplinas.flatMap((d) => d.areas.flatMap((a) => a.topicos.map((t) => t.id))));
-  const quizIds = [...new Set(cursos.flatMap((c) => c.disciplinas.flatMap((d) => d.areas.flatMap((a) => a.topicos.flatMap((t) => t.quizzes.filter((q) => q.quiz.publicado).map((q) => q.quiz.id))))))];
-  // Em paralelo: o que cada tema tem de mensurável e a melhor nota de cada cuestionario
-  const [partes, melhores] = await Promise.all([
-    getPartesDosTopicos(usuarioId, temaIds),
-    quizIds.length > 0
-      ? prisma.tentativaQuiz.groupBy({ by: ["quiz_id"], where: { usuario_id: usuarioId, quiz_id: { in: quizIds } }, _max: { pontuacao: true } })
-      : [],
+    }),
+    prisma.progressoTopico.findMany({ where: { usuario_id: usuarioId }, select: { topico_id: true, video_assistido: true, artigo_lido: true } }),
+    prisma.tentativaQuiz.groupBy({ by: ["quiz_id"], where: { usuario_id: usuarioId }, _max: { pontuacao: true } }),
   ]);
-  const status: Record<string, StatusTopico | null> = {};
-  for (const [id, p] of Object.entries(partes)) status[id] = calcularStatusTopico(p);
+
   const melhorPorQuiz = new Map<string, number>();
   for (const m of melhores) melhorPorQuiz.set(m.quiz_id, m._max.pontuacao ?? 0);
+  const temas = cursos.flatMap((c) => c.disciplinas.flatMap((d) => d.areas.flatMap((a) => a.topicos)));
+  const partes = montarPartes(
+    temas,
+    new Set(progresso.filter((p) => p.artigo_lido).map((p) => p.topico_id)),
+    new Set(progresso.filter((p) => p.video_assistido).map((p) => p.topico_id)),
+    melhorPorQuiz,
+  );
+  const status: Record<string, StatusTopico | null> = {};
+  for (const [id, p] of Object.entries(partes)) status[id] = calcularStatusTopico(p);
 
   return cursos.map((curso) => {
     const vistos = new Set<string>();

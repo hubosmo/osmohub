@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { CardDestaqueArea } from "./CardDestaqueArea";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { LegendaDeStatus } from "./LegendaDeStatus";
 import { TemaCard, type TemaDoCard } from "./TemaCard";
 import { AnelProgresso } from "./AnelProgresso";
 import { ProgressoUP, CheckConcluido } from "./ProgressoUP";
@@ -283,11 +284,14 @@ export function DisciplinaAreas({
           {selectedArea && (
             <>
               {(!!query || selectedArea.topicos.length > 0) && (
-                <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
-                  {query
-                    ? `${filteredTopicos.length} resultado${filteredTopicos.length !== 1 ? "s" : ""}`
-                    : `${selectedArea.topicos.length} tema${selectedArea.topicos.length !== 1 ? "s" : ""}`}
-                </p>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                    {query
+                      ? `${filteredTopicos.length} resultado${filteredTopicos.length !== 1 ? "s" : ""}`
+                      : `${selectedArea.topicos.length} tema${selectedArea.topicos.length !== 1 ? "s" : ""}`}
+                  </p>
+                  <span style={{ color: "var(--text-muted)" }}><LegendaDeStatus cor={accentColor} /></span>
+                </div>
               )}
 
               {filteredTopicos.length === 0 ? (
