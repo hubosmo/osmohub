@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import type { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
-import { fetchBunnyDuration, parseBunnyUrl } from "@/lib/video/bunny";
+import { fetchBunnyInfo, parseBunnyUrl } from "@/lib/video/bunny";
 
 function s(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
@@ -25,13 +25,16 @@ export async function upsertVideoContent(topicoId: string, formData: FormData) {
   const legenda = s(formData.get("legenda")) || null;
   const durRaw = parseInt(s(formData.get("duracao_seg")));
   let duracao_seg = isNaN(durRaw) || durRaw <= 0 ? null : durRaw;
-  // Vídeo do Bunny sem duração digitada: busca na API do Bunny
+  // Vídeo do Bunny: busca na API a capa enviada com o vídeo e, se a duração não foi digitada, a duração
   const bunny = parseBunnyUrl(youtube_url);
-  if (bunny && duracao_seg === null) duracao_seg = await fetchBunnyDuration(bunny.libraryId, bunny.videoId);
+  const info = bunny ? await fetchBunnyInfo(bunny.libraryId, bunny.videoId) : null;
+  if (info && duracao_seg === null) duracao_seg = info.duracao;
+  // Sem capa nova (outro provedor ou consulta que falhou) a que já estava gravada continua
+  const capa = info?.capa ? { thumbnail_url: info.capa } : {};
   await prisma.video.upsert({
     where: { topico_id: topicoId },
-    create: { topico_id: topicoId, titulo, youtube_url, descricao, legenda, duracao_seg },
-    update: { titulo, youtube_url, descricao, legenda, duracao_seg },
+    create: { topico_id: topicoId, titulo, youtube_url, descricao, legenda, duracao_seg, ...capa },
+    update: { titulo, youtube_url, descricao, legenda, duracao_seg, ...capa },
   });
   revalidate();
 }

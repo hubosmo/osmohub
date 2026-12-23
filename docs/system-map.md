@@ -323,7 +323,7 @@ src/lib/safe-redirect.ts        → safeInternalPath(valor, fallback): valida de
 src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item num Set sem mutar)
 src/lib/modo-leve.ts           → MODO_LEVE / emModoLeve(): celular e tablet (largura < 1024 px ou toque). A página pública usa para o átomo leve (só gira e a luz das órbitas só corre enquanto a página rola, com inércia; sem desfoque nem drop-shadow) e para o popup do núcleo sem vidro fosco; no computador o giro é contínuo. O átomo também para fora da tela e com o popup aberto. Os fundos fixos (FundoPublico, FundoDeTela, DashboardFundo) têm altura em lvh, para não pular quando a barra do navegador some ao rolar
 src/lib/video/thumbnail.ts      → resolveVideoThumbnail: miniatura de vídeo YouTube/Vimeo/Bunny (servidor)
-src/lib/video/bunny.ts          → parseBunnyUrl, bunnyThumbnailUrl, fetchBunnyDuration (duração via API do Bunny ao salvar o vídeo)
+src/lib/video/bunny.ts          → parseBunnyUrl, bunnyThumbnailUrl, fetchBunnyInfo (ao salvar o vídeo, lê na API do Bunny a duração e a capa enviada com o vídeo, que vai para `Video.thumbnail_url`), fetchBunnyDuration
 src/lib/practica.ts             → tempos do questionário e regras de «Arma tu práctica» (filtro por disciplina, UP e matérias; URL da sessão /quizzes/practica/session)
 src/components/student/QuizPlayerAmbiente.tsx → cor e fundo da matéria na tela de perguntas (imagem da área, se houver), progresso em bolhas e teclado (1–5, V, F)
 src/lib/db/materias.ts          → getMateriasDosQuizzes: área, cor e fundo de cada questionário, pelos temas vinculados
@@ -455,7 +455,7 @@ layout.admin → admin.content → [panels] → [server actions] → [lib/db]
 | `MUX_TOKEN_ID` | API Mux |
 | `MUX_TOKEN_SECRET` | API Mux |
 | `MUX_WEBHOOK_SECRET` | Verificação de webhook Mux |
-| `BUNNY_STREAM_API_KEY` | Chave da biblioteca Bunny Stream (só servidor): lê a duração do vídeo ao salvar |
+| `BUNNY_STREAM_API_KEY` | Chave da biblioteca Bunny Stream (só servidor; a de solo lectura basta): lê a duração e a capa do vídeo ao salvar |
 | `BUNNY_CDN_HOSTNAME` | Domínio de entrega da biblioteca Bunny (ex.: vz-xxxx.b-cdn.net): monta a URL da capa |
 | `NEXT_PUBLIC_BRAND` | Marca do deploy: `osmo` (padrão) ou `oxigeno` (`lib/brand.ts`, ADR 0019) |
 
