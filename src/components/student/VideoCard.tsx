@@ -23,11 +23,11 @@ export function VideoCard({ video, visto, ordem }: { video: VideoItem; visto: bo
       style={{ ...VIDRO_FOSCO, ...cascata(ordem) }}
     >
       <div className="relative aspect-video w-full overflow-hidden">
-        {video.thumbnail ? (
+        {/* A arte da matéria fica por baixo: aparece se não há miniatura ou se o provedor ainda não a gerou */}
+        <PortadaMateria materia={video.area} cor={cor} centrada />
+        {video.thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element -- miniatura externa do provedor, proporção definida pelo contêiner
           <img src={video.thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <PortadaMateria materia={video.area} cor={cor} centrada />
         )}
         <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">
           <Play className="h-9 w-9 fill-white text-white" />

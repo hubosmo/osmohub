@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { provedorDoVideo } from "@/lib/video/provedor";
+import { resolveVideoThumbnail } from "@/lib/video/thumbnail";
 
 // Seção «Videos» do aluno: o vídeo principal de cada tema publicado, sem passar pela página do tema.
 // Só entra tema com vídeo ligado e com um link de um provedor que o player reconhece.
@@ -69,17 +70,16 @@ export async function listarVideos(): Promise<VideoItem[]> {
     },
   });
 
-  return temas.flatMap((t) => {
-    if (!t.video || provedorDoVideo(t.video.youtube_url) === null) return [];
-    return [{
-      ...origem(t, t.area),
-      id: t.id,
-      titulo: t.video.titulo,
-      duracao: t.video.duracao_seg,
-      thumbnail: t.video.thumbnail_url,
-      extras: t._count.videos_extras,
-    }];
-  });
+  const validos = temas.flatMap((t) => (t.video && provedorDoVideo(t.video.youtube_url) !== null ? [{ ...t, video: t.video }] : []));
+  // A capa vem da gravada no vídeo ou do próprio link (Bunny, YouTube, Vimeo), como na página do tema
+  return Promise.all(validos.map(async (t): Promise<VideoItem> => ({
+    ...origem(t, t.area),
+    id: t.id,
+    titulo: t.video.titulo,
+    duracao: t.video.duracao_seg,
+    thumbnail: await resolveVideoThumbnail(t.video.youtube_url, t.video.thumbnail_url),
+    extras: t._count.videos_extras,
+  })));
 }
 
 // O vídeo de um tema para a página própria do player: o principal e os complementares
