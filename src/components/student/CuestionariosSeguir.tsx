@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { History, RotateCcw, Route } from "lucide-react";
 import { CapaDeCuestionario } from "@/components/student/CapaDeCuestionario";
+import { TextoTruncado } from "@/components/student/TextoTruncado";
 import { CapaReflexo } from "@/components/student/CapaReflexo";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { elegirSeguimiento } from "@/lib/cuestionarios-ruta";
@@ -42,7 +43,7 @@ export function CuestionariosSeguir({ cuestionarios, resumos }: { cuestionarios:
               <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--accent)" }}>
                 <Icone className="h-3 w-3" aria-hidden="true" /> {etiqueta}
               </span>
-              <span className="mt-1 block truncate text-sm font-bold leading-snug" title={cuestionario.titulo} style={{ color: "var(--text-primary)" }}>{cuestionario.titulo}</span>
+              <TextoTruncado texto={cuestionario.titulo} className="mt-1 text-sm font-bold leading-snug" style={{ color: "var(--text-primary)" }} />
               <span className="mt-1 block truncate text-[11px]" style={{ color: "var(--text-muted)" }}>{detalle}</span>
             </span>
           </Link>

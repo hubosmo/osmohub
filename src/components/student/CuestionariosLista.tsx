@@ -7,6 +7,7 @@ import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 import { cascata } from "@/lib/motion";
 import { PracticaArmador } from "@/components/student/PracticaArmador";
+import { LegendaDeNota } from "@/components/student/LegendaDeStatus";
 import { CapaDeCuestionario } from "@/components/student/CapaDeCuestionario";
 import { BolhaNota } from "@/components/student/QuizResultadoVisual";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
@@ -82,6 +83,8 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
           style={{ color: "var(--text-primary)" }}
         />
       </label>
+
+      <div className="entra mb-3 flex justify-end" style={cascata(4)}><LegendaDeNota meta={PONTUACAO_APROVACAO} /></div>
 
       {filtrados.length === 0 ? (
         <EstadoVazio

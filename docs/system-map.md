@@ -259,7 +259,9 @@ src/components/student/
   VideoCard.tsx           → card do vídeo: miniatura (ou arte da matéria), duração e marca «Visto»
   EstadoVazio.tsx         → telas e seções sem conteúdo ou busca sem resultado (bolhas, selo das capas e saída); é o que /simulaciones mostra enquanto não há simulações
   TemaCard.tsx            → card de tema nas mesmas duas páginas: número que vira ✓, conteúdos (e selo «Animada») e botão conforme o status
-  LegendaDeStatus.tsx     → legenda minúscula dos círculos do TemaCard (por iniciar / en progreso / completo), ao lado do «N temas» da página da UP (DisciplinaAreas) e da da matéria (AreaTopicos)
+  LegendaDeStatus.tsx     → LegendaDeStatus (círculos do TemaCard) e LegendaDeNota (bolhas de nota dos cuestionarios, em /cuestionarios): legenda minúscula dos círculos do TemaCard (por iniciar / en progreso / completo), ao lado do «N temas» da página da UP (DisciplinaAreas) e da da matéria (AreaTopicos)
+  ui/Dica.tsx            → dica no estilo do sistema (no lugar do `title` do navegador): <Dica texto="…"> envolve botões de ícone e bolinhas (PDF e guardar do tema, lupa do atlas, bolha de nota, pontos das UPs); DicaFlutuante é usada também pelo TextoTruncado
+  TextoTruncado.tsx       → título de uma linha com «…» e dica no estilo do sistema (portal no body, só quando o texto está cortado); usado nos cards de vídeo e nos atalhos «Continúa tu…»
   TemaDescricao.tsx       → descrição do card em uma linha; no PC, se cortada, mostra «Ver más»: ao clicar, a descrição se abre inteira dentro do próprio card
   ProgressoUP.tsx         → conclusão geral da UP ao lado do título (porcentagem ou «UP completada») e o ✓ verde das áreas concluídas
   AnelProgresso.tsx       → anel de temas concluídos na lista lateral (conta em `resumoProgresso`, lib/progresso.ts)

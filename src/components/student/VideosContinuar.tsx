@@ -1,6 +1,7 @@
 import { CheckCircle2, PlayCircle, Route } from "lucide-react";
 import Link from "next/link";
 import { CapaReflexo } from "@/components/student/CapaReflexo";
+import { TextoTruncado } from "@/components/student/TextoTruncado";
 import { PortadaMateria } from "@/components/student/PortadaMateria";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { formatarDuracao, siguienteVideo } from "@/lib/videos-ruta";
@@ -64,7 +65,7 @@ export function VideosContinuar({ videos, asistidos, posiciones, seguirId, ultim
                 <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--accent)" }}>
                   <Icone className="h-3 w-3" aria-hidden="true" /> {etiqueta}
                 </span>
-                <span className="mt-1 block truncate text-sm font-bold leading-snug" title={video.titulo} style={{ color: "var(--text-primary)" }}>{video.titulo}</span>
+                <TextoTruncado texto={video.titulo} className="mt-1 text-sm font-bold leading-snug" style={{ color: "var(--text-primary)" }} />
                 <span className="mt-1 block truncate text-[11px]" style={{ color: "var(--text-muted)" }}>{video.area}{video.duracao ? ` · ${formatarDuracao(video.duracao)}` : ""}</span>
               </span>
             </Link>

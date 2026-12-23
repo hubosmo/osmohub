@@ -1,3 +1,4 @@
+import { Dica } from "@/components/ui/Dica";
 import Link from "next/link";
 import { ChevronRight, ClipboardCheck } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
@@ -82,10 +83,12 @@ export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, contin
             </div>
             {continuar && (
               <div className="mt-auto pt-4">
-                <Link href={continuar.path} data-som="clique" title={continuar.titulo} className="btn-capa inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-white no-underline" style={{ backgroundColor: "var(--accent)" }}>
-                  Continuar donde lo dejaste
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                <Dica texto={continuar.titulo}>
+                  <Link href={continuar.path} data-som="clique" className="btn-capa inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-white no-underline" style={{ backgroundColor: "var(--accent)" }}>
+                    Continuar donde lo dejaste
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Dica>
               </div>
             )}
           </div>

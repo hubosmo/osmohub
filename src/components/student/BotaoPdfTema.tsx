@@ -1,5 +1,6 @@
 "use client";
 
+import { Dica } from "@/components/ui/Dica";
 import { useState } from "react";
 import { FileDown } from "lucide-react";
 import { toast } from "sonner";
@@ -27,16 +28,17 @@ export function BotaoPdfTema({ topicoId }: { topicoId: string }) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={abrir}
-        aria-label="Descargar en PDF"
-        title="Descargar en PDF"
-        className="shrink-0 mt-1 cursor-pointer transition-colors hover:opacity-80"
-        style={{ color: "var(--text-muted)" }}
-      >
-        <FileDown className="h-5 w-5" aria-hidden="true" />
-      </button>
+      <Dica texto="Descargar en PDF" className="inline-flex shrink-0">
+        <button
+          type="button"
+          onClick={abrir}
+          aria-label="Descargar en PDF"
+          className="mt-1 cursor-pointer transition-colors hover:opacity-80"
+          style={{ color: "var(--text-muted)" }}
+        >
+          <FileDown className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </Dica>
       {/* `key` reinicia a seleção (só este tema) ao trocar de tema */}
       <JanelaPdf key={topicoId} aberta={aberta} onFechar={() => setAberta(false)} arvore={arvore} topicoAtualId={topicoId} />
     </>

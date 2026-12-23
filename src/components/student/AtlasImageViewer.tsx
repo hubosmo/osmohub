@@ -1,5 +1,6 @@
 "use client";
 
+import { Dica } from "@/components/ui/Dica";
 import { useState, useLayoutEffect, useEffect, useRef } from "react";
 import { ZoomIn } from "lucide-react";
 import { preloadImage } from "@/lib/image-preload";
@@ -79,10 +80,11 @@ export function AtlasImageViewer({ src, alt }: Props) {
       />
 
       {/* Toggle lupa */}
+      <Dica texto={active ? "Desactivar lupa" : "Activar lupa"} className="absolute top-2.5 right-2.5 z-10 inline-flex">
       <button
         type="button"
         onClick={() => { setActive((v) => !v); setLens(null); }}
-        className="absolute top-2.5 right-2.5 z-10 flex items-center justify-center h-8 w-8 rounded-lg transition-all"
+        className="flex items-center justify-center h-8 w-8 rounded-lg transition-all"
         style={{
           backgroundColor: active ? "var(--accent)" : "rgba(0,0,0,0.35)",
           color: "#fff",
@@ -90,10 +92,10 @@ export function AtlasImageViewer({ src, alt }: Props) {
           boxShadow: active ? "0 0 0 2px rgba(0,166,255,0.35)" : "none",
         }}
         aria-label={active ? "Desactivar lupa" : "Activar lupa"}
-        title={active ? "Desactivar lupa" : "Activar lupa"}
       >
         <ZoomIn className="h-4 w-4" />
       </button>
+      </Dica>
 
       {/* Lupa ampliadora */}
       {active && lens && (

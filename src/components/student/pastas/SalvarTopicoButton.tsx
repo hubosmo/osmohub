@@ -1,5 +1,6 @@
 "use client";
 
+import { Dica } from "@/components/ui/Dica";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Bookmark, Check, FolderOpen, Plus } from "lucide-react";
@@ -84,14 +85,16 @@ export function SalvarTopicoButton({ topicoId, pastas, idsIniciais }: SalvarTopi
 
   return (
     <>
-      <button
-        type="button" onClick={() => setAberto(true)}
-        className="shrink-0 mt-1 cursor-pointer transition-colors hover:opacity-80"
-        aria-label={guardado ? "Cambiar las carpetas de este tema" : "Guardar en una carpeta de Mi plan"}
-        style={{ color: guardado ? "var(--accent)" : "var(--text-muted)" }}
-      >
-        <Bookmark className="h-5 w-5" fill={guardado ? "currentColor" : "none"} />
-      </button>
+      <Dica texto={guardado ? "Cambiar las carpetas de este tema" : "Guardar en una carpeta de Mi plan"} className="inline-flex shrink-0">
+        <button
+          type="button" onClick={() => setAberto(true)}
+          className="mt-1 cursor-pointer transition-colors hover:opacity-80"
+          aria-label={guardado ? "Cambiar las carpetas de este tema" : "Guardar en una carpeta de Mi plan"}
+          style={{ color: guardado ? "var(--accent)" : "var(--text-muted)" }}
+        >
+          <Bookmark className="h-5 w-5" fill={guardado ? "currentColor" : "none"} />
+        </button>
+      </Dica>
 
       <Modal open={aberto} onClose={() => setAberto(false)} label="Guardar en Mi plan">
         <div className="flex flex-col gap-4 p-6">

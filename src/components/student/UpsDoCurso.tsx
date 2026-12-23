@@ -1,5 +1,6 @@
 "use client";
 
+import { Dica } from "@/components/ui/Dica";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
@@ -76,12 +77,12 @@ export function UpsDoCurso({ ups, inicial, aquiVas }: { ups: ProgressoUp[]; inic
                   {up.materias.map((m) => {
                     const cor = corDa(m.cor);
                     return (
-                      <span
-                        key={m.slug}
-                        title={`${m.nome}: ${m.completos} de ${m.total}`}
-                        className="h-2.5 w-2.5 rounded-full border"
-                        style={{ borderColor: m.completos > 0 ? cor : "var(--text-muted)", backgroundColor: m.completos > 0 ? cor : "transparent", opacity: m.completos > 0 ? 1 : 0.6 }}
-                      />
+                      <Dica key={m.slug} texto={`${m.nome}: ${m.completos} de ${m.total}`}>
+                        <span
+                          className="h-2.5 w-2.5 rounded-full border"
+                          style={{ borderColor: m.completos > 0 ? cor : "var(--text-muted)", backgroundColor: m.completos > 0 ? cor : "transparent", opacity: m.completos > 0 ? 1 : 0.6 }}
+                        />
+                      </Dica>
                     );
                   })}
                   <span className="ml-1 text-[11px]" style={{ color: "var(--text-muted)" }}>{up.materias.length} materia{up.materias.length !== 1 ? "s" : ""}</span>

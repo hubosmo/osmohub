@@ -29,6 +29,8 @@ Montserrat (carregada em `app/layout.tsx`). Títulos 700, subtítulos 600, corpo
 
 O título de cada página do menu (Videos, Cuestionarios, Simulaciones, Mi plan) usa `TituloDePagina`: título capa onde a marca o tem, `h1` simples nas outras. Página nova do menu segue o mesmo componente.
 
+**Dicas (tooltip)**: botão de ícone ou bolinha sem texto leva `<Dica texto="…">` (`components/ui/Dica.tsx`), não o atributo `title` do navegador, que não aceita estilo. Texto de uma linha que pode ser cortado usa `TextoTruncado` (a dica só aparece quando o texto está cortado). O elemento de dentro mantém o próprio `aria-label`: a dica é só reforço visual. Fica no `body`, então não é cortada por cards com overflow oculto. No celular não há hover, então não aparece.
+
 ## 3. Raio de borda
 
 | Elemento | Classe | Observação |

@@ -1,3 +1,4 @@
+import { Dica } from "@/components/ui/Dica";
 import Link from "next/link";
 import { CheckCircle2, ChevronRight, RotateCcw } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
@@ -50,15 +51,16 @@ export function ProgresoResumen({ progreso }: { progreso: ProgressoCurso }) {
 
       {/* Directo al cuestionario de menor nota; la lista completa queda en «Mi progreso» */}
       {siguiente ? (
-        <Link
-          href={`/cuestionarios/${siguiente.quizId}`}
-          data-som="clique"
-          title={siguiente.titulo}
-          className="relative z-10 inline-flex max-w-full items-center gap-2 self-start rounded-full border border-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-white"
-        >
-          <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">Repasar: {siguiente.titulo} · {siguiente.melhor} %</span>
-        </Link>
+        <Dica texto={siguiente.titulo} className="relative z-10 inline-flex min-w-0 max-w-full self-start">
+          <Link
+            href={`/cuestionarios/${siguiente.quizId}`}
+            data-som="clique"
+            className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Repasar: {siguiente.titulo} · {siguiente.melhor} %</span>
+          </Link>
+        </Dica>
       ) : empezo && !completo ? (
         <p className="flex items-center gap-2 text-xs" style={{ color: "var(--text-secondary)" }}>
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--text-muted)" }} aria-hidden="true" />

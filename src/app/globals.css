@@ -1100,3 +1100,9 @@ html::-webkit-scrollbar-thumb:hover, .rolagem-sistema::-webkit-scrollbar-thumb:h
 @supports not selector(::-webkit-scrollbar) {
   html, .rolagem-sistema { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 }
+
+/* Dica de texto cortado (TextoTruncado): entra com um leve fade e subida */
+@media (prefers-reduced-motion: no-preference) {
+  .dica-texto { animation: dica-texto-entra 0.14s ease-out; }
+}
+@keyframes dica-texto-entra { from { opacity: 0; } }

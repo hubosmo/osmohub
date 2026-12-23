@@ -1,6 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
+import { Dica } from "@/components/ui/Dica";
 import { Button } from "@/components/ui/button";
 import { useSom } from "@/hooks/useSom";
 
@@ -12,17 +13,18 @@ export function SomToggle({ conTexto = false }: { conTexto?: boolean }) {
 
   if (conTexto) {
     return (
-      <button
-        type="button"
-        onClick={alternar}
-        aria-label={etiqueta}
-        title={etiqueta}
-        className="canto-pilula flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors hover:bg-bg-subtle"
-        style={{ color: "var(--text-secondary)" }}
-      >
-        <Icone className="h-4 w-4" />
-        Sonido
-      </button>
+      <Dica texto={etiqueta}>
+        <button
+          type="button"
+          onClick={alternar}
+          aria-label={etiqueta}
+          className="canto-pilula flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors hover:bg-bg-subtle"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          <Icone className="h-4 w-4" />
+          Sonido
+        </button>
+      </Dica>
     );
   }
 

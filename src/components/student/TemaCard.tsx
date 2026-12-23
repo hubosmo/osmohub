@@ -1,3 +1,4 @@
+import { Dica } from "@/components/ui/Dica";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, Clock, FileText, PlayCircle, Sparkles } from "lucide-react";
@@ -60,9 +61,9 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
       className="entra group relative hover:z-20 flex items-center gap-3 sm:gap-4 px-4 py-3.5 rounded-xl border border-[var(--border)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 no-underline"
       style={{ ...VIDRO_FOSCO, ...cascata(ordem), "--tema-cor": accentColor } as CSSProperties}
     >
+      <Dica texto={rotulo} className="inline-flex shrink-0">
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold tabular-nums ${completo ? "selo-salta" : ""}`}
-        title={rotulo}
         style={{
           borderColor: status === "em-progresso" || completo ? accentColor : "var(--border)",
           backgroundColor: completo ? accentColor : "transparent",
@@ -72,6 +73,7 @@ export function TemaCard({ tema, numero, href, status, accentColor, isMobile, or
         {completo ? <Check className="h-4 w-4" aria-hidden="true" /> : numero}
         {rotulo && <span className="sr-only">{rotulo}</span>}
       </span>
+      </Dica>
 
       <div className="min-w-0 flex-1">
         <span className="block truncate font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--tema-cor)] transition-colors">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Dica } from "@/components/ui/Dica";
 import { useEffect, useState } from "react";
 
 // Peças visuais da tela de resultado do questionário: medidor em forma de bolha de O₂ e bolhas de comemoração.
@@ -91,11 +92,13 @@ export function BolhaNota({ pct, aprovado }: { pct: number | null; aprovado: boo
   const cor = pct === null ? "var(--border)" : aprovado ? "var(--success)" : "var(--error)";
   const liquido = `color-mix(in srgb, ${cor} 32%, transparent)`;
 
+  const rotulo = pct === null ? "Pendiente" : `Mejor: ${pct} %`;
+
   return (
+    <Dica texto={rotulo} className="inline-flex shrink-0">
     <span
       role="img"
       aria-label={pct === null ? "Pendiente" : `Mejor: ${pct} %`}
-      title={pct === null ? "Pendiente" : `Mejor: ${pct} %`}
       className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 ${pct === null ? "border-dashed" : ""}`}
       style={{ borderColor: cor }}
     >
@@ -111,5 +114,6 @@ export function BolhaNota({ pct, aprovado }: { pct: number | null; aprovado: boo
         {pct === null ? "–" : `${pct}%`}
       </span>
     </span>
+    </Dica>
   );
 }

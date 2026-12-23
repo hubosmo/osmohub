@@ -1,5 +1,6 @@
 "use client";
 
+import { Dica } from "@/components/ui/Dica";
 import Link from "next/link";
 import { ArrowLeft, BookMarked, Box, HelpCircle, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
@@ -36,40 +37,42 @@ export function AdminSidebar() {
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2 pt-4">
         {ADMIN_NAV.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            title={recogido ? label : undefined}
-            aria-label={label}
-            className={`${itemClase} text-text-secondary hover:bg-bg-elevated hover:text-text-primary`}
-          >
-            <Icon className="h-5 w-5 shrink-0" />
-            {!recogido && label}
-          </Link>
+          <Dica key={href} texto={recogido ? label : undefined} lado="direita" className="block">
+            <Link
+              href={href}
+              aria-label={label}
+              className={`${itemClase} text-text-secondary hover:bg-bg-elevated hover:text-text-primary`}
+            >
+              <Icon className="h-5 w-5 shrink-0" />
+              {!recogido && label}
+            </Link>
+          </Dica>
         ))}
       </nav>
 
       <div className="flex flex-col gap-1 border-t border-border p-2">
-        <Link
-          href="/dashboard"
-          title={recogido ? "Volver a la plataforma" : undefined}
-          aria-label="Volver a la plataforma"
-          className={`${itemClase} text-muted-foreground hover:bg-accent/40 hover:text-foreground`}
-        >
-          <ArrowLeft className="h-5 w-5 shrink-0" />
-          {!recogido && "Volver a la plataforma"}
-        </Link>
-        <button
-          type="button"
-          onClick={() => guardar(recogido ? "expandido" : "recogido")}
-          title={recogido ? "Expandir menú" : undefined}
-          aria-label={recogido ? "Expandir menú" : "Recoger menú"}
-          aria-expanded={!recogido}
-          className={`${itemClase} text-text-muted hover:bg-bg-elevated hover:text-text-primary`}
-        >
-          {recogido ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}
-          {!recogido && "Recoger menú"}
-        </button>
+        <Dica texto={recogido ? "Volver a la plataforma" : undefined} lado="direita" className="block">
+          <Link
+            href="/dashboard"
+            aria-label="Volver a la plataforma"
+            className={`${itemClase} text-muted-foreground hover:bg-accent/40 hover:text-foreground`}
+          >
+            <ArrowLeft className="h-5 w-5 shrink-0" />
+            {!recogido && "Volver a la plataforma"}
+          </Link>
+        </Dica>
+        <Dica texto={recogido ? "Expandir menú" : undefined} lado="direita" className="block">
+          <button
+            type="button"
+            onClick={() => guardar(recogido ? "expandido" : "recogido")}
+            aria-label={recogido ? "Expandir menú" : "Recoger menú"}
+            aria-expanded={!recogido}
+            className={`${itemClase} text-text-muted hover:bg-bg-elevated hover:text-text-primary`}
+          >
+            {recogido ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}
+            {!recogido && "Recoger menú"}
+          </button>
+        </Dica>
       </div>
     </aside>
   );
