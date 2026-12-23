@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 
 export function getNavData() {
   return prisma.curso.findMany({
+    relationLoadStrategy: "join", // uma consulta para os 3 níveis (docs/performance.md, P3)
     where: { publicado: true },
     orderBy: { ordem: "asc" },
     select: {

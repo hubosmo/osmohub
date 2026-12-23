@@ -8,6 +8,8 @@ export async function getTopicoPorSlug(
   topicoSlug: string
 ) {
   const topico = await prisma.topico.findFirst({
+    // Uma consulta com JOIN em vez de uma por relação (eram 18 idas ao banco, agora 4): docs/performance.md, P4
+    relationLoadStrategy: "join",
     where: {
       slug: topicoSlug,
       area: {
