@@ -4,6 +4,7 @@ import { CollapsibleCaption } from "./CollapsibleCaption";
 import { rotuloDoVideoExtra } from "@/lib/video/tipos-extra";
 import { VideoAssistidoTracker } from "./VideoAssistidoTracker";
 import { provedorDoVideo } from "@/lib/video/provedor";
+import { sanitizarHtml } from "@/lib/sanitizar-html";
 import { EstadoVazio } from "@/components/student/EstadoVazio";
 
 type VideoProps = {
@@ -68,7 +69,7 @@ function PlayerDoVideo({ video, playerId, topicoId, jaAssistido, posicaoInicial 
         <div
           className="rich-content text-base"
           style={{ color: "var(--text-secondary)" }}
-          dangerouslySetInnerHTML={{ __html: video.descricao }}
+          dangerouslySetInnerHTML={{ __html: sanitizarHtml(video.descricao) }}
         />
       )}
 

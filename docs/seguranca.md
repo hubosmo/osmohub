@@ -49,7 +49,7 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 **R4. EM ANDAMENTO (ADR 0035, 2026-12-23): cabeçalhos de segurança.** Já ativos: HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`. A CSP está em modo «só relatar» (`Content-Security-Policy-Report-Only`): falta uma rodada de testes sem avisos no console e então passar para o modo que bloqueia. Texto original: `next.config.ts` não definia nenhum, faltava `Content-Security-Policy`, `Strict-Transport-Security` (HSTS), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors` e `Permissions-Policy`. A CSP precisa liberar Bunny, YouTube, Vimeo, Supabase Storage e Mercado Pago; fazer em modo «só relatar» primeiro, para não quebrar vídeos.
 
-**R5. HTML do conteúdo sem sanitizar.** `RichOrPlain`, `CollapsibleCaption` e `TopicVideoSection` mostram HTML com `dangerouslySetInnerHTML`. O HTML vem do editor Tiptap (só admin escreve), então o risco é baixo hoje; fica alto se uma conta de admin for invadida ou se um dia houver conteúdo importado ou escrito por alunos. Sanitizar (por exemplo com DOMPurify) antes de renderizar.
+**R5. RESOLVIDO em 2026-12-23: HTML do conteúdo sanitizado.** `lib/sanitizar-html.ts` (pacote `xss`, sem DOM, roda no servidor e no navegador) filtra o HTML de `RichOrPlain`, `CollapsibleCaption` e `TopicVideoSection` antes de `dangerouslySetInnerHTML`. Lista fechada, escolhida a partir do que existe nos dois bancos (p, strong, em, u, ul, ol, li, h3, h4, a com href): parágrafos, títulos, negrito, itálico, sublinhado, marca-texto, listas, citação, código e links (sempre com `target="_blank"` e `rel="noopener noreferrer"`, só http/https/mailto/relativo). Sai tudo o mais: `<script>`, `<iframe>`, `<img>`, `style`, `on…=`, `javascript:`. Também protege o texto antigo sem HTML que era embrulhado em `<p>` sem escapar. O artigo (ArtigoRenderer) já passa pelo esquema do Tiptap e não usa HTML cru. Novo tag do editor? Incluir em `TAGS_PERMITIDAS`.
 
 **R6. Limite de tentativas só o do Supabase.** Cadastro e recuperação de senha tratam o erro 429 do Supabase, mas o sistema não tem limite próprio (login, busca, quiz). O limite do Supabase Auth protege o login; as actions públicas e a busca não têm proteção. Avaliar um limite por IP/usuário (por exemplo com Upstash) quando houver pagamento.
 
@@ -95,6 +95,6 @@ Itens que ainda não existem e que a auditoria completa tem que cobrir:
 2. R2: trocar as chaves da Bunny e do Supabase da Oxígeno (passos do usuário; o código só muda se algo estiver fixo).
 3. Verificar a lista da seção 3 (pelo painel de cada serviço).
 4. R4: cabeçalhos de segurança (feito; falta testar a CSP e passar para o modo que bloqueia).
-5. R5: sanitizar o HTML.
+5. ~~R5: sanitizar o HTML~~ (feito).
 6. R6: limite de tentativas, junto com o pagamento.
 7. Fase 12 com a seção 4 como checklist; depois, a auditoria completa.

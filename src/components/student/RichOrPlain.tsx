@@ -1,3 +1,5 @@
+import { sanitizarHtml } from "@/lib/sanitizar-html";
+
 export function RichOrPlain({ text, className = "", color }: { text: string; className?: string; color?: string }) {
   const isHtml = text.trimStart().startsWith("<");
   if (isHtml) {
@@ -5,7 +7,7 @@ export function RichOrPlain({ text, className = "", color }: { text: string; cla
       <div
         className={`rich-content ${className}`}
         style={color ? { color } : undefined}
-        dangerouslySetInnerHTML={{ __html: text }}
+        dangerouslySetInnerHTML={{ __html: sanitizarHtml(text) }}
       />
     );
   }

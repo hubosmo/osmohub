@@ -328,6 +328,7 @@ src/lib/video/provedor.ts      → provedorDoVideo (youtube | vimeo | bunny | nu
 src/lib/quiz-scoring.ts        → avaliarTentativa: pontuação a partir do gabarito (função pura)
 src/lib/auth/session.ts         → getSessionUser: usuário da sessão, com cache por requisição
 src/lib/safe-redirect.ts        → safeInternalPath(valor, fallback): valida destino de redirect
+src/lib/sanitizar-html.ts       → sanitizarHtml(html): lista fechada de tags/atributos (pacote xss, sem DOM); passa por aqui todo `dangerouslySetInnerHTML` com HTML do banco (RichOrPlain, CollapsibleCaption, TopicVideoSection)
 src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item num Set sem mutar)
 src/lib/modo-leve.ts           → MODO_LEVE / emModoLeve(): celular e tablet (largura < 1024 px ou toque). A página pública usa para o átomo leve (só gira e a luz das órbitas só corre enquanto a página rola, com inércia; sem desfoque nem drop-shadow) e para o popup do núcleo sem vidro fosco; no computador o giro é contínuo. O átomo também para fora da tela e com o popup aberto. Os fundos fixos (FundoPublico, FundoDeTela, DashboardFundo) têm altura em lvh, para não pular quando a barra do navegador some ao rolar
 src/lib/video/thumbnail.ts      → resolveVideoThumbnail: miniatura de vídeo YouTube/Vimeo/Bunny (servidor)

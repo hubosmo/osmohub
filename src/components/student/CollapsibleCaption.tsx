@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { sanitizarHtml } from "@/lib/sanitizar-html";
 
 type Props = {
   // Conteúdo expandido: HTML (legendas do editor) ou elementos React (ex.: pontos do modelo 3D).
@@ -77,7 +78,7 @@ export function CollapsibleCaption({ html = "", children, title: titleProp, meta
         <div
           className="rich-content px-5 pb-4 text-xs leading-relaxed border-t"
           style={{ color: "var(--text-secondary)", borderColor: "var(--border)" }}
-          dangerouslySetInnerHTML={{ __html: bodyHtml }}
+          dangerouslySetInnerHTML={{ __html: sanitizarHtml(bodyHtml) }}
         />
       ))}
     </div>
