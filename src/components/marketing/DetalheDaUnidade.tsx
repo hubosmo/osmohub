@@ -66,7 +66,7 @@ export function DetalheDaUnidade({ escolhida, cor, aberto, onFechar }: { escolhi
 
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 pt-10 md:pb-5 md:pt-9 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
             {unidade.publicado ? (
-              <ResumoDaUnidade unidade={unidade} capa={capaNoCelular} />
+              <ResumoDaUnidade unidade={unidade} capa={capaNoCelular} compacto={celular} />
             ) : (
               <div className="flex items-center gap-3">
                 {capaNoCelular && <div className="shrink-0">{capaNoCelular}</div>}

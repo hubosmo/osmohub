@@ -65,8 +65,8 @@ export function PassosDoMetodo({ passos, titulo }: { passos: PassoDoMetodo[]; ti
         <ol className="flex w-full max-w-xs justify-between">
           {passos.map((passo, i) => (
             <li key={passo.id}>
-              <button type="button" onClick={() => escolher(i)} aria-label={passo.acao} aria-current={i === ativo ? "step" : undefined} className="block cursor-pointer rounded-full p-1.5 transition-[opacity,scale]" style={{ opacity: i === ativo ? 1 : 0.5, scale: i === ativo ? "1.12" : "1" }}>
-                <EsferaBolha icone={ICONES[passo.id]} />
+              <button type="button" onClick={() => escolher(i)} aria-label={passo.acao} aria-current={i === ativo ? "step" : undefined} className="block cursor-pointer rounded-full p-1.5 transition-[scale]" style={{ scale: i === ativo ? "1.12" : "1" }}>
+                <EsferaBolha icone={ICONES[passo.id]} estado={i === ativo ? "destaque" : "apagada"} />
               </button>
             </li>
           ))}

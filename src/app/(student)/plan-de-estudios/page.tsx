@@ -31,7 +31,8 @@ export default async function PlanDeEstudiosPage() {
         <EstadoVazio compacto selo={["tu", "plan"]} icone={FolderOpen} texto="Aún no tienes carpetas. Crea la primera." />
       )}
 
-      <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
+      {/* Celular: 2 por fileira (cards altos como os cursos); a partir de sm, quantos couberem em 240 px */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 sm:[grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
         {raiz.map((p, i) => (
           <PastaCard
             key={p.id} ordem={i} variante="alta" href={`/plan-de-estudios/${p.id}`}

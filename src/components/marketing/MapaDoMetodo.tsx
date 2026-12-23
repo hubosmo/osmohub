@@ -21,9 +21,9 @@ export function MapaDoMetodo({ passos, unidad, volta, titulo }: { passos: PassoD
 
       <PausaForaDaTela className="relative hidden md:block">
         {/* Linha do caminho, pelo centro das bolhas */}
-        <span aria-hidden="true" className="mapa-linha-x absolute left-[12.5%] right-[12.5%] top-[calc(12.5rem-1px)] h-0.5 rounded-full" style={{ background: "linear-gradient(to right, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent))" }} />
+        <span aria-hidden="true" className="mapa-linha-x absolute left-[12.5%] right-[12.5%] top-[calc(13.25rem-1px)] h-0.5 rounded-full" style={{ background: "linear-gradient(to right, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent))" }} />
         {/* Pulso de luz: corre pela linha e, depois, pela volta */}
-        <span aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-[calc(12.5rem-1px)] h-0.5"><span className="mapa-pulso mapa-pulso-x" /></span>
+        <span aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-[calc(13.25rem-1px)] h-0.5"><span className="mapa-pulso mapa-pulso-x" /></span>
 
         <ol className="relative grid grid-cols-4">
           {passos.map((passo, i) => (

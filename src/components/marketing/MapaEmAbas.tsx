@@ -59,8 +59,8 @@ export function MapaEmAbas({ passos, unidad, volta }: { passos: PassoDoMetodo[];
         <ol className="relative grid grid-cols-4">
           {passos.map((passo, i) => (
             <li key={passo.id} className="flex justify-center">
-              <button type="button" onClick={() => escolher(i)} aria-label={passo.acao} aria-current={i === ativo ? "step" : undefined} className="block cursor-pointer rounded-full p-1.5 transition-[opacity,scale]" style={{ opacity: i === ativo ? 1 : 0.55, scale: i === ativo ? "1.12" : "1" }}>
-                <EsferaBolha icone={ICONES_DOS_PASSOS[passo.id]} />
+              <button type="button" onClick={() => escolher(i)} aria-label={passo.acao} aria-current={i === ativo ? "step" : undefined} className="block cursor-pointer rounded-full p-1.5 transition-[scale]" style={{ scale: i === ativo ? "1.12" : "1" }}>
+                <EsferaBolha icone={ICONES_DOS_PASSOS[passo.id]} estado={i === ativo ? "destaque" : "apagada"} />
               </button>
             </li>
           ))}
