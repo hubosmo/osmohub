@@ -1,5 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { DuracaoInput } from "@/components/admin/DuracaoInput";
+import { AdminSaveForm } from "@/components/admin/AdminSaveForm";
+import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { MiniEditor } from "@/components/editor/MiniEditor";
 import { salvarVideoExtra, removerVideoExtra } from "@/lib/actions/content-video-extra";
 import { TIPOS_VIDEO_EXTRA, rotuloDoVideoExtra, type TipoVideoExtra } from "@/lib/video/tipos-extra";
@@ -18,8 +20,9 @@ const CAMPO = { backgroundColor: "var(--bg-base)", border: "1px solid var(--bord
 
 function FormVideo({ topicoId, extra, tiposLivres }: { topicoId: string; extra?: VideoExtraAdmin; tiposLivres: TipoVideoExtra[] }) {
   const guardar = salvarVideoExtra.bind(null, topicoId);
+  const formId = `form-video-extra-${topicoId}-${extra?.tipo ?? "novo"}`;
   return (
-    <form action={guardar} className="flex flex-col gap-3">
+    <AdminSaveForm id={formId} action={guardar} successMessage="¡Video guardado!" className="flex flex-col gap-3">
       {extra ? (
         <input type="hidden" name="tipo" value={extra.tipo} />
       ) : (
@@ -36,7 +39,7 @@ function FormVideo({ topicoId, extra, tiposLivres }: { topicoId: string; extra?:
           <input name="titulo" defaultValue={extra?.titulo ?? ""} placeholder="ej. ¿Cómo el cuerpo regula su equilibrio interno?"
             className="w-full h-9 px-3 rounded-lg text-sm outline-none" style={CAMPO} />
         </div>
-        <DuracaoInput defaultSecs={extra?.duracao_seg ?? null} />
+        <DuracaoInput key={extra?.duracao_seg ?? "vazio"} defaultSecs={extra?.duracao_seg ?? null} />
       </div>
       <div>
         <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>URL del video (YouTube, Vimeo o Bunny)</label>
@@ -52,11 +55,9 @@ function FormVideo({ topicoId, extra, tiposLivres }: { topicoId: string; extra?:
         <MiniEditor name="legenda" defaultValue={extra?.legenda} placeholder="Opcional" minRows={3} />
       </div>
       <div className="flex justify-end">
-        <button type="submit" className="px-5 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: "var(--accent)" }}>
-          {extra ? "Actualizar" : "Agregar"} {extra ? rotuloDoVideoExtra(extra.tipo).toLowerCase() : "video"}
-        </button>
+        <AdminSaveButton formId={formId} label={`${extra ? "Actualizar" : "Agregar"} ${extra ? rotuloDoVideoExtra(extra.tipo).toLowerCase() : "video"}`} />
       </div>
-    </form>
+    </AdminSaveForm>
   );
 }
 

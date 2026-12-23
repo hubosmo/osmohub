@@ -161,7 +161,8 @@ export function TopicoPanel({ data }: { data: TopicoData }) {
                   className="w-full h-9 px-3 rounded-lg text-sm outline-none"
                   style={{ backgroundColor: "var(--bg-base)", border: "1px solid var(--border)", color: "var(--text-primary)" }} />
               </div>
-              <DuracaoInput defaultSecs={data.video?.duracao_seg ?? null} />
+              {/* key: o campo guarda o valor ao abrir; remonta quando a duração salva (ex.: buscada no Bunny) muda */}
+              <DuracaoInput key={data.video?.duracao_seg ?? "vazio"} defaultSecs={data.video?.duracao_seg ?? null} />
             </div>
             <div>
               <label className="text-xs font-medium block mb-1" style={{ color: "var(--text-muted)" }}>URL del video (YouTube, Vimeo o Bunny)</label>
