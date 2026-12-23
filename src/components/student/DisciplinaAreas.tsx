@@ -167,10 +167,9 @@ export function DisciplinaAreas({
                 key={area.id}
                 type="button"
                 onClick={() => { setSelectedAreaId(area.id); setSearch(""); }}
-                className="canto-pilula entra relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
+                className={`canto-pilula entra relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full ${active ? "" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"}`}
                 style={{
-                  backgroundColor: active ? `color-mix(in srgb, ${accentColor} 12%, var(--bg-elevated))` : "transparent",
-                  color: active ? accentColor : "var(--text-secondary)",
+                  ...(active ? { backgroundColor: `color-mix(in srgb, ${accentColor} 12%, var(--bg-elevated))`, color: accentColor } : {}),
                   fontWeight: active ? 600 : 400,
                   ...cascata(i + 1),
                 }}

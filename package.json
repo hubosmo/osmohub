@@ -2,6 +2,9 @@
   "name": "osmo",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=\"--max-http-header-size=80000\" next dev",
     "dev:oxigeno": "node scripts/dev-marca.mjs oxigeno",

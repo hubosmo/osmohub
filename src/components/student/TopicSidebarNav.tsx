@@ -99,9 +99,9 @@ export function TopicSidebarNav({ sections }: Props) {
           type="button"
           onClick={() => scrollTo(s.id)}
           aria-current={isActive(s.id)}
-          className="canto-pilula relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
+          className={`canto-pilula relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full ${isActive(s.id) ? "" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"}`}
           style={{
-            color: isActive(s.id) ? "var(--accent)" : "var(--text-secondary)",
+            ...(isActive(s.id) ? { color: "var(--accent)" } : {}),
             fontWeight: isActive(s.id) ? 600 : 400,
           }}
         >
@@ -121,9 +121,9 @@ export function TopicSidebarNav({ sections }: Props) {
         type="button"
         onClick={() => scrollTo("continua")}
         aria-current={isActive("continua")}
-        className="canto-pilula relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full"
+        className={`canto-pilula relative flex items-center gap-2 text-sm py-2 px-2 rounded-md transition-colors text-left w-full ${isActive("continua") ? "" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"}`}
         style={{
-          color: isActive("continua") ? "var(--accent)" : "var(--text-secondary)",
+          ...(isActive("continua") ? { color: "var(--accent)" } : {}),
           fontWeight: isActive("continua") ? 600 : 400,
         }}
       >

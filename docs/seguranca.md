@@ -59,6 +59,8 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 **R8. Texto de erro.** Em várias actions `throw new Error("No autorizado")` é aceitável, mas não foi verificado se algum erro devolve mensagem interna (do Prisma ou do Supabase) ao navegador.
 
+**R9. Versão do Node.** Fixada em `24.x` (`engines` no `package.json`; a Vercel usa esse campo para escolher o runtime). Motivo: a CVE-2026-143945 (falha de memória no `JSON.parse` do V8, nota 9,8, pode derrubar o servidor ou executar código) atinge só o **Node 26.0.0 a 26.15.0** e o Node 27 alpha; o 20, 22 e 24 não são afetados. Não subir para o 26 antes da 26.15.1. A CVE-2026-21717 (negação de serviço por colisão de chaves) atinge o 20 a 25; as correções de versão menor a Vercel aplica sozinha. Conferir em Vercel, Settings, General, Node.js Version, que o valor é 24.x (o campo `engines` tem prioridade quando presente). Ao usar `JSON.parse` em entradas de fora (webhook de pagamento, Fase 12), manter o limite de tamanho do corpo.
+
 ---
 
 ## 3. A verificar (não dá para confirmar pelo código)
