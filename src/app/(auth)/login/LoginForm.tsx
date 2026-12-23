@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, Lock } from "lucide-react";
 import { LoadingButton } from "@/components/ui/LoadingButton";
@@ -11,7 +11,13 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthGoogleOption } from "@/components/auth/AuthGoogleOption";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
 
-export function LoginForm({ sesionCerrada = false, enlaceFallido = false }: { sesionCerrada?: boolean; enlaceFallido?: boolean }) {
+// Os avisos vêm na URL (lidos no navegador, para a página continuar estática e rápida):
+// `?motivo=sesion-cerrada` do middleware, quando outro login encerrou a sessão (ADR 0036), e
+// `?error=auth_callback_failed` do /auth/callback, quando o link do e-mail não abriu a sessão
+export function LoginForm() {
+  const params = useSearchParams();
+  const sesionCerrada = params.get("motivo") === "sesion-cerrada";
+  const enlaceFallido = params.get("error") === "auth_callback_failed";
   const { textMain, textSub } = useAuthTheme();
   const router = useRouter();
   const [rememberMe, setRememberMe] = useState(false);

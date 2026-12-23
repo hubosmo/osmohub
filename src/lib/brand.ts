@@ -145,6 +145,8 @@ export interface Marca {
     situacaoProblema: boolean;
     // Nome da disciplina escrito como nas capas da marca (components/student/TituloCapa)
     tituloCapa: boolean;
+    // Capa das pastas de «Mi plan» (escuro e claro). Nulo: a capa é desenhada em código (CapaPastaGerada), sem imagem
+    capaMiPlan: { escuro: string; claro: string } | null;
   };
 }
 
@@ -168,10 +170,10 @@ const MARCAS: Record<MarcaId, Marca> = {
       fundoClaroMobile: null,
     },
     login: {
-      fundoEscuro: "/login-escuro.png",
-      fundoEscuroMobile: "/login-escuro-mobile.png",
-      fundoClaro: "/login-claro.png",
-      fundoClaroMobile: "/login-claro-mobile.png",
+      fundoEscuro: "/login-escuro.webp",
+      fundoEscuroMobile: "/login-escuro-mobile.webp",
+      fundoClaro: "/login-claro.webp",
+      fundoClaroMobile: "/login-claro-mobile.webp",
       rodape: "Aprender · Explorar · Evolucionar",
       decoracao: "orbital",
       veuTelaInteira: false,
@@ -195,7 +197,12 @@ const MARCAS: Record<MarcaId, Marca> = {
       chamadaFinal: null,
       segredo: null,
     },
-    recursos: { corPorCurso: false, situacaoProblema: false, tituloCapa: false },
+    recursos: {
+      corPorCurso: false,
+      situacaoProblema: false,
+      tituloCapa: false,
+      capaMiPlan: { escuro: "/capa-mi-plan-escuro.webp", claro: "/capa-mi-plan-claro.webp" },
+    },
   },
   oxigeno: {
     id: "oxigeno",
@@ -346,7 +353,7 @@ const MARCAS: Record<MarcaId, Marca> = {
         aviso: "Curso independiente. No es un sitio oficial de la UNR.",
       },
     },
-    recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true },
+    recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true, capaMiPlan: null },
   },
 };
 

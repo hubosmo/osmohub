@@ -71,6 +71,9 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 | Flags dos cookies de sessão (`httpOnly`, `secure`, `sameSite`) | Navegador, DevTools, Application, Cookies, em produção |
 | Backups automáticos de cada banco | Supabase: backup diário só existe nos planos pagos (Pro); ver o plano de cada projeto |
 | Monitoramento e alertas de erro | Não há (nenhuma ferramenta configurada). Avaliar Sentry ou os logs da Vercel |
+| **2FA** na conta da Vercel (e no Supabase, na Bunny, no GitHub e no e-mail principal): quem entra na conta controla o site, as variáveis e as chaves | Cada serviço, em Account / Security |
+| **Plano da Vercel no lançamento:** o Hobby é só para uso pessoal e não comercial (termos da Vercel); para cobrar alunos usar o Pro. Conferir os termos atuais e os limites (tempo das funções, banda) | Vercel, Pricing e termos |
+| Região das funções: conferida em 2026-12-23, `iad1` (Hobby permite 1 região), igual à do banco da Oxígeno (`us-east-1`) | Vercel, Settings, Functions |
 | Validade do link de nova senha (padrão 1 h, uso único), tempo máximo de sessão e expiração por inatividade (podem exigir plano pago) | Supabase, Authentication, Email / Sessions |
 | Política de senha, confirmação de e-mail e CAPTCHA no cadastro | Supabase, Authentication |
 | Proteção dos vídeos da Bunny (token de URL, DRM MediaCage, restrição de domínio) | Bunny, biblioteca de cada marca. DRM planejado depois do teste |

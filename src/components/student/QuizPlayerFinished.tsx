@@ -69,7 +69,7 @@ export function QuizFinishedPhase({ titulo, termos, pct, correctCount, wrongCoun
       {/* Imagem de fundo: no celular fica maior que a tela para ainda aparecer atrás do card menor */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/Burbujas%20anat%C3%B3micas%20llenas%20de%20ternura.png"
+        src="/Burbujas%20anat%C3%B3micas%20llenas%20de%20ternura.webp"
         alt=""
         aria-hidden="true"
         className="absolute pointer-events-none select-none"

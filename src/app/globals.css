@@ -1106,3 +1106,13 @@ html::-webkit-scrollbar-thumb:hover, .rolagem-sistema::-webkit-scrollbar-thumb:h
   .dica-texto { animation: dica-texto-entra 0.14s ease-out; }
 }
 @keyframes dica-texto-entra { from { opacity: 0; } }
+
+/* Capa das pastas de «Mi plan» (CapaPastaGerada): as órbitas giram um pouco quando o card recebe o mouse */
+@media (prefers-reduced-motion: no-preference) {
+  .orbitas-capa {
+    transform-box: view-box;
+    transform-origin: 50px 52px;
+    transition: transform 1.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .group:hover .orbitas-capa { transform: rotate(32deg); }
+}

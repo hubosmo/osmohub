@@ -1,0 +1,92 @@
+# Performance
+
+Base de performance da Osmo e da Oxígeno (mesmo código, dois deploys). Registra o que já está bom, o que foi medido, os achados por impacto e a ordem para tratar. Atualizar a cada rodada de medição.
+
+Última auditoria: 2026-12-23 (só leitura: log do servidor de desenvolvimento, cabeçalhos e tempos do site publicado, código e tamanho dos arquivos). **Nenhuma mudança de código foi feita.**
+
+Legenda: **OK** confirmado · **ACHADO** a corrigir · **MEDIR** falta dado.
+
+---
+
+## 1. Como foi medido (e o limite disso)
+
+- **Produção:** `curl` contra `www.oxigenocurso.com`, a partir do Brasil (inclui a viagem até a borda de São Paulo e dali até Washington).
+- **Desenvolvimento:** o log do servidor local (`prisma:query` e tempo por requisição). **Não representa a produção**: de um computador no Brasil até o banco em `us-east-1`, cada consulta custa cerca de **0,9 s** (`select 1` medido: 880 ms). Em produção, a função e o banco estão na mesma região, e a consulta custa alguns milissegundos.
+- Por isso as páginas de 7 a 12 s no desenvolvimento são, em boa parte, distância. O que vale tirar dali é o **número de consultas** e a **sequência** delas, não o tempo.
+
+---
+
+## 2. O que já está bom
+
+| Item | Estado |
+|---|---|
+| Região da função x banco | **OK.** Oxígeno: função `iad1` (Washington) e banco `us-east-1`. Osmo: banco em `ca-central-1` (Canadá), diferença pequena. O Hobby só permite 1 região |
+| Compressão | **OK.** Brotli (`Content-Encoding: br`) nas páginas |
+| Fluid compute | **OK.** Ligado na Vercel |
+| Peso do JavaScript de coisas pesadas | **OK em parte.** O PDF (`react-pdf`) e o visualizador 3D (`model-viewer`) carregam só quando usados |
+| Progresso do aluno | **OK.** `getMeuProgresso` faz 3 consultas em paralelo e monta o resto em memória |
+| Dedupe da sessão na mesma requisição | **OK em parte.** `getSessionUser` usa `cache` do React, mas o layout do aluno não o usa (ver P3) |
+
+---
+
+## 3. Medições
+
+**Site publicado (Oxígeno, do Brasil, 4 medições cada):**
+
+| Página | Tempo até o primeiro byte | Tamanho |
+|---|---|---|
+| `/` (portada pública) | 0,42 a 0,62 s | 27 KB (br) |
+| `/login` | 0,36 a 0,38 s | 10 KB (br) |
+
+**Servidor local (consultas por requisição, aproximado; o log mistura pedidos paralelos):**
+
+| Página | Consultas reais |
+|---|---|
+| Página de um tema | 22 a 44 |
+| Página da UP | 15 a 16 (picos de 28 a 58) |
+| Dashboard | cerca de 10 |
+| Admin, conteúdo | 3 a 23 |
+
+Cada consulta aparece no log com mais 3 comandos (`BEGIN`, `DEALLOCATE ALL`, `COMMIT`): é o modo `pgbouncer=true` do Prisma com o pooler do Supabase. Cada consulta faz então **4 idas e voltas ao banco**. Em produção (1 ms) isso é desprezível; fora da região do banco, pesa muito.
+
+---
+
+## 4. Achados por impacto
+
+### Alto
+
+**P1. RESOLVIDO em 2026-12-23: imagens de fundo da Osmo em PNG de 1,6 a 2,1 MB.** Eram servidas `login-escuro.png`, `login-escuro-mobile.png`, `login-claro.png`, `login-claro-mobile.png`, `capa-mi-plan-escuro.png`, `capa-mi-plan-claro.png` e a ilustração das «Burbujas» (do fim do quiz): cerca de 8 MB. Convertidas para WebP (qualidade 82; diferença média por canal de 0,2 a 1,9 em 255, sem perda visível), ficaram entre 15 e 83 KB cada (a ilustração, com transparência, 70 KB). `lib/brand.ts`, `PastaCard.tsx` e `QuizPlayerFinished.tsx` apontam para os `.webp`. Os PNG originais continuam em `public/`, sem uso: apagar depois da aprovação (estão no histórico do git). **Correção da primeira versão deste achado:** os `public/oxigeno/fundo *.png` de 1 a 2 MB **não são servidos**; são os originais de trabalho. A Oxígeno usa os `public/oxigeno/*.webp` (36 a 206 KB), que já estavam certos. Não subir os `fundo *.png` no repositório.
+
+**P2. PARCIAL em 2026-12-23: portada pública e login.** O `/login` voltou a ser **estático**: o aviso de sessão encerrada passou a ser lido no navegador (`useSearchParams` dentro de `Suspense`, em `LoginForm.tsx`), e `next build` confirma `○ /login`. Falta a **portada `/`** (`ƒ`, dinâmica; 0,4 a 0,6 s até o primeiro byte, consulta o banco a cada visita): virar estática com renovação periódica e ao publicar conteúdo. `/recuperar-senha` também é dinâmica, porque lê `?erro=` na página; mesma correção do login.
+
+### Médio
+
+**P3. O layout do aluno faz tudo em sequência, em toda navegação.** `getUser` (chamada ao Supabase Auth, sem usar o `getSessionUser` que tem `cache`), depois `isAdminUser` (banco), depois `getNavData` (árvore de cursos) e depois as novedades, um `await` depois do outro. Além disso o middleware faz outra chamada de `getUser`. Melhorias: usar `getSessionUser` no layout; rodar as consultas independentes com `Promise.all`; guardar a árvore de cursos em cache e invalidá-la quando o admin editar conteúdo. Cuidado: o `getUser` do middleware **deve continuar**, porque é ele que derruba as sessões encerradas (ADR 0036).
+
+**P4. A página do tema espera uma consulta por vez.** Depois de achar o tema, o resumo de tentativas, o progresso e os modelos 3D são independentes e esperam um ao outro. Juntar com `Promise.all`. Além disso, 22 a 44 consultas por requisição sugerem repetição: falta um rastreio por consulta para achar as duplicadas.
+
+**P5. Nenhuma atualização otimista nas ações do aluno.** O `useOptimistic` não é usado em nenhum componente do aluno. Salvar na pasta, marcar progresso e concluir esperam a resposta do servidor antes de mudar a tela. Começar pelas mais frequentes.
+
+**P6. O artigo é montado pelo Tiptap no navegador.** `ArtigoRenderer` usa `useEditor`, ou seja, o aluno baixa o editor inteiro só para ler. Renderizar o JSON do artigo para HTML no servidor evita esse JavaScript. MEDIR antes: o tamanho do pacote da página do tema.
+
+### Baixo
+
+**P7. `pgbouncer=true` e as 4 idas e voltas.** Irrelevante hoje (mesma região). Rever se algum dia o banco e a função ficarem em regiões diferentes ou se aparecer lentidão nos logs da Vercel; a saída é o adaptador de driver do Prisma ou o modo de sessão do pooler.
+
+**P8. Índices.** O schema declara poucos `@@index` (5) além dos únicos. Com 69 temas não pesa; ao crescer, conferir as colunas de chave estrangeira mais filtradas (`progresso_topicos`, `tentativas_quiz`, `videos`, `topicos`). MEDIR com `EXPLAIN` nas consultas lentas.
+
+**P9. Cache de dados.** Não há nenhum cache em `src` (`revalidate`, `unstable_cache`, `use cache`). Além da árvore de cursos (P3), candidatos: contagens da portada e capas de vídeo do Vimeo (já usa `revalidate` de 1 dia).
+
+---
+
+## 5. Ordem sugerida
+
+1. ~~**P1**: converter os fundos para WebP~~ (feito).
+2. **P2**: o login está estático (feito); falta a portada `/` estática com renovação e o `/recuperar-senha`.
+3. **P3 e P4**: layout e página do tema em paralelo, e `getSessionUser` no layout.
+4. Rastrear as consultas repetidas da página do tema e da UP (a parte de MEDIR de P4).
+5. **P5** nas ações mais usadas.
+6. **P6** depois de medir o pacote.
+7. Reavaliar em produção com 5 a 10 alunos reais: os logs da Vercel (Functions, Observability) mostram o tempo real por rota, que é o dado que decide o resto.
+
+Dica de trabalho local: como o banco fica longe, o desenvolvimento é lento por distância. Para testar performance com tempos úteis, usar um Postgres local (Docker) ou medir direto no site publicado.

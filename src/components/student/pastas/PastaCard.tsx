@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ThemeAwareCapa } from "@/components/student/ThemeAwareCapa";
 import { CapaPastaPadrao } from "./CapaPastaPadrao";
+import { CapaPastaGerada } from "./CapaPastaGerada";
+import { MARCA } from "@/lib/brand";
 import { CapaReflexo } from "@/components/student/CapaReflexo";
 import { cascata } from "@/lib/motion";
 
@@ -46,12 +48,16 @@ export function PastaCard({ href, nome, descricao, subpastas, temas, variante, m
         className="entra group relative block aspect-[3/4] overflow-hidden rounded-2xl transition-all duration-150 hover:shadow-md hover:-translate-y-0.5"
         style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)", ...cascata(ordem) }}
       >
-        <ThemeAwareCapa
-          capaUrlDark="/capa-mi-plan-escuro.png"
-          capaUrlLight="/capa-mi-plan-claro.png"
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
+        {MARCA.recursos.capaMiPlan ? (
+          <ThemeAwareCapa
+            capaUrlDark={MARCA.recursos.capaMiPlan.escuro}
+            capaUrlLight={MARCA.recursos.capaMiPlan.claro}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <CapaPastaGerada className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]" />
+        )}
         {/* Reflexo: hover no computador, automático no celular (igual ao das capas de curso) */}
         <CapaReflexo ordem={ordem} />
         {/* Escurecimento do rodapé: mesma cor das capas de curso, por tema */}
