@@ -64,6 +64,9 @@ function VerificarEmailContent() {
             Haz clic en el enlace de tu bandeja de entrada para activar tu cuenta.
             Si no lo ves, revisa la carpeta de spam.
           </p>
+          <p className="text-sm leading-relaxed" style={{ color: textSub }}>
+            ¿Tu correo ya tenía una cuenta? Entonces no enviamos otro enlace: inicia sesión o recupera tu contraseña.
+          </p>
         </motion.div>
 
         {/* Ações */}
@@ -74,8 +77,8 @@ function VerificarEmailContent() {
           className="w-full flex flex-col gap-3"
         >
           {resent ? (
-            <p className="text-sm font-semibold py-2.5" style={{ color: "#22C55E" }}>
-              ✓ Correo reenviado con éxito.
+            <p className="text-sm font-semibold py-2.5" style={{ color: "var(--success)" }}>
+              ✓ Si tu correo está pendiente de confirmación, te enviamos un nuevo enlace.
             </p>
           ) : (
             <button
@@ -96,6 +99,23 @@ function VerificarEmailContent() {
             <p className="text-xs" style={{ color: "var(--error)" }}>{erro}</p>
           )}
 
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Link
+              href="/login"
+              className="flex-1 rounded-lg py-3 text-sm font-semibold text-white text-center transition-all hover:brightness-110 active:scale-[0.98]"
+              style={{ backgroundColor: "var(--accent)" }}
+            >
+              Iniciar sesión
+            </Link>
+            <Link
+              href="/recuperar-senha"
+              className="flex-1 rounded-lg py-3 text-sm font-semibold text-center border transition-all hover:brightness-95 active:scale-[0.98]"
+              style={{ borderColor: dividerColor, color: textMain }}
+            >
+              Recuperar contraseña
+            </Link>
+          </div>
+
           <div className="h-px w-full" style={{ backgroundColor: dividerColor }} />
 
           <p className="text-sm" style={{ color: textSub }}>
@@ -105,13 +125,6 @@ function VerificarEmailContent() {
             </Link>
           </p>
 
-          <Link
-            href="/login"
-            className="text-sm font-semibold hover:opacity-75 transition-opacity"
-            style={{ color: textSub }}
-          >
-            ← Volver al inicio de sesión
-          </Link>
         </motion.div>
       </div>
     </AuthShell>

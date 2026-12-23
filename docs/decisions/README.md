@@ -78,3 +78,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0033](0033-pdf-do-tema-no-navegador.md) | PDF do tema montado no navegador, com react-pdf | Aceita |
 | [0034](0034-importar-materia-de-outra-up.md) | Reaproveitar cor e fundos de uma matéria de outra UP copiando os arquivos | Aceita |
 | [0035](0035-cabecalhos-de-seguranca-e-csp-em-relatorio.md) | Cabeçalhos de segurança e CSP primeiro só em modo relatório | Aceita |
+| [0036](0036-um-aparelho-por-conta-e-video-com-link-assinado.md) | Um aparelho por conta e vídeo com link assinado | Aceita |

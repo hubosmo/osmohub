@@ -27,5 +27,11 @@ export async function redefinirSenhaAction(senha: string): Promise<Resultado> {
     console.error("[redefinirSenhaAction]", error.message);
     return { error: "No pudimos cambiar la contraseña. Intenta nuevamente." };
   }
+  // Quem trocou a senha (talvez porque a conta foi invadida) não deve deixar outros aparelhos logados (ADR 0036)
+  try {
+    await supabase.auth.signOut({ scope: "others" });
+  } catch (e) {
+    console.error("[redefinirSenhaAction] signOut others", e instanceof Error ? e.message : e);
+  }
   return {};
 }

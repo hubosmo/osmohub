@@ -71,6 +71,7 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 | Flags dos cookies de sessão (`httpOnly`, `secure`, `sameSite`) | Navegador, DevTools, Application, Cookies, em produção |
 | Backups automáticos de cada banco | Supabase: backup diário só existe nos planos pagos (Pro); ver o plano de cada projeto |
 | Monitoramento e alertas de erro | Não há (nenhuma ferramenta configurada). Avaliar Sentry ou os logs da Vercel |
+| Validade do link de nova senha (padrão 1 h, uso único), tempo máximo de sessão e expiração por inatividade (podem exigir plano pago) | Supabase, Authentication, Email / Sessions |
 | Política de senha, confirmação de e-mail e CAPTCHA no cadastro | Supabase, Authentication |
 | Proteção dos vídeos da Bunny (token de URL, DRM MediaCage, restrição de domínio) | Bunny, biblioteca de cada marca. DRM planejado depois do teste |
 | Políticas de acesso do bucket nos dois bancos | Osmo tem a política «Leitura pública de capas»; a Oxígeno não tem nenhuma (os buckets são públicos, então a leitura funciona) |
@@ -81,6 +82,7 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 Itens que ainda não existem e que a auditoria completa tem que cobrir:
 
+- **Um aparelho por conta e vídeo com link assinado** ([ADR 0036](decisions/0036-um-aparelho-por-conta-e-video-com-link-assinado.md)): decidido em 2026-12-23, limite de **1 aparelho** para alunos (admin fica de fora). **Sessão: implementada** (login e link do e-mail encerram as outras sessões; trocar a senha encerra as outras; aviso no login). Falta, na Fase 12: Ordem: link assinado da Bunny, limite de sessão no login, encerrar outras sessões ao trocar a senha, depois DRM, desligar MP4/download original e marca d'água.
 - **Acesso pago no servidor.** Quem pagou e quem não pagou é decidido no servidor, em cada página e action de conteúdo; nunca só escondendo na tela. Vale também para o vídeo (link direto) e para o PDF.
 - **Webhook do Mercado Pago e do Asaas.** Validar a assinatura de cada aviso e a origem; ignorar avisos repetidos (idempotência); nunca liberar acesso com base em dado vindo do navegador.
 - **Chaves de pagamento separadas por marca** e fora do repositório.

@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { sincronizarUsuario } from "@/lib/db/users";
+import { aplicarSessaoUnica } from "@/lib/auth/sessao-unica";
 
 interface LoginResult {
   error?: string;
@@ -40,6 +41,8 @@ export async function loginAction(email: string, password: string): Promise<Logi
       nome: (data.user.user_metadata?.full_name as string | undefined) ?? email.split("@")[0],
     });
   }
+
+  if (data.user && data.session) await aplicarSessaoUnica(data.user, data.session.access_token);
 
   return {};
 }

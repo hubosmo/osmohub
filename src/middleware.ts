@@ -21,10 +21,14 @@ export async function middleware(request: NextRequest) {
   const isAdminRoute = pathname.startsWith("/admin");
   const isProtected = isStudentRoute || isAdminRoute;
 
+  // Preenchida abaixo, quando o Supabase diz que a sessão deixou de existir
+  let sessaoEncerrada = false;
+
   function redirectToLogin() {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("redirectTo", pathname);
+    if (sessaoEncerrada) url.searchParams.set("motivo", "sesion-cerrada");
     return NextResponse.redirect(url);
   }
 
@@ -59,8 +63,10 @@ export async function middleware(request: NextRequest) {
 
   let user = null;
   try {
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
     user = data.user;
+    // A sessão deixou de existir no servidor (outro login ou troca de senha, ADR 0036): o login mostra o aviso
+    sessaoEncerrada = !user && error?.code === "session_not_found";
   } catch {
     // Não foi possível validar a sessão: tratar como não autenticado (falha fechada)
     user = null;

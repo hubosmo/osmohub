@@ -289,6 +289,9 @@
       "description": "Páginas de login, cadastro e recuperação de senha",
       "files": [
         "src/app/(auth)/login/page.tsx",
+        "src/app/(auth)/login/LoginForm.tsx",
+        "src/lib/auth/sessao-unica.ts",
+        "src/lib/db/sessoes.ts",
         "src/app/(auth)/cadastro/page.tsx",
         "src/app/(auth)/verificar-email/page.tsx",
         "src/app/auth/callback/route.ts",
