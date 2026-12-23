@@ -27,6 +27,8 @@ Montserrat (carregada em `app/layout.tsx`). Títulos 700, subtítulos 600, corpo
 | Selo | `.titulo-capa-selo` | Versão pequena montada na borda de um cartão («situación / PROBLEMA») |
 | Chamada | `.titulo-capa-chamada` | Título principal da página inicial, com a de baixo maior |
 
+O título de cada página do menu (Videos, Cuestionarios, Simulaciones, Mi plan) usa `TituloDePagina`: título capa onde a marca o tem, `h1` simples nas outras. Página nova do menu segue o mesmo componente.
+
 ## 3. Raio de borda
 
 | Elemento | Classe | Observação |

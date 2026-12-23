@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CapaReflexo } from "@/components/student/CapaReflexo";
 import { PortadaMateria } from "@/components/student/PortadaMateria";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { corValida } from "@/lib/brand";
@@ -24,6 +25,7 @@ export function VideoUpCard({ up, ordem }: { up: ResumoUp; ordem: number }) {
           // eslint-disable-next-line @next/next/no-img-element -- miniatura externa do provedor, proporção definida pelo contêiner
           <img src={up.thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         )}
+        <CapaReflexo ordem={ordem} />
         <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50" role="progressbar" aria-label="Videos vistos" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fracao * 100)}>
           <span className="block h-full" style={{ width: `${fracao * 100}%`, backgroundColor: "var(--cor-player)" }} />
         </span>

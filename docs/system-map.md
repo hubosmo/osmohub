@@ -59,7 +59,7 @@
 │               └── /[topico]            ← página unificada do tópico
 │
 ├── /dashboard
-├── /cuestionarios                       ← atalhos «Tu último cuestionario» e «Sigue en la ruta» (CuestionariosSeguir), «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
+├── /cuestionarios                       ← «Continúa tu práctica» (CuestionariosSeguir: 3 cards compactos — Último hecho, Para repasar, Siguiente da ruta), «Arma tu práctica» (engrenagem abre o popup com recorte, perguntas e tempo), busca e lista agrupada por UP e área
 │   └── /cuestionarios/[id]              ← card de entrada do quiz + «Temas relacionados» (ADR 0027)
 ├── /videos                              ← «Continúa tu estudio» (3 cards: Seguir viendo com a barra do ponto em que parou, Último visto, Siguiente da ruta), busca global e um card por UP
 │   ├── /videos/up/[up]                  ← vídeos de uma UP: filtros (matéria, visto), busca e lista agrupada por matéria
@@ -248,9 +248,11 @@ src/components/student/
   PortadaMateria.tsx      → capa gerada dos questionários (cor da área, ícone Phosphor em dois tons dentro de uma bolha, animação no hover) e selo matéria/Cuestionario; imagem enviada no admin tem prioridade. O ícone sai do nome da área (lista `ICONES`; sem combinação, ponto de interrogação)
   BolhasDeMateria.tsx     → círculos por matéria no «Arma tu práctica» (PracticaArmador): tocar fica só com aquela, os toques seguintes somam ou tiram; a fileira rola arrastando com o mouse e esfuma a borda que corta (hook `useArrastarParaRolar`)
   CuestionariosLista.tsx  → lista de /cuestionarios: chips de UP (lembrada no aparelho), busca, melhor nota e «Ver más» por grupo «UP · materia»
-  CuestionariosSeguir.tsx → atalhos no alto de /cuestionarios: o último cuestionario feito (repetir) e o seguinte na ruta de estudo (primeiro não aprobado depois dele, em lib/cuestionarios-ruta.ts)
+  CuestionariosSeguir.tsx → «Continúa tu práctica» no alto de /cuestionarios: último feito, mais recente não aprobado (repasar) e seguinte na ruta (lib/cuestionarios-ruta.ts); cards compactos com a CapaDeCuestionario
+  CapaDeCuestionario.tsx → capa de um cuestionario (imagem enviada ou arte da matéria), usada na lista e nos atalhos
   AtajoDeEstudio.tsx      → card de atalho (etiqueta, título, detalhe e botão) do alto de /cuestionarios e /videos
   VideosLista.tsx         → lista de /videos/up/[up]: chips de UP (lembrada no aparelho), bolhas de matéria, filtro Todos/Sin ver/Vistos, busca e «Ver más» por grupo
+  TituloDePagina.tsx      → título das páginas do menu (Videos, Cuestionarios, Simulaciones, Mi plan): TituloCapa onde a marca tem o recurso, h1 simples nas outras
   VideosContinuar.tsx     → «Continúa tu estudio» de /videos: Seguir viendo / Último visto / Siguiente (VideoCard com etiqueta)
   VideosInicio.tsx        → busca global de /videos e grade de cards de UP (VideoUpCard); com busca mostra os vídeos de todas as UPs
   VideoUpCard.tsx         → card de uma UP: capa, vistos/total, duração, matérias; leva a /videos/up/[up]

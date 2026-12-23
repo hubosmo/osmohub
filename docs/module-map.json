@@ -748,6 +748,7 @@
         "src/lib/db/cuestionarios.ts",
         "src/components/student/CuestionariosLista.tsx",
         "src/components/student/CuestionariosSeguir.tsx",
+        "src/components/student/CapaDeCuestionario.tsx",
         "src/lib/cuestionarios-ruta.ts",
         "src/lib/tempo-relativo.ts",
         "src/app/(student)/cuestionarios/page.tsx",

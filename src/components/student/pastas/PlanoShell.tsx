@@ -29,7 +29,9 @@ export function PlanoShell({ migalhas, children }: { migalhas: MigalhaPlano[]; c
           ))}
         </nav>
       </div>
-      <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto">{children}</div>
+      <div className="px-4 lg:px-8 py-8">
+        <div className="mx-auto max-w-5xl">{children}</div>
+      </div>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { PastaCard } from "@/components/student/pastas/PastaCard";
 import { NuevaPastaCard } from "@/components/student/pastas/NuevaPastaCard";
 import { PastaAcoes } from "@/components/student/pastas/PastaAcoes";
 import { EstadoVazio } from "@/components/student/EstadoVazio";
+import { TituloDePagina } from "@/components/student/TituloDePagina";
 
 export const metadata: Metadata = { title: "Mi plan" };
 
@@ -21,7 +22,7 @@ export default async function PlanDeEstudiosPage() {
 
   return (
     <PlanoShell migalhas={[]}>
-      <h1 className="text-2xl font-bold mb-2" style={{ color: "var(--text-primary)" }}>Mi plan</h1>
+      <TituloDePagina cima="organiza tu" baixo="plan" simples="Mi plan" />
       <p className="text-sm mb-6" style={{ color: "var(--text-secondary)" }}>
         Organiza tu estudio en carpetas y guarda en ellas los temas que quieres repasar.
       </p>

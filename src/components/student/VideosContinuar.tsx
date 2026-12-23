@@ -1,5 +1,6 @@
 import { CheckCircle2, PlayCircle, Route } from "lucide-react";
 import Link from "next/link";
+import { CapaReflexo } from "@/components/student/CapaReflexo";
 import { PortadaMateria } from "@/components/student/PortadaMateria";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { formatarDuracao, siguienteVideo } from "@/lib/videos-ruta";
@@ -43,27 +44,28 @@ export function VideosContinuar({ videos, asistidos, posiciones, seguirId, ultim
               key={chave}
               href={`/videos/${video.id}`}
               data-som="cartao"
-              className="entra flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border)] p-2 no-underline transition-all duration-150 hover:-translate-y-0.5"
+              className="entra group flex min-w-0 h-24 items-stretch overflow-hidden rounded-xl border border-[var(--border)] no-underline transition-all duration-150 hover:-translate-y-0.5"
               style={{ ...VIDRO_FOSCO, ...cascata(3 + i) }}
             >
-              <span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg">
+              <span className="relative aspect-video h-full shrink-0 overflow-hidden">
                 <PortadaMateria materia={video.area} cor="var(--accent)" centrada />
                 {video.thumbnail && (
                   // eslint-disable-next-line @next/next/no-img-element -- miniatura externa do provedor, proporção definida pelo contêiner
                   <img src={video.thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
                 )}
+                <CapaReflexo ordem={i} />
                 {avance > 0 && (
                   <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50" role="progressbar" aria-label="Avance del video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)}>
                     <span className="block h-full" style={{ width: `${avance * 100}%`, backgroundColor: "var(--cor-player)" }} />
                   </span>
                 )}
               </span>
-              <span className="min-w-0">
+              <span className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-2">
                 <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--accent)" }}>
                   <Icone className="h-3 w-3" aria-hidden="true" /> {etiqueta}
                 </span>
-                <span className="mt-0.5 line-clamp-2 block text-xs font-bold leading-snug" style={{ color: "var(--text-primary)" }}>{video.titulo}</span>
-                <span className="mt-0.5 block truncate text-[10px]" style={{ color: "var(--text-muted)" }}>{video.area}{video.duracao ? ` · ${formatarDuracao(video.duracao)}` : ""}</span>
+                <span className="mt-1 block truncate text-sm font-bold leading-snug" title={video.titulo} style={{ color: "var(--text-primary)" }}>{video.titulo}</span>
+                <span className="mt-1 block truncate text-[11px]" style={{ color: "var(--text-muted)" }}>{video.area}{video.duracao ? ` · ${formatarDuracao(video.duracao)}` : ""}</span>
               </span>
             </Link>
           );

@@ -7,12 +7,9 @@ import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 import { cascata } from "@/lib/motion";
 import { PracticaArmador } from "@/components/student/PracticaArmador";
-import { PortadaMateria } from "@/components/student/PortadaMateria";
+import { CapaDeCuestionario } from "@/components/student/CapaDeCuestionario";
 import { BolhaNota } from "@/components/student/QuizResultadoVisual";
-import { fonteCapa } from "@/components/student/fonte-capa";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
-import { MARCA, corValida } from "@/lib/brand";
-import { corLegivel } from "@/lib/cor";
 import { SIN_FILTRO, filtrarPorTema, temaCoincide, type FiltroPractica } from "@/lib/practica";
 import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 import type { Cuestionario } from "@/lib/db/cuestionarios";
@@ -132,8 +129,6 @@ export function CuestionariosLista({ cuestionarios, resumos }: {
 
 function CuestionarioCard({ cuestionario, resumo, ordem }: { cuestionario: Cuestionario; resumo?: ResumoTentativas; ordem: number }) {
   const [tema] = cuestionario.temas;
-  const escolhida = corValida(tema.cor);
-  const cor = escolhida ? corLegivel(escolhida) : "var(--accent)";
   const aprovado = !!resumo && resumo.melhor >= PONTUACAO_APROVACAO;
   const outros = cuestionario.temas.length - 1;
   // O tema costuma ter o mesmo nome do questionário: aí a linha mostra a UP, para não repetir
@@ -147,17 +142,7 @@ function CuestionarioCard({ cuestionario, resumo, ordem }: { cuestionario: Cuest
       style={{ ...VIDRO_FOSCO, ...cascata(ordem) }}
     >
       <div className="relative flex w-24 shrink-0 items-end justify-center overflow-hidden">
-        {cuestionario.capa_url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- capa externa (Supabase Storage) com proporção definida pelo contêiner
-          <img src={cuestionario.capa_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <>
-            <PortadaMateria materia={tema.area} cor={cor} centrada />
-            <span className={`relative line-clamp-2 px-1 pb-2 text-center text-[11px] lowercase leading-tight text-white ${MARCA.recursos.tituloCapa ? fonteCapa.className : "font-bold"}`}>
-              {tema.area}
-            </span>
-          </>
-        )}
+        <CapaDeCuestionario cuestionario={cuestionario} />
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-3 p-3">
         <div className="min-w-0 flex-1">
