@@ -22,7 +22,7 @@ export default async function PlanDeEstudiosPage() {
 
   return (
     <PlanoShell migalhas={[]}>
-      <TituloDePagina cima="organiza tu" baixo="plan" simples="Mi plan" />
+      <TituloDePagina cima="organiza tu" baixo="plan de estudio" simples="Mi plan" />
       <p className="text-sm mb-6" style={{ color: "var(--text-secondary)" }}>
         Organiza tu estudio en carpetas y guarda en ellas los temas que quieres repasar.
       </p>

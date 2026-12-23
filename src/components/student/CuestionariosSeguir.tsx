@@ -33,8 +33,8 @@ export function CuestionariosSeguir({ cuestionarios, resumos }: { cuestionarios:
             className="entra group flex h-24 min-w-0 items-stretch overflow-hidden rounded-xl border border-[var(--border)] no-underline transition-all duration-150 hover:-translate-y-0.5"
             style={{ ...VIDRO_FOSCO, ...cascata(3 + i) }}
           >
-            {/* Capa quase quadrada, como a dos cards da lista */}
-            <span className="relative flex w-20 shrink-0 items-end justify-center overflow-hidden">
+            {/* Mesma largura da capa dos cards da lista (w-24) */}
+            <span className="relative flex w-24 shrink-0 items-end justify-center overflow-hidden">
               <CapaDeCuestionario cuestionario={cuestionario} />
               <CapaReflexo ordem={i} />
             </span>
