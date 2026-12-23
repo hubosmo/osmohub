@@ -1,0 +1,100 @@
+# Segurança
+
+Base de segurança da Osmo e da Oxígeno (mesmo código, dois bancos). Este arquivo registra o que já está protegido, o que é risco e o que falta verificar. Atualizar a cada auditoria e a cada mudança de acesso ou pagamento.
+
+Legenda: **OK** confirmado · **RISCO** precisa de correção · **VERIFICAR** não foi possível confirmar pelo código.
+
+Última auditoria: 2026-12-23 (curta, só leitura: código, os dois bancos e `pnpm audit`). A auditoria completa, com pagamento e acesso, vem depois da Fase 12.
+
+---
+
+## 1. O que está protegido
+
+| Item | Estado | Como |
+|---|---|---|
+| Banco acessado direto pelo navegador | **OK** | RLS ligada em todas as tabelas de `public`, nos dois bancos, sem nenhuma política. Com a chave pública do Supabase (`anon`) não se lê nem se grava nada; todo o acesso passa pelo servidor (Prisma) |
+| Senhas | **OK** | Guardadas pelo Supabase Auth (hash). O sistema não toca nelas |
+| Rotas protegidas | **OK** | `middleware.ts` exige sessão e falha fechada (sem sessão ou erro ao validar, vai para o login) |
+| Papel de admin | **OK** | Vem de `app_metadata` ou da tabela `users`, nunca de `user_metadata` (que o usuário edita). Checado em `(admin)/layout.tsx` e por `requireAdmin()` em cada action (ADR 0011). `npm run check` barra action de admin sem a guarda |
+| SQL injection | **OK** | As 3 consultas cruas (`search.ts`, `imagens-uso.ts`) usam template do Prisma, que parametriza |
+| Redirecionamento aberto | **OK** | Destino vindo da URL passa por `safeInternalPath` |
+| Segredos no repositório | **OK** | `.env*` no `.gitignore`; nenhum arquivo de segredo versionado; nenhuma chave no código nem nas mensagens de commit (busca por padrões de chave) |
+| Chave de serviço do Supabase | **OK** | Só em código de servidor (`lib/supabase/admin.ts`, `lib/storage/*`, actions de admin) |
+| Uploads | **OK** | Buckets limitam tipo e tamanho: `capas` (jpeg, png, webp; 10 MB) e `modelos-3d` (glb; 30 MB) |
+| Rotas de API | **OK** | Só existe `auth/callback`. Não há outras rotas expostas |
+| Usuários com papel alto | **OK** | Cada banco tem 1 admin. Osmo: 1 admin e 1 aluno; Oxígeno: 1 admin |
+
+---
+
+## 2. Riscos
+
+### Crítico
+
+**R1. RESOLVIDO em 2026-12-23: Next.js atualizado de 16.3.4 para 16.4.6** (e `eslint-config-next` igual). Texto original do risco: Next.js 16.3.4 com falhas conhecidas (`pnpm audit`). Corrigidas em 16.4.1 ou mais novo:
+- execução remota de código sem login no otimizador de imagens com SVG;
+- execução remota de código em `next/og` (`ImageResponse`);
+- execução remota de código em funções `use cache` que devolvem arrays tipados;
+- negação de serviço nas Server Actions;
+- SSRF no otimizador de imagens.
+
+Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem do `next`. Falta testar as telas e um build de produção antes de publicar. Aviso do Next 16.4: o arquivo `middleware.ts` passa a se chamar `proxy.ts` e o Edge Runtime está obsoleto; migrar numa tarefa à parte.
+
+### Alto
+
+**R2. Chaves expostas no chat.** As chaves da Bunny e as do Supabase da Oxígeno foram coladas na conversa. Antes do lançamento: gerar chaves novas na Bunny, rotacionar as do Supabase da Oxígeno, atualizar `.env.oxigeno.local` e a Vercel, e fazer Redeploy.
+
+**R3. Dependências com falhas (alta).** Depois da atualização do Next restam 5 achados em produção (4 altos, 1 médio): `zod` (usamos a 3.x; a correção está na 4.6.6, uma troca de versão maior que pede migração), `source-map-js` e `semver` (via Next, dependem de uma versão nova do Next), e `deepmerge-ts` e `effect` (só no CLI do Prisma, entram na próxima atualização dele). Nenhum é crítico.
+
+### Médio
+
+**R4. Sem cabeçalhos de segurança.** `next.config.ts` não define nenhum: falta `Content-Security-Policy`, `Strict-Transport-Security` (HSTS), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors` e `Permissions-Policy`. A CSP precisa liberar Bunny, YouTube, Vimeo, Supabase Storage e Mercado Pago; fazer em modo «só relatar» primeiro, para não quebrar vídeos.
+
+**R5. HTML do conteúdo sem sanitizar.** `RichOrPlain`, `CollapsibleCaption` e `TopicVideoSection` mostram HTML com `dangerouslySetInnerHTML`. O HTML vem do editor Tiptap (só admin escreve), então o risco é baixo hoje; fica alto se uma conta de admin for invadida ou se um dia houver conteúdo importado ou escrito por alunos. Sanitizar (por exemplo com DOMPurify) antes de renderizar.
+
+**R6. Limite de tentativas só o do Supabase.** Cadastro e recuperação de senha tratam o erro 429 do Supabase, mas o sistema não tem limite próprio (login, busca, quiz). O limite do Supabase Auth protege o login; as actions públicas e a busca não têm proteção. Avaliar um limite por IP/usuário (por exemplo com Upstash) quando houver pagamento.
+
+### Baixo
+
+**R7. `allowedOrigins` de Server Actions inclui `localhost`** em produção. Não abre brecha prática (a origem precisa bater com o host), mas deve valer só fora de produção.
+
+**R8. Texto de erro.** Em várias actions `throw new Error("No autorizado")` é aceitável, mas não foi verificado se algum erro devolve mensagem interna (do Prisma ou do Supabase) ao navegador.
+
+---
+
+## 3. A verificar (não dá para confirmar pelo código)
+
+| Item | Onde ver |
+|---|---|
+| Variáveis da Vercel: segredos só como «Sensitive», sem `NEXT_PUBLIC_` em chave secreta, valores separados por marca | Vercel, Settings, Environment Variables |
+| Flags dos cookies de sessão (`httpOnly`, `secure`, `sameSite`) | Navegador, DevTools, Application, Cookies, em produção |
+| Backups automáticos de cada banco | Supabase: backup diário só existe nos planos pagos (Pro); ver o plano de cada projeto |
+| Monitoramento e alertas de erro | Não há (nenhuma ferramenta configurada). Avaliar Sentry ou os logs da Vercel |
+| Política de senha, confirmação de e-mail e CAPTCHA no cadastro | Supabase, Authentication |
+| Proteção dos vídeos da Bunny (token de URL, DRM MediaCage, restrição de domínio) | Bunny, biblioteca de cada marca. DRM planejado depois do teste |
+| Políticas de acesso do bucket nos dois bancos | Osmo tem a política «Leitura pública de capas»; a Oxígeno não tem nenhuma (os buckets são públicos, então a leitura funciona) |
+
+---
+
+## 4. Antes de vender (Fase 12: pagamento e acesso)
+
+Itens que ainda não existem e que a auditoria completa tem que cobrir:
+
+- **Acesso pago no servidor.** Quem pagou e quem não pagou é decidido no servidor, em cada página e action de conteúdo; nunca só escondendo na tela. Vale também para o vídeo (link direto) e para o PDF.
+- **Webhook do Mercado Pago e do Asaas.** Validar a assinatura de cada aviso e a origem; ignorar avisos repetidos (idempotência); nunca liberar acesso com base em dado vindo do navegador.
+- **Chaves de pagamento separadas por marca** e fora do repositório.
+- **Nenhum dado de cartão no sistema:** o Mercado Pago e o Asaas cuidam disso.
+- **Painel de acesso (admin):** registrar quem deu ou tirou acesso, e quando.
+- **Privacidade (LGPD na Brasil, Lei 25.326 na Argentina):** que dados guardamos, por quanto tempo, e como o aluno pede para apagar.
+- **Duas marcas:** conferir que um token de uma marca nunca vale na outra.
+
+---
+
+## 5. Ordem sugerida
+
+1. ~~R1: atualizar o Next.js~~ (feito). Falta testar em produção.
+2. R2: trocar as chaves da Bunny e do Supabase da Oxígeno (passos do usuário; o código só muda se algo estiver fixo).
+3. Verificar a lista da seção 3 (pelo painel de cada serviço).
+4. R4: cabeçalhos de segurança, começando só por relatório.
+5. R5: sanitizar o HTML.
+6. R6: limite de tentativas, junto com o pagamento.
+7. Fase 12 com a seção 4 como checklist; depois, a auditoria completa.

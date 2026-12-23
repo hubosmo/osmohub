@@ -112,6 +112,7 @@ A plataforma suporta tema **escuro** e **claro**. Ver `docs/brand.md` para palet
 ## Documentação Relacionada
 
 - [Mapa do Sistema](docs/system-map.md) ← **ler primeiro: rotas reais, fluxos, componentes, arquivos**
+- [Segurança](docs/seguranca.md) ← o que está protegido, riscos abertos e checklist antes de vender
 - [Guia de Construção](docs/guia-construcao.md) ← checklist de fases (o que está done/pendente)
 - [Site público e venda](docs/site-publico.md) ← proposta da página de venda, acesso pago e fases
 - [Osmo e Oxígeno](docs/oxigeno.md) ← as duas marcas: o que cada uma tem, migrations nos dois bancos, publicar, e-mails
