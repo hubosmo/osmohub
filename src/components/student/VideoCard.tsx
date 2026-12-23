@@ -9,10 +9,12 @@ import { formatarDuracao } from "@/lib/videos-ruta";
 import type { VideoItem } from "@/lib/db/videos";
 
 // Card de um vídeo na lista: miniatura (ou a arte da matéria), duração, marca de «visto» e a origem do tema
-export function VideoCard({ video, visto, ordem }: { video: VideoItem; visto: boolean; ordem: number }) {
+export function VideoCard({ video, visto, posicion, ordem }: { video: VideoItem; visto: boolean; posicion?: number; ordem: number }) {
   const escolhida = corValida(video.cor);
   const cor = escolhida ? corLegivel(escolhida) : "var(--accent)";
   // O tema costuma ter o mesmo nome do vídeo: aí a linha mostra a matéria, para não repetir
+  // Fração já vista de um vídeo que ficou pela metade (a barra fininha no pé da miniatura)
+  const avance = !visto && posicion && video.duracao ? Math.min(1, posicion / video.duracao) : 0;
   const linha = video.tema === video.titulo ? video.area : video.tema;
 
   return (
@@ -35,6 +37,11 @@ export function VideoCard({ video, visto, ordem }: { video: VideoItem; visto: bo
         {video.duracao ? (
           <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">{formatarDuracao(video.duracao)}</span>
         ) : null}
+        {avance > 0 && (
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50" role="progressbar" aria-label="Avance del video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)}>
+            <span className="block h-full" style={{ width: `${avance * 100}%`, backgroundColor: cor }} />
+          </span>
+        )}
         {visto && (
           <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Visto

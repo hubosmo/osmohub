@@ -291,6 +291,7 @@ model ProgressoTopico {
   usuario_id              String
   topico_id               String
   video_assistido         Boolean  @default(false)
+  video_posicao_seg       Int?     // onde o aluno parou no vídeo principal; null = começa do início (migration 20261223120000_video_posicao)
   artigo_lido             Boolean  @default(false)
   simulacoes_concluidas   String[] // array de simulacao IDs
   atualizado_em           DateTime @updatedAt

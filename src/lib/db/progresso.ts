@@ -2,12 +2,32 @@ import { prisma } from "@/lib/db/prisma";
 import { PONTUACAO_APROVACAO, calcularStatusTopico, type PartesTopico, type StatusTopico } from "@/lib/progresso";
 import { provedorDoVideo } from "@/lib/video/provedor";
 
-export async function getProgressoTopico(usuarioId: string, topicoId: string): Promise<{ artigoLido: boolean; videoAssistido: boolean }> {
+export async function getProgressoTopico(usuarioId: string, topicoId: string): Promise<{ artigoLido: boolean; videoAssistido: boolean; videoPosicaoSeg: number }> {
   const row = await prisma.progressoTopico.findUnique({
     where: { usuario_id_topico_id: { usuario_id: usuarioId, topico_id: topicoId } },
-    select: { artigo_lido: true, video_assistido: true },
+    select: { artigo_lido: true, video_assistido: true, video_posicao_seg: true },
   });
-  return { artigoLido: row?.artigo_lido ?? false, videoAssistido: row?.video_assistido ?? false };
+  return { artigoLido: row?.artigo_lido ?? false, videoAssistido: row?.video_assistido ?? false, videoPosicaoSeg: row?.video_posicao_seg ?? 0 };
+}
+
+// Grava (ou limpa, com 0) o ponto em que o aluno parou no vídeo principal do tema
+export async function registrarPosicaoVideo(usuarioId: string, topicoId: string, segundos: number) {
+  const valor = segundos > 0 ? segundos : null;
+  return prisma.progressoTopico.upsert({
+    where: { usuario_id_topico_id: { usuario_id: usuarioId, topico_id: topicoId } },
+    create: { usuario_id: usuarioId, topico_id: topicoId, video_posicao_seg: valor },
+    update: { video_posicao_seg: valor },
+    select: { topico_id: true },
+  });
+}
+
+// Onde o aluno parou em cada vídeo (tema → segundos): só os que ficaram pela metade
+export async function getPosicoesDeVideo(usuarioId: string): Promise<Record<string, number>> {
+  const linhas = await prisma.progressoTopico.findMany({
+    where: { usuario_id: usuarioId, video_posicao_seg: { gt: 0 } },
+    select: { topico_id: true, video_posicao_seg: true },
+  });
+  return Object.fromEntries(linhas.map((l) => [l.topico_id, l.video_posicao_seg ?? 0]));
 }
 
 export async function registrarVideoAssistido(usuarioId: string, topicoId: string) {

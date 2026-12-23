@@ -53,7 +53,7 @@ export default async function VideoPage({ params }: PageProps) {
       </p>
 
       <div className="entra" style={cascata(1)}>
-        <TopicVideoSection video={item.video} extras={item.extras} playerId="video-player" topicoId={item.id} jaAssistido={progresso?.videoAssistido ?? false} />
+        <TopicVideoSection video={item.video} extras={item.extras} playerId="video-player" topicoId={item.id} jaAssistido={progresso?.videoAssistido ?? false} posicaoInicial={progresso?.videoPosicaoSeg ?? 0} />
       </div>
 
       <div className="entra mt-6 flex flex-wrap items-center gap-3" style={cascata(2)}>

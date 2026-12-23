@@ -403,6 +403,8 @@ model ProgressoTopico {
   video_assistido       Boolean  @default(false)
   artigo_lido           Boolean  @default(false)
   simulacoes_concluidas String[]
+  // Ponto em que o aluno parou no vídeo principal do tema, em segundos; null = começa do início
+  video_posicao_seg     Int?
   atualizado_em         DateTime @updatedAt
 
   usuario User   @relation(fields: [usuario_id], references: [id])

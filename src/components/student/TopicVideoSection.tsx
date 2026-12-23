@@ -34,11 +34,11 @@ function formatDuration(seg: number) {
 
 type VideoExtraProps = VideoProps & { tipo: string };
 
-type Props = { video: VideoProps | null; extras?: VideoExtraProps[]; playerId?: string; topicoId?: string; jaAssistido?: boolean };
+type Props = { video: VideoProps | null; extras?: VideoExtraProps[]; playerId?: string; topicoId?: string; jaAssistido?: boolean; posicaoInicial?: number };
 
 // Sem vídeo complementar, mostra só o player; com ele, o aluno escolhe entre as versões
-export function TopicVideoSection({ video, extras = [], playerId, topicoId, jaAssistido = false }: Props) {
-  const principal = <PlayerDoVideo video={video} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} />;
+export function TopicVideoSection({ video, extras = [], playerId, topicoId, jaAssistido = false, posicaoInicial = 0 }: Props) {
+  const principal = <PlayerDoVideo video={video} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} posicaoInicial={posicaoInicial} guardarPosicao />;
   if (!video || extras.length === 0) return principal;
 
   return (
@@ -57,7 +57,8 @@ export function TopicVideoSection({ video, extras = [], playerId, topicoId, jaAs
   );
 }
 
-function PlayerDoVideo({ video, playerId, topicoId, jaAssistido }: { video: VideoProps | null; playerId?: string; topicoId?: string; jaAssistido: boolean }) {
+// Só o vídeo principal guarda e retoma a posição (os complementares são outro vídeo, a posição não serviria)
+function PlayerDoVideo({ video, playerId, topicoId, jaAssistido, posicaoInicial = 0, guardarPosicao = false }: { video: VideoProps | null; playerId?: string; topicoId?: string; jaAssistido: boolean; posicaoInicial?: number; guardarPosicao?: boolean }) {
   const embedUrl = video?.youtube_url ? toVideoEmbed(video.youtube_url) : null;
   const provedor = provedorDoVideo(video?.youtube_url);
 
@@ -81,7 +82,7 @@ function PlayerDoVideo({ video, playerId, topicoId, jaAssistido }: { video: Vide
               allowFullScreen
               title={video?.titulo ?? "Video"}
             />
-            {topicoId && provedor && <VideoAssistidoTracker topicoId={topicoId} provedor={provedor} jaAssistido={jaAssistido} />}
+            {topicoId && provedor && <VideoAssistidoTracker topicoId={topicoId} provedor={provedor} jaAssistido={jaAssistido} posicaoInicial={posicaoInicial} guardarPosicao={guardarPosicao} />}
           </div>
 
           {video?.legenda ? (

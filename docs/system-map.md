@@ -229,7 +229,7 @@ src/components/student/
   TopicSections.tsx       → seções numeradas (vídeo, artigo, atlas, quiz, tabelas); define os ids de âncora do tour
   ArtigoLidoTracker.tsx   → marca o artigo como lido quando o fim fica visível por 2 s
   StatusBadgeConDica.tsx  → selo de status com dica (hover/foco/toque) listando o que falta para completar
-  VideoAssistidoTracker.tsx → soma o tempo reproduzido (YouTube/Vimeo/Bunny via postMessage) e marca o vídeo como assistido aos 80 %
+  VideoAssistidoTracker.tsx → soma o tempo reproduzido (YouTube/Vimeo/Bunny via postMessage) e marca o vídeo como assistido aos 80 %; no vídeo principal também grava a posição (a cada ~15 s, ao pausar e ao sair) e retoma dela ao abrir
   TopicPrevNext.tsx       → "Continúa tu aprendizaje": tópico anterior e seguinte (id "continua" do tour)
   TopicQuizSection.tsx    → cards de quiz do tópico + modal de configuração de sessão
   QuizPlayer.tsx          → orquestra a sessão (estado, timer, histórico, tentativas)
@@ -360,7 +360,7 @@ src/lib/actions/
   content-tabelas.ts         → tabelas e linhas
   content-media.ts           → vídeo e artigo (upsert, deletar, salvar)
   content-video-extra.ts     → vídeos complementares do tema: salvarVideoExtra, removerVideoExtra (ADR 0032)
-  progresso.ts               → marcarArtigoLido, marcarVideoAssistido (ações do aluno)
+  progresso.ts               → marcarArtigoLido, marcarVideoAssistido, guardarPosicaoVideo (ações do aluno)
   quiz-tentativas.ts         → registrarTentativaQuiz (ação do aluno: grava a tentativa; pontuação calculada no servidor)
   content-quizzes.ts         → quiz, questões, opções, vínculo com tópico, alternarPublicacaoQuiz (botão Visible/Oculto no painel do tema, via PildoraVisibilidad)
   content-quiz-imagens.ts    → upload de imagem do quiz e galeria unificada (quiz + atlas)
@@ -476,7 +476,7 @@ grupos_imagens       → grupos de carrossel (título, modo_legenda)
 imagens_grupo        → imagens dentro de um grupo (ordem, url, legenda)
 tabelas              → tabelas por tópico (titulo, tipo, cabecalhos JSON)
 linhas_tabela        → linhas de uma tabela (categoria, conteudo, valores_extra JSON)
-progresso_topicos    → video_assistido, artigo_lido, simulacoes_concluidas por (user, topico)
+progresso_topicos    → video_assistido, video_posicao_seg (onde parou), artigo_lido, simulacoes_concluidas por (user, topico)
 tentativas_quiz      → histórico de quizzes do aluno (pontuação calculada no servidor)
 pastas               → pastas do aluno (pai_id, nivel 1..3, niveis_max 1..3 escolhido na raiz, nome, descricao); RLS ligado, sem acesso direto do cliente
 itens_pasta          → referência pasta ↔ tópico + concluido (um tópico pode estar em várias pastas)

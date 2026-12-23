@@ -19,7 +19,7 @@ const LIMITE_DO_GRUPO = 6;
 type Estado = "todos" | "sin-ver" | "vistos";
 const unicos = (valores: string[]) => [...new Set(valores)].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
 
-export function VideosLista({ videos, asistidos }: { videos: VideoItem[]; asistidos: string[] }) {
+export function VideosLista({ videos, asistidos, posiciones = {} }: { videos: VideoItem[]; asistidos: string[]; posiciones?: Record<string, number> }) {
   const vistos = new Set(asistidos);
   const [materias, setMaterias] = useState<string[]>([]);
   const [estado, setEstado] = useState<Estado>("todos");
@@ -123,7 +123,7 @@ export function VideosLista({ videos, asistidos }: { videos: VideoItem[]; asisti
                 </span>
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {visiveis.map((v, i) => <VideoCard key={v.id} video={v} visto={vistos.has(v.id)} ordem={6 + g + i} />)}
+                {visiveis.map((v, i) => <VideoCard key={v.id} video={v} visto={vistos.has(v.id)} posicion={posiciones[v.id]} ordem={6 + g + i} />)}
               </div>
               {!termo && lista.length > LIMITE_DO_GRUPO && (
                 <button

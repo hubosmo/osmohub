@@ -52,7 +52,7 @@ export default async function TopicoPage({ params }: PageProps) {
     : {};
 
   // Progresso: artigo lido e quiz aprovado
-  const semProgresso = { artigoLido: false, videoAssistido: false };
+  const semProgresso = { artigoLido: false, videoAssistido: false, videoPosicaoSeg: 0 };
   const progresso = user ? await getProgressoTopico(user.id, topico.id).catch(() => semProgresso) : semProgresso;
   const quizzesPublicados = (topico.quizzes ?? []).map((j) => j.quiz).filter((q) => q.publicado);
   const quizAprovado = quizzesPublicados.some((q) => (resumoQuizzes[q.id]?.melhor ?? 0) >= PONTUACAO_APROVACAO);
@@ -137,7 +137,7 @@ export default async function TopicoPage({ params }: PageProps) {
           <SomDeConclusao key={topico.id} status={statusTopico} />
           <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} acaoPdf={user ? <BotaoPdfTema topicoId={topico.id} /> : null} />
           <div className="entra" style={cascata(3)}>
-            <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} modelos3d={modelos3d} />
+            <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} videoPosicao={progresso.videoPosicaoSeg} modelos3d={modelos3d} />
           </div>
           <RevelarAoRolar>
             <TopicPrevNext areaPath={areaPath} prevTopico={prevTopico} nextTopico={nextTopico} />
