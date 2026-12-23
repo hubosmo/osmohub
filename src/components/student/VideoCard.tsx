@@ -39,7 +39,7 @@ export function VideoCard({ video, visto, posicion, ordem }: { video: VideoItem;
         ) : null}
         {avance > 0 && (
           <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50" role="progressbar" aria-label="Avance del video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)}>
-            <span className="block h-full" style={{ width: `${avance * 100}%`, backgroundColor: "var(--accent)" }} />
+            <span className="block h-full" style={{ width: `${avance * 100}%`, backgroundColor: "var(--cor-player)" }} />
           </span>
         )}
         {visto && (

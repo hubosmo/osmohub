@@ -67,6 +67,7 @@
   --text-inverse: #0f1a24;
 
   --accent: #00a6ff;
+  --cor-player: #00a6ff; /* cor do player de vídeo: fixa, não muda com a cor da matéria */
   --accent-hover: #0090e0;
   --accent-subtle: rgba(0, 166, 255, 0.12);
 
@@ -128,6 +129,7 @@
   --text-inverse: #ffffff;
 
   --accent: #00a6ff;
+  --cor-player: #00a6ff; /* cor do player de vídeo: fixa, não muda com a cor da matéria */
   --accent-hover: #0090e0;
   --accent-subtle: rgba(0, 166, 255, 0.10);
 
@@ -176,6 +178,7 @@
   --text-inverse: #0a0e18;
 
   --accent: #c31036;
+  --cor-player: #c31036; /* cor do player de vídeo: fixa, não muda com a cor da matéria */
   --accent-hover: #a50d2d;
   --accent-subtle: rgba(195, 16, 54, 0.14);
 
@@ -214,6 +217,7 @@
   --text-inverse: #ffffff;
 
   --accent: #c31036;
+  --cor-player: #c31036; /* cor do player de vídeo: fixa, não muda com a cor da matéria */
   --accent-hover: #a50d2d;
   --accent-subtle: rgba(195, 16, 54, 0.08);
 

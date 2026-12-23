@@ -204,7 +204,7 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
             Sigues en {Math.floor(posicaoInicial / 60)}:{String(posicaoInicial % 60).padStart(2, "0")}
           </span>
           <span className="absolute inset-x-0 bottom-0 h-1 bg-black/50">
-            <span className="block h-full" style={{ width: `${Math.min(100, (posicaoInicial / duracaoSeg) * 100)}%`, backgroundColor: "var(--accent)" }} />
+            <span className="block h-full" style={{ width: `${Math.min(100, (posicaoInicial / duracaoSeg) * 100)}%`, backgroundColor: "var(--cor-player)" }} />
           </span>
         </span>
       )}
