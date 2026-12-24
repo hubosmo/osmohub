@@ -101,7 +101,7 @@ export function RecuperarSenhaForm({ linkVencido }: { linkVencido: boolean }) {
                 </p>
               )}
 
-              <LoadingButton type="submit" loading={loading} loadingText="Enviando…" disabled={!email.trim()}>
+              <LoadingButton type="submit" loading={loading} loadingText="Enviando…" disabled={!email.trim() || captcha.falta}>
                 Enviar enlace <span className="btn-seta" aria-hidden="true">→</span>
               </LoadingButton>
 

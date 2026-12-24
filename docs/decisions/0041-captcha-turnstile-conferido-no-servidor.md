@@ -8,7 +8,7 @@ O limite por IP (ADR 0040) não impede tentativas vindas de muitos IPs. O Supaba
 
 ## Decisão
 
-- Widget Cloudflare Turnstile no login, cadastro, reenvio de confirmação e recuperação de senha (`components/auth/Captcha.tsx`, `appearance: interaction-only`).
+- Widget Cloudflare Turnstile no login, cadastro, reenvio de confirmação e recuperação de senha (`components/auth/Captcha.tsx`, sempre visível, com o botão desativado até a verificação passar; a versão que só aparecia quando precisava deixava o aluno clicar antes da hora, visto no celular).
 - `lib/auth/captcha.ts`: com a chave secreta do Supabase, o nosso servidor confere o token no `siteverify`; sem ela, repassa o token ao Supabase. Nunca os dois, porque o token vale uma vez. Sem resposta do Cloudflare, o envio é recusado.
 - O CAPTCHA do Supabase fica ligado para cobrir as chamadas diretas à API com a chave pública.
 - Variáveis: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY`. Sem elas, nada muda.

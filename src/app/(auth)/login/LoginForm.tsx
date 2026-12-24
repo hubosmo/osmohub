@@ -127,7 +127,7 @@ export function LoginForm() {
             </p>
           )}
 
-          <LoadingButton type="submit" loading={loading} loadingText="Entrando…">
+          <LoadingButton type="submit" loading={loading} loadingText="Entrando…" disabled={captcha.falta}>
             Entrar <span className="btn-seta" aria-hidden="true">→</span>
           </LoadingButton>
 

@@ -17,11 +17,13 @@ declare global {
 
 const CHAVE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-// Widget do Cloudflare Turnstile. Só aparece quando precisa que a pessoa faça algo (ADR 0041).
+// Widget do Cloudflare Turnstile, sempre visível: a pessoa vê a verificação desde o começo e sabe o que esperar
+// (no celular ele pode demorar alguns segundos e pedir um toque). ADR 0041.
 function Widget({ onToken }: { onToken: (token: string) => void }) {
-  const { isDark } = useAuthTheme();
+  const { isDark, textSub } = useAuthTheme();
   const alvo = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState(false);
+  const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
     if (!pronto || !alvo.current || !window.turnstile) return;
@@ -30,7 +32,6 @@ function Widget({ onToken }: { onToken: (token: string) => void }) {
       theme: isDark ? "dark" : "light",
       size: "flexible",
       language: "es",
-      appearance: "interaction-only",
       callback: onToken,
       "expired-callback": () => onToken(""),
       "error-callback": () => onToken(""),
@@ -40,13 +41,25 @@ function Widget({ onToken }: { onToken: (token: string) => void }) {
 
   return (
     <>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={() => setPronto(true)} />
-      <div ref={alvo} />
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        onReady={() => setPronto(true)}
+        onError={() => setFalhou(true)}
+      />
+      {/* Altura reservada: sem isto o botão pula quando o widget entra */}
+      <div className="relative min-h-[65px]">
+        {!pronto && (
+          <p role="status" className="absolute inset-0 flex items-center justify-center text-center text-xs" style={{ color: textSub }}>
+            {falhou ? "No se pudo cargar la verificación de seguridad. Recarga la página." : "Cargando la verificación de seguridad…"}
+          </p>
+        )}
+        <div ref={alvo} />
+      </div>
     </>
   );
 }
 
-// `campo` vai dentro do formulário e `token` para a server action. O token vale uma vez: chamar `renovar`
+// `campo` vai dentro do formulário, `token` para a server action e `falta` desativa o botão até a verificação passar. O token vale uma vez: chamar `renovar`
 // depois de cada envio que mantém a pessoa na tela. Sem a chave do Turnstile, não mostra nada.
 export function useCaptcha() {
   const [token, setToken] = useState("");
@@ -55,5 +68,5 @@ export function useCaptcha() {
     setToken("");
     setRodada((r) => r + 1);
   }, []);
-  return { token, renovar, campo: CHAVE ? <Widget key={rodada} onToken={setToken} /> : null };
+  return { token, renovar, falta: Boolean(CHAVE) && !token, campo: CHAVE ? <Widget key={rodada} onToken={setToken} /> : null };
 }
