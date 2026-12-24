@@ -22,7 +22,7 @@ Legenda: **OK** confirmado · **RISCO** precisa de correção · **VERIFICAR** n
 | Segredos no repositório | **OK** | `.env*` no `.gitignore`; nenhum arquivo de segredo versionado; nenhuma chave no código nem nas mensagens de commit (busca por padrões de chave) |
 | Chave de serviço do Supabase | **OK** | Só em código de servidor (`lib/supabase/admin.ts`, `lib/storage/*`, actions de admin) |
 | Uploads | **OK** | Buckets limitam tipo e tamanho: `capas` (jpeg, png, webp; 10 MB) e `modelos-3d` (glb; 30 MB) |
-| Rotas de API | **OK** | Só existem `auth/callback` e `auth/confirm` (o destino deste sai do tipo do link, não da URL). Não há outras rotas expostas |
+| Rotas de API | **OK** | Só existe `auth/callback`. A página `/auth/confirm` usa uma server action pública cuja credencial é o `token_hash` de uso único (destino definido pelo tipo do link). Não há outras rotas expostas |
 | Usuários com papel alto | **OK** | Cada banco tem 1 admin. Osmo: 1 admin e 1 aluno; Oxígeno: 1 admin |
 
 ---
