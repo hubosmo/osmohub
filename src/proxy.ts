@@ -73,8 +73,11 @@ export async function proxy(request: NextRequest) {
     const { data, error } = await medir("proxy: auth.getClaims", () => supabase.auth.getClaims());
     const sessaoId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : null;
     autenticado = !!data?.claims?.sub && !!sessaoId;
-    // Renovar o token falhou porque a sessão não existe mais no servidor
-    sessaoEncerrada = !autenticado && (error?.code === "session_not_found" || error?.code === "refresh_token_not_found");
+    // Havia cookie de sessão e ele não vale mais: o token venceu e a renovação foi recusada ("Refresh Token Not Found",
+    // visto nos logs de produção). O Supabase apaga a sessão e devolve só "sem sessão", sem o código, então o sinal é
+    // o cookie ter existido. Sem cookie nenhum (nunca entrou ou saiu pelo botão), não há aviso.
+    const tinhaCookieDeSessao = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+    sessaoEncerrada = !autenticado && (tinhaCookieDeSessao || error?.code === "session_not_found" || error?.code === "refresh_token_not_found");
 
     if (autenticado && sessaoId && !(await marcaRecente(request.cookies.get(COOKIE_SESSAO_VERIFICADA)?.value, sessaoId))) {
       const { data: u, error: e } = await medir("proxy: auth.getUser (confirmação)", () => supabase.auth.getUser());
