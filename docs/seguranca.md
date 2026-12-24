@@ -48,7 +48,7 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 ### Médio
 
-**R4. EM ANDAMENTO (ADR 0035, 2026-12-23): cabeçalhos de segurança.** Já ativos: HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`. A CSP está em modo «só relatar» (`Content-Security-Policy-Report-Only`): falta uma rodada de testes sem avisos no console e então passar para o modo que bloqueia. Texto original: `next.config.ts` não definia nenhum, faltava `Content-Security-Policy`, `Strict-Transport-Security` (HSTS), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors` e `Permissions-Policy`. A CSP precisa liberar Bunny, YouTube, Vimeo, Supabase Storage e Mercado Pago; fazer em modo «só relatar» primeiro, para não quebrar vídeos.
+**R4. RESOLVIDO (ADR 0035, 2026-12-24): cabeçalhos de segurança.** Ativos: HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` e `Content-Security-Policy` bloqueando. Falta trocar `unsafe-inline` por `nonce` (depois) e incluir as origens do pagamento quando ele chegar. Texto original: `next.config.ts` não definia nenhum, faltava `Content-Security-Policy`, `Strict-Transport-Security` (HSTS), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors` e `Permissions-Policy`. A CSP precisa liberar Bunny, YouTube, Vimeo, Supabase Storage e Mercado Pago; fazer em modo «só relatar» primeiro, para não quebrar vídeos.
 
 **R5. RESOLVIDO em 2026-12-23: HTML do conteúdo sanitizado.** `lib/sanitizar-html.ts` (pacote `xss`, sem DOM, roda no servidor e no navegador) filtra o HTML de `RichOrPlain`, `CollapsibleCaption` e `TopicVideoSection` antes de `dangerouslySetInnerHTML`. Lista fechada, escolhida a partir do que existe nos dois bancos (p, strong, em, u, ul, ol, li, h3, h4, a com href): parágrafos, títulos, negrito, itálico, sublinhado, marca-texto, listas, citação, código e links (sempre com `target="_blank"` e `rel="noopener noreferrer"`, só http/https/mailto/relativo). Sai tudo o mais: `<script>`, `<iframe>`, `<img>`, `style`, `on…=`, `javascript:`. Também protege o texto antigo sem HTML que era embrulhado em `<p>` sem escapar. O artigo (ArtigoRenderer) já passa pelo esquema do Tiptap e não usa HTML cru. Novo tag do editor? Incluir em `TAGS_PERMITIDAS`.
 
@@ -102,7 +102,7 @@ Itens que ainda não existem e que a auditoria completa tem que cobrir:
 1. ~~R1: atualizar o Next.js~~ (feito). Falta testar em produção.
 2. R2: trocar as chaves da Bunny e do Supabase da Oxígeno (passos do usuário; o código só muda se algo estiver fixo).
 3. Verificar a lista da seção 3 (pelo painel de cada serviço).
-4. R4: cabeçalhos de segurança (feito; falta testar a CSP e passar para o modo que bloqueia).
+4. R4: cabeçalhos de segurança (feito; CSP bloqueando desde 2026-12-24).
 5. ~~R5: sanitizar o HTML~~ (feito).
 6. R6: limite de tentativas, junto com o pagamento.
 7. Fase 12 com a seção 4 como checklist; depois, a auditoria completa.

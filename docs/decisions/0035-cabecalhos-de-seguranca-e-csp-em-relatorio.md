@@ -18,3 +18,7 @@ O site não definia nenhum cabeçalho de segurança (risco R4 em [docs/seguranca
 
 - Nenhuma tela muda hoje: só aparecem avisos no console.
 - Cada nova origem externa (vídeo, fonte, pagamento) precisa entrar na lista de `next.config.ts`, senão o aviso aparece e, depois da troca, o recurso é bloqueado.
+
+## Atualização: modo que bloqueia (2026-12-24)
+
+Testes em produção sem avisos de CSP (tema com vídeo, artigo, atlas e questionário; painel do admin). O cabeçalho passou a ser `Content-Security-Policy`. Antes da troca, a lista ganhou `https://www.gstatic.com` em `script-src` e `connect-src`: o `<model-viewer>` baixa de lá os descompactadores Draco/KTX2, e nenhum modelo comprimido com Draco tinha sido aberto no teste. Não testados no modo que bloqueia: modelo 3D, envio de arquivo no admin e login com Google. Se algo parar de funcionar, voltar a chave para `Content-Security-Policy-Report-Only` e ler o aviso no console.
