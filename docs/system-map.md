@@ -326,7 +326,7 @@ src/lib/brand.ts               → MARCA / MARCA_ID: nome, slogan, cores de meta
 src/lib/progresso.ts           → PONTUACAO_APROVACAO, FRACAO_VIDEO_ASSISTIDO, partesDoTopico e calcularStatusTopico (regra pura do status do tópico)
 src/lib/video/provedor.ts      → provedorDoVideo (youtube | vimeo | bunny | null): quais vídeos entram no progresso
 src/lib/quiz-scoring.ts        → avaliarTentativa: pontuação a partir do gabarito (função pura)
-src/lib/auth/session.ts         → getEstadoDaSessao / getSessionUser (sessão confirmada no Supabase, cache por requisição); exigirSessao: layouts protegidos mandam ao login se a sessão não existe mais (ADR 0038)
+src/lib/auth/session.ts         → getEstadoDaSessao / getSessionUser (usuário lido do token com getClaims, sem rede, cache por requisição); exigirSessao: layouts protegidos mandam ao login se a sessão não existe mais (ADR 0038)
 src/lib/safe-redirect.ts        → safeInternalPath(valor, fallback): valida destino de redirect
 src/lib/sanitizar-html.ts       → sanitizarHtml(html): lista fechada de tags/atributos (pacote xss, sem DOM); passa por aqui todo `dangerouslySetInnerHTML` com HTML do banco (RichOrPlain, CollapsibleCaption, TopicVideoSection)
 src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item num Set sem mutar)

@@ -2,7 +2,7 @@ import { exigirSessao } from "@/lib/auth/session";
 import { UserProvider } from "@/components/providers/UserProvider";
 
 export default async function QuizLayout({ children }: { children: React.ReactNode }) {
-  // Confirma a sessão no Supabase (o proxy só confere o token) e manda ao login se ela não existir mais
+  // Usuário do token (conferido localmente) ou login; a confirmação na rede fica no proxy (ADR 0038)
   const user = await exigirSessao();
 
   const userName =

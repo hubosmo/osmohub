@@ -7,8 +7,8 @@ import { iniciarRelogio, medir } from "@/lib/perf-log";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const fimLayout = iniciarRelogio();
-  // Confirma a sessão no Supabase (o proxy só confere o token) e manda ao login se ela não existir mais.
-  // Tem `cache`: a página reaproveita esta mesma chamada na requisição.
+  // Usuário do token (conferido localmente) ou login; a confirmação na rede fica no proxy (ADR 0038).
+  // Tem `cache`: a página reaproveita esta mesma leitura na requisição.
   const user = await exigirSessao();
 
   const userName =
