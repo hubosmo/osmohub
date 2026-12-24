@@ -8,10 +8,12 @@ import { LoadingButton } from "@/components/ui/LoadingButton";
 import { AuthInput } from "@/components/auth/AuthInput";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
+import { useCaptcha } from "@/components/auth/Captcha";
 import { solicitarRecuperacaoAction } from "./actions";
 
 export function RecuperarSenhaForm({ linkVencido }: { linkVencido: boolean }) {
   const { textMain, textSub, dividerColor } = useAuthTheme();
+  const captcha = useCaptcha();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState(linkVencido ? "El enlace expiró o ya fue usado. Pide uno nuevo con tu correo." : "");
@@ -22,8 +24,9 @@ export function RecuperarSenhaForm({ linkVencido }: { linkVencido: boolean }) {
     if (loading) return;
     setErro("");
     setLoading(true);
-    const r = await solicitarRecuperacaoAction(email);
+    const r = await solicitarRecuperacaoAction(email, captcha.token);
     setLoading(false);
+    captcha.renovar();
     if (r.error) { setErro(r.error); return; }
     setEnviadoPara(email.trim());
   }
@@ -89,6 +92,8 @@ export function RecuperarSenhaForm({ linkVencido }: { linkVencido: boolean }) {
                 onChange={setEmail}
                 icon={Mail}
               />
+
+              {captcha.campo}
 
               {erro && (
                 <p className="text-xs px-1 text-center" style={{ color: "var(--error)" }}>

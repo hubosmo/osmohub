@@ -5,18 +5,19 @@ const emDesenvolvimento = process.env.NODE_ENV === "development";
 // Content-Security-Policy que bloqueia (ADR 0035). Origem nova (player, pagamento, analytics) precisa entrar aqui,
 // senão o navegador recusa. Para investigar sem quebrar, trocar a chave para `Content-Security-Policy-Report-Only`.
 // O que cada origem libera: Supabase (Storage, login), Bunny/YouTube/Vimeo (vídeo e capas) e www.gstatic.com
-// (descompactadores Draco/KTX2 que o <model-viewer> baixa para modelos 3D comprimidos).
+// (descompactadores Draco/KTX2 que o <model-viewer> baixa para modelos 3D comprimidos) e challenges.cloudflare.com
+// (CAPTCHA Turnstile nas telas de conta, ADR 0041).
 const politicaDeConteudo = [
   "default-src 'self'",
   // 'wasm-unsafe-eval': decodificador Meshopt do <model-viewer>; 'unsafe-eval' só no dev (React)
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com${emDesenvolvimento ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://challenges.cloudflare.com${emDesenvolvimento ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co https://*.b-cdn.net https://img.youtube.com https://i.ytimg.com https://i.vimeocdn.com",
   "font-src 'self' data:",
   "media-src 'self' blob: https://*.supabase.co https://*.b-cdn.net",
   "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://www.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src https://iframe.mediadelivery.net https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-src https://challenges.cloudflare.com https://iframe.mediadelivery.net https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

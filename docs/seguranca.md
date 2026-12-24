@@ -52,7 +52,7 @@ Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem
 
 **R5. RESOLVIDO em 2026-12-23: HTML do conteúdo sanitizado.** `lib/sanitizar-html.ts` (pacote `xss`, sem DOM, roda no servidor e no navegador) filtra o HTML de `RichOrPlain`, `CollapsibleCaption` e `TopicVideoSection` antes de `dangerouslySetInnerHTML`. Lista fechada, escolhida a partir do que existe nos dois bancos (p, strong, em, u, ul, ol, li, h3, h4, a com href): parágrafos, títulos, negrito, itálico, sublinhado, marca-texto, listas, citação, código e links (sempre com `target="_blank"` e `rel="noopener noreferrer"`, só http/https/mailto/relativo). Sai tudo o mais: `<script>`, `<iframe>`, `<img>`, `style`, `on…=`, `javascript:`. Também protege o texto antigo sem HTML que era embrulhado em `<p>` sem escapar. O artigo (ArtigoRenderer) já passa pelo esquema do Tiptap e não usa HTML cru. Novo tag do editor? Incluir em `TAGS_PERMITIDAS`.
 
-**R6. Limite de tentativas: em parte resolvido (ADR 0040).** O IP do aluno é repassado ao Supabase Auth (só vale com `SUPABASE_SECRET_KEY` na Vercel e a opção ligada no painel), para o limite não ser dividido entre todos. Falta: CAPTCHA (Turnstile) no cadastro, login e recuperação, porque o limite por IP não impede tentativas de vários IPs; limite próprio para busca e quiz, a avaliar quando houver pagamento.
+**R6. Limite de tentativas: em parte resolvido (ADR 0040).** O IP do aluno é repassado ao Supabase Auth (só vale com `SUPABASE_SECRET_KEY` na Vercel e a opção ligada no painel), para o limite não ser dividido entre todos. CAPTCHA (Turnstile) pronto no código (ADR 0041), **falta ligar** (chaves na Vercel e opção no Supabase). Falta também limite próprio para busca e quiz, a avaliar quando houver pagamento.
 
 ### Baixo
 
@@ -104,5 +104,5 @@ Itens que ainda não existem e que a auditoria completa tem que cobrir:
 3. Verificar a lista da seção 3 (pelo painel de cada serviço).
 4. R4: cabeçalhos de segurança (feito; CSP bloqueando desde 2026-12-24).
 5. ~~R5: sanitizar o HTML~~ (feito).
-6. R6: IP repassado ao Supabase (feito); CAPTCHA pendente.
+6. R6: IP repassado ao Supabase (feito); CAPTCHA no código, a ligar (ADR 0041).
 7. Fase 12 com a seção 4 como checklist; depois, a auditoria completa.

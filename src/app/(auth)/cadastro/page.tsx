@@ -9,10 +9,12 @@ import { AuthInput } from "@/components/auth/AuthInput";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthGoogleOption } from "@/components/auth/AuthGoogleOption";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
+import { useCaptcha } from "@/components/auth/Captcha";
 
 export default function CadastroPage() {
   const { textMain, textSub } = useAuthTheme();
   const router = useRouter();
+  const captcha = useCaptcha();
   const [name, setName]                       = useState("");
   const [email, setEmail]                     = useState("");
   const [password, setPassword]               = useState("");
@@ -28,10 +30,11 @@ export default function CadastroPage() {
     if (passwordMismatch || !acceptTerms || loading) return;
     setServerError("");
     setLoading(true);
-    const result = await signUpAction(name, email, password);
+    const result = await signUpAction(name, email, password, captcha.token);
     setLoading(false);
     if (result.error) {
       setServerError(result.error);
+      captcha.renovar();
       return;
     }
     router.push(`/verificar-email?email=${encodeURIComponent(email)}`);
@@ -121,6 +124,8 @@ export default function CadastroPage() {
               .
             </span>
           </label>
+
+          {captcha.campo}
 
           {serverError && (
             <p className="text-xs px-1 text-center" style={{ color: "#EF4444" }}>

@@ -2,6 +2,7 @@
 
 import { origemDoSite } from "@/lib/auth/origem";
 import { createAuthClient } from "@/lib/supabase/server";
+import { conferirCaptcha } from "@/lib/auth/captcha";
 import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 import { sincronizarUsuario } from "@/lib/db/users";
 
@@ -12,8 +13,12 @@ interface SignUpResult {
 export async function signUpAction(
   name: string,
   email: string,
-  password: string
+  password: string,
+  captcha = ""
 ): Promise<SignUpResult> {
+  const verificacao = await conferirCaptcha(captcha);
+  if (verificacao.error) return { error: verificacao.error };
+
   const supabase = await createAuthClient();
   const origem = await origemDoSite();
 
@@ -22,6 +27,7 @@ export async function signUpAction(
     password,
     options: {
       data: { full_name: name },
+      captchaToken: verificacao.captchaToken,
       emailRedirectTo: `${origem}/auth/callback`,
     },
   });
@@ -50,15 +56,17 @@ export async function signUpAction(
 }
 
 // Reenvia o e-mail de confirmação do cadastro (tela "Revisa tu correo")
-export async function reenviarConfirmacaoAction(email: string): Promise<SignUpResult> {
+export async function reenviarConfirmacaoAction(email: string, captcha = ""): Promise<SignUpResult> {
   const limpo = email.trim().toLowerCase();
   if (!limpo) return { error: "No encontramos el correo. Vuelve al registro." };
+  const verificacao = await conferirCaptcha(captcha);
+  if (verificacao.error) return { error: verificacao.error };
   const supabase = await createAuthClient();
   const origem = await origemDoSite();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: limpo,
-    options: { emailRedirectTo: `${origem}/auth/callback` },
+    options: { emailRedirectTo: `${origem}/auth/callback`, captchaToken: verificacao.captchaToken },
   });
   if (error) {
     if (error.code === "over_request_rate_limit") return { error: MENSAGEM_MUITAS_TENTATIVAS };

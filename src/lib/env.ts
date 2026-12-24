@@ -7,6 +7,9 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   // Chave secreta (sb_secret_…): só para repassar o IP do aluno ao Supabase Auth (lib/auth/acesso-auth.ts)
   SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  // CAPTCHA (Cloudflare Turnstile, ADR 0041): as duas juntas, ou nenhuma
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
   // Database
   DATABASE_URL: z.string().min(1),

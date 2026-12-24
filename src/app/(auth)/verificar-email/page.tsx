@@ -7,11 +7,13 @@ import { MailCheck, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
+import { useCaptcha } from "@/components/auth/Captcha";
 import { reenviarConfirmacaoAction } from "../cadastro/actions";
 
 function VerificarEmailContent() {
   const { dividerColor, textMain, textSub } = useAuthTheme();
   const searchParams = useSearchParams();
+  const captcha = useCaptcha();
   const email = searchParams.get("email") ?? "";
 
   const [resent, setResent]       = useState(false);
@@ -21,8 +23,9 @@ function VerificarEmailContent() {
   async function handleResend() {
     setErro("");
     setResending(true);
-    const r = await reenviarConfirmacaoAction(email);
+    const r = await reenviarConfirmacaoAction(email, captcha.token);
     setResending(false);
+    captcha.renovar();
     if (r.error) { setErro(r.error); return; }
     setResent(true);
   }
@@ -76,6 +79,8 @@ function VerificarEmailContent() {
           transition={{ duration: 0.4, ease: "easeOut", delay: 0.48 }}
           className="w-full flex flex-col gap-3"
         >
+          {!resent && captcha.campo}
+
           {resent ? (
             <p className="text-sm font-semibold py-2.5" style={{ color: "var(--success)" }}>
               ✓ Si tu correo está pendiente de confirmación, te enviamos un nuevo enlace.

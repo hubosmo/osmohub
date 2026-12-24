@@ -6,14 +6,22 @@ import { isIP } from "node:net";
 // Sem `SUPABASE_SECRET_KEY`, segue com a chave pública, como antes.
 // ATENÇÃO: a chave secreta ignora o RLS. Usar este acesso só para chamadas `supabase.auth.*`.
 export function acessoAuth(cabecalhos: Headers): { chave: string; headers: Record<string, string> } {
-  const secreta = process.env.SUPABASE_SECRET_KEY;
-  if (!secreta?.startsWith("sb_secret_")) {
+  if (!usaChaveSecreta()) {
     return { chave: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, headers: {} };
   }
 
-  // Na Vercel os dois cabeçalhos são reescritos pela borda, então o visitante não escolhe o próprio IP
+  const ip = ipDoVisitante(cabecalhos);
+  return { chave: process.env.SUPABASE_SECRET_KEY!, headers: ip ? { "sb-forwarded-for": ip } : {} };
+}
+
+export function usaChaveSecreta(): boolean {
+  return !!process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_");
+}
+
+// Na Vercel os dois cabeçalhos são reescritos pela borda, então o visitante não escolhe o próprio IP
+export function ipDoVisitante(cabecalhos: Headers): string | null {
   const ip = (cabecalhos.get("x-real-ip") ?? cabecalhos.get("x-forwarded-for")?.split(",")[0] ?? "").trim();
-  return { chave: secreta, headers: isIP(ip) ? { "sb-forwarded-for": ip } : {} };
+  return isIP(ip) ? ip : null;
 }
 
 // 429 do Supabase: muitas tentativas pelo mesmo IP, ou e-mail pedido há pouco

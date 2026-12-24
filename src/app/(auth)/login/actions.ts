@@ -1,6 +1,7 @@
 "use server";
 
 import { createAuthClient } from "@/lib/supabase/server";
+import { conferirCaptcha } from "@/lib/auth/captcha";
 import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 import { sincronizarUsuario } from "@/lib/db/users";
 import { aplicarSessaoUnica } from "@/lib/auth/sessao-unica";
@@ -9,7 +10,10 @@ interface LoginResult {
   error?: string;
 }
 
-export async function loginAction(email: string, password: string): Promise<LoginResult> {
+export async function loginAction(email: string, password: string, captcha = ""): Promise<LoginResult> {
+  const verificacao = await conferirCaptcha(captcha);
+  if (verificacao.error) return { error: verificacao.error };
+
   let supabase;
   try {
     supabase = await createAuthClient();
@@ -19,7 +23,7 @@ export async function loginAction(email: string, password: string): Promise<Logi
 
   let data: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>["data"];
   try {
-    const result = await supabase.auth.signInWithPassword({ email, password });
+    const result = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: verificacao.captchaToken } });
     if (result.error) {
       if (ehLimiteDeTentativas(result.error)) return { error: MENSAGEM_MUITAS_TENTATIVAS };
       const msg = result.error.message;
