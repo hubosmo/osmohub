@@ -1,7 +1,8 @@
 "use server";
 
 import { origemDoSite } from "@/lib/auth/origem";
-import { createClient } from "@/lib/supabase/server";
+import { createAuthClient } from "@/lib/supabase/server";
+import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 import { sincronizarUsuario } from "@/lib/db/users";
 
 interface SignUpResult {
@@ -13,7 +14,7 @@ export async function signUpAction(
   email: string,
   password: string
 ): Promise<SignUpResult> {
-  const supabase = await createClient();
+  const supabase = await createAuthClient();
   const origem = await origemDoSite();
 
   const { data, error } = await supabase.auth.signUp({
@@ -26,6 +27,7 @@ export async function signUpAction(
   });
 
   if (error) {
+    if (ehLimiteDeTentativas(error)) return { error: MENSAGEM_MUITAS_TENTATIVAS };
     if (error.message.includes("already registered") || error.message.includes("already exists")) {
       return { error: "Ya existe una cuenta con este correo. Intenta iniciar sesión." };
     }
@@ -51,7 +53,7 @@ export async function signUpAction(
 export async function reenviarConfirmacaoAction(email: string): Promise<SignUpResult> {
   const limpo = email.trim().toLowerCase();
   if (!limpo) return { error: "No encontramos el correo. Vuelve al registro." };
-  const supabase = await createClient();
+  const supabase = await createAuthClient();
   const origem = await origemDoSite();
   const { error } = await supabase.auth.resend({
     type: "signup",
@@ -59,7 +61,8 @@ export async function reenviarConfirmacaoAction(email: string): Promise<SignUpRe
     options: { emailRedirectTo: `${origem}/auth/callback` },
   });
   if (error) {
-    if (error.status === 429 || /rate limit|security purposes/i.test(error.message)) {
+    if (error.code === "over_request_rate_limit") return { error: MENSAGEM_MUITAS_TENTATIVAS };
+    if (ehLimiteDeTentativas(error)) {
       return { error: "Ya reenviamos el correo hace poco. Espera un minuto e intenta de nuevo." };
     }
     console.error("[reenviarConfirmacaoAction]", error.message);

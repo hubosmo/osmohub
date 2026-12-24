@@ -291,6 +291,7 @@
         "src/app/(auth)/login/page.tsx",
         "src/app/(auth)/login/LoginForm.tsx",
         "src/lib/auth/sessao-unica.ts",
+        "src/lib/auth/acesso-auth.ts",
         "src/lib/db/sessoes.ts",
         "src/app/(auth)/cadastro/page.tsx",
         "src/app/(auth)/verificar-email/page.tsx",

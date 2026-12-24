@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { medir } from "@/lib/perf-log";
+import { acessoAuth } from "@/lib/auth/acesso-auth";
 import { COOKIE_SESSAO_VERIFICADA, criarMarca, marcaRecente } from "@/lib/auth/sessao-verificada";
 
 // Next 16: o antigo `middleware.ts` agora é `proxy.ts` e roda no Node.js, na região da função (iad1), perto do Supabase (ADR 0037)
@@ -43,10 +44,13 @@ export async function proxy(request: NextRequest) {
 
   let supabaseResponse = NextResponse.next({ request });
 
+  // A renovação da sessão conta no limite do Supabase: vai com o IP do aluno (ADR 0040). Só chamadas de Auth aqui
+  const acesso = acessoAuth(request.headers);
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    acesso.chave,
     {
+      global: { headers: acesso.headers },
       cookies: {
         getAll() {
           return request.cookies.getAll();

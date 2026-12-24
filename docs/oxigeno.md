@@ -38,7 +38,7 @@ Nunca `db push` nem `migrate dev` em nenhum dos dois Supabase. Uma tabela nova p
 As mesmas de `src/lib/env.ts`, com os valores de cada marca:
 
 - `NEXT_PUBLIC_BRAND` (`oxigeno` só no projeto da Oxígeno)
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY` (opcional, ADR 0040)
 - `DATABASE_URL` (pooler, porta 6543, `pgbouncer=true`) e `DIRECT_URL` (porta 5432)
 - `NEXT_PUBLIC_APP_URL` (endereço público do site: é para onde apontam os links dos e-mails)
 - `BUNNY_STREAM_API_KEY`, `BUNNY_CDN_HOSTNAME` (da biblioteca da marca)

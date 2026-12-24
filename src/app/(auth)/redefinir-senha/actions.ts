@@ -1,6 +1,7 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAuthClient } from "@/lib/supabase/server";
+import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 
 interface Resultado {
   error?: string;
@@ -10,7 +11,7 @@ interface Resultado {
 export async function redefinirSenhaAction(senha: string): Promise<Resultado> {
   if (senha.length < 6) return { error: "La contraseña debe tener al menos 6 caracteres." };
 
-  const supabase = await createClient();
+  const supabase = await createAuthClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) {
     return { error: "El enlace expiró o ya fue usado. Pide uno nuevo para cambiar tu contraseña." };
@@ -18,6 +19,7 @@ export async function redefinirSenhaAction(senha: string): Promise<Resultado> {
 
   const { error } = await supabase.auth.updateUser({ password: senha });
   if (error) {
+    if (ehLimiteDeTentativas(error)) return { error: MENSAGEM_MUITAS_TENTATIVAS };
     if (/different from the old|same as the old|same_password/i.test(error.message + (error.code ?? ""))) {
       return { error: "La nueva contraseña debe ser diferente de la anterior." };
     }

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAuthClient } from "@/lib/supabase/server";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { aplicarSessaoUnica } from "@/lib/auth/sessao-unica";
 import { NextResponse } from "next/server";
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const next = safeInternalPath(searchParams.get("next") ?? undefined, "/dashboard");
 
   if (code) {
-    const supabase = await createClient();
+    const supabase = await createAuthClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       if (data.session) await aplicarSessaoUnica(data.session.user, data.session.access_token);

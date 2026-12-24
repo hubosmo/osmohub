@@ -1,6 +1,7 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAuthClient } from "@/lib/supabase/server";
+import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 import { sincronizarUsuario } from "@/lib/db/users";
 import { aplicarSessaoUnica } from "@/lib/auth/sessao-unica";
 
@@ -11,7 +12,7 @@ interface LoginResult {
 export async function loginAction(email: string, password: string): Promise<LoginResult> {
   let supabase;
   try {
-    supabase = await createClient();
+    supabase = await createAuthClient();
   } catch {
     return { error: "Error de configuración del servidor. Contacta al soporte." };
   }
@@ -20,6 +21,7 @@ export async function loginAction(email: string, password: string): Promise<Logi
   try {
     const result = await supabase.auth.signInWithPassword({ email, password });
     if (result.error) {
+      if (ehLimiteDeTentativas(result.error)) return { error: MENSAGEM_MUITAS_TENTATIVAS };
       const msg = result.error.message;
       if (msg.includes("Invalid login credentials") || msg.includes("invalid_credentials")) {
         return { error: "Correo o contraseña incorrectos." };

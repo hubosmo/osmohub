@@ -82,3 +82,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0037](0037-proxy-no-node-em-vez-de-middleware-no-edge.md) | `proxy.ts` (Node.js) no lugar de `middleware.ts` (edge) | Aceita |
 | [0038](0038-proxy-confere-token-localmente.md) | O proxy confere o token localmente; a sessão é confirmada nos layouts | Aceita |
 | [0039](0039-link-de-email-com-token-hash.md) | Link de e-mail com `token_hash`: funciona em qualquer aparelho | Aceita |
+| [0040](0040-ip-do-aluno-no-supabase-auth.md) | O IP do aluno vai para o Supabase Auth (limite de tentativas por pessoa) | Aceita |

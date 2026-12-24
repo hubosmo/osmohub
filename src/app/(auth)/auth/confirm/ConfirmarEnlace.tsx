@@ -26,8 +26,13 @@ export function ConfirmarEnlace({ tokenHash, tipo, titulo, boton }: Props) {
     setErro("");
     setLoading(true);
     try {
-      const { destino } = await confirmarEnlaceAction(tokenHash, tipo);
-      router.replace(destino);
+      const resultado = await confirmarEnlaceAction(tokenHash, tipo);
+      if ("error" in resultado) {
+        setErro(resultado.error);
+        setLoading(false);
+        return;
+      }
+      router.replace(resultado.destino);
     } catch {
       setErro("No pudimos continuar. Revisa tu conexión e intenta nuevamente.");
       setLoading(false);

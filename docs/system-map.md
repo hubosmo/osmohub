@@ -461,6 +461,7 @@ layout.admin → admin.content → [panels] → [server actions] → [lib/db]
 | `NEXT_PUBLIC_SUPABASE_URL` | Cliente Supabase (browser) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cliente Supabase (browser) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Cliente Supabase admin (server only) |
+| `SUPABASE_SECRET_KEY` | Opcional, server only: repassa o IP do aluno ao Supabase Auth (`lib/auth/acesso-auth.ts`, ADR 0040) |
 | `DATABASE_URL` | Prisma (pooled) |
 | `DIRECT_URL` | Prisma (direto — migrações) |
 | `MUX_TOKEN_ID` | API Mux |
