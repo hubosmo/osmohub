@@ -20,4 +20,4 @@ Migrar para `proxy.ts` (nome novo do middleware no Next 16, que roda no **Node.j
 
 ## Verificação
 
-Medir de novo o `proxy: auth.getUser` em produção com `PERF_LOG=1`: esperado bem abaixo dos 166 a 588 ms de antes.
+Medido em produção com `PERF_LOG=1`: o `proxy: auth.getUser` ficou entre 154 e 622 ms, praticamente igual aos 166 a 588 ms de antes. Sem ganho; resolvido no ADR 0038.

@@ -1,6 +1,6 @@
 # 0038 — O proxy confere o token localmente; a sessão é confirmada nos layouts
 
-**Status:** Aceita (2026-12-23). Falta medir o ganho em produção.
+**Status:** Aceita e medida em produção (2026-12-23).
 
 ## Contexto
 
@@ -24,3 +24,10 @@ Depois da migração para `proxy.ts` (ADR 0037), o `auth.getUser` do proxy conti
 ## Verificação (local, 2026-12-23)
 
 Sem login, com cookie inválido e com token forjado (formato válido, `kid` real do projeto, assinatura falsa): todas as rotas protegidas responderam 307 para o login. Cookie assinado: cookie de outra sessão, carimbo alterado, assinatura alterada e vencido foram recusados. Falta testar com login real: aluno, admin e sessão encerrada em dois navegadores (o aviso precisa aparecer). Em produção: medir `proxy: auth.getClaims` com `PERF_LOG=1` (esperado: poucos ms).
+
+## Resultado em produção (2026-12-23)
+
+- `proxy: auth.getClaims`: 0 a 8 ms (era 154 a 622 ms com `getUser`). `sessao: auth.getClaims`: 8 ms (era 116 a 181 ms).
+- Espera do servidor no tema: 0,50 a 0,62 s (era 0,75 a 1,1 s antes desta mudança e 1,08 a 1,65 s no início do dia).
+- Testado com login real: aluno, admin, quiz e sessão encerrada em dois navegadores (o aparelho antigo cai no login com o aviso).
+- Nos logs, quando uma sessão é encerrada aparecem várias linhas `[auth] sessão recusada pelo Supabase: sem código (400)` no mesmo segundo: são os links do menu pré-carregados pelo Next, cada um confirmando a sessão. O «sem código (400)» é o `session_not_found` do servidor, que a biblioteca do Supabase converte em `AuthSessionMissingError`. Também aparece `Refresh Token Not Found` quando a sessão cai com o token já vencido. Ambos são esperados.
