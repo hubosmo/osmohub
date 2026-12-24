@@ -14,6 +14,7 @@ MARCAS = {
 
 EMAILS = {
     "confirmar-cadastro": dict(
+        tipo="email",
         assunto="Confirma tu cuenta en {nome}",
         titulo="¡Bienvenido a {nome}!",
         texto="Gracias por registrarte. Confirma tu correo para activar tu cuenta y empezar a estudiar.",
@@ -21,6 +22,7 @@ EMAILS = {
         nota="Si no creaste una cuenta en {nome}, puedes ignorar este correo.",
     ),
     "redefinir-senha": dict(
+        tipo="recovery",
         assunto="Crea una nueva contraseña para {nome}",
         titulo="¿Olvidaste tu contraseña?",
         texto="Recibimos un pedido para cambiar la contraseña de tu cuenta. Haz clic en el botón para crear una nueva. El enlace vence en una hora.",
@@ -28,6 +30,7 @@ EMAILS = {
         nota="Si no pediste este cambio, ignora este correo: tu contraseña actual sigue igual.",
     ),
     "trocar-email": dict(
+        tipo="email_change",
         assunto="Confirma tu nuevo correo en {nome}",
         titulo="Confirma tu nuevo correo",
         texto="Pediste cambiar el correo de tu cuenta de <strong>{{{{ .Email }}}}</strong> a <strong>{{{{ .NewEmail }}}}</strong>. Confírmalo con el botón de abajo.",
@@ -35,6 +38,7 @@ EMAILS = {
         nota="Si no pediste este cambio, ignora este correo y tu cuenta seguirá con el correo actual.",
     ),
     "convite": dict(
+        tipo="invite",
         assunto="Te invitaron a {nome}",
         titulo="¡Tu lugar en {nome} está listo!",
         texto="Creamos tu cuenta en la nueva plataforma de {nome}. Haz clic en el botón para activarla y elegir tu contraseña.",
@@ -42,6 +46,7 @@ EMAILS = {
         nota="Si no esperabas esta invitación, puedes ignorar este correo.",
     ),
     "link-magico": dict(
+        tipo="email",
         assunto="Tu enlace para entrar a {nome}",
         titulo="Entra a {nome}",
         texto="Usa el botón de abajo para iniciar sesión. El enlace vale una sola vez.",
@@ -49,6 +54,9 @@ EMAILS = {
         nota="Si no pediste este enlace, ignora este correo.",
     ),
 }
+
+# Link próprio (rota /auth/confirm, ADR 0039): abre em qualquer aparelho. Usa a Site URL do projeto (sem "/" no final).
+LINK = "{{{{ .SiteURL }}}}/auth/confirm?token_hash={{{{ .TokenHash }}}}&amp;type="
 
 BASE = """<!DOCTYPE html>
 <html lang="es">
@@ -75,12 +83,12 @@ BASE = """<!DOCTYPE html>
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
               <tr>
                 <td align="center" style="border-radius:10px;background-color:{destaque};">
-                  <a href="{{{{ .ConfirmationURL }}}}" target="_blank" style="display:block;padding:14px 24px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:10px;">{botao} &rarr;</a>
+                  <a href="{link}" target="_blank" style="display:block;padding:14px 24px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:10px;">{botao} &rarr;</a>
                 </td>
               </tr>
             </table>
             <p style="margin:28px 0 6px;font-size:12px;line-height:1.5;color:{apagado};">Si el botón no funciona, copia y pega este enlace en tu navegador:</p>
-            <p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{{{{ .ConfirmationURL }}}}" style="color:{destaque};text-decoration:underline;">{{{{ .ConfirmationURL }}}}</a></p>
+            <p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{link}" style="color:{destaque};text-decoration:underline;">{link}</a></p>
             <p style="margin:0;padding-top:20px;border-top:1px solid {borda};font-size:12px;line-height:1.5;color:{apagado};">{nota}</p>
           </td>
         </tr>
@@ -102,12 +110,14 @@ for marca, m in MARCAS.items():
     pasta = os.path.join(aqui, marca); os.makedirs(pasta, exist_ok=True)
     linhas = [f"# E-mails de autenticação — {m['nome']}", "",
               "Colar em Supabase → Authentication → Emails → Templates (um por aba). Gerados por `python supabase/emails/gerar.py`.", "",
+              "Antes: a **Site URL** (Authentication → URL Configuration) precisa ser o endereço público, sem `/` no final (ADR 0039).", "",
               "| Aba no Supabase | Arquivo | Assunto (Subject) |", "|---|---|---|"]
     abas = {"confirmar-cadastro": "Confirm signup", "redefinir-senha": "Reset password", "trocar-email": "Change email address",
             "convite": "Invite user", "link-magico": "Magic link"}
     for nome_arq, e in EMAILS.items():
-        campos = {k: v.format(nome=m["nome"]) for k, v in e.items()}
-        html = BASE.format(**m, **{k: v for k, v in campos.items() if k != "nome"})
+        campos = {k: v.format(nome=m["nome"]) for k, v in e.items() if k != "tipo"}
+        link = LINK.replace("{{{{", "{{").replace("}}}}", "}}") + e["tipo"]
+        html = BASE.format(link=link, **m, **{k: v for k, v in campos.items() if k != "nome"})
         open(os.path.join(pasta, f"{nome_arq}.html"), "w", encoding="utf-8", newline="\n").write(html)
         linhas.append(f"| {abas[nome_arq]} | `{nome_arq}.html` | {campos['assunto']} |")
     open(os.path.join(pasta, "README.md"), "w", encoding="utf-8", newline="\n").write("\n".join(linhas) + "\n")
