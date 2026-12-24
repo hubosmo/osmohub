@@ -8,7 +8,7 @@ Hoje o mesmo login funciona em quantos aparelhos quiserem, a sessão praticament
 
 ## Decisão
 
-- **Um aparelho por conta.** Ao entrar, o servidor encerra as outras sessões do aluno (apaga as linhas dele em `auth.sessions`, menos a nova). Como o middleware valida a sessão no servidor a cada página (`getUser()`), o aparelho antigo sai na hora e vê um aviso em espanhol («Iniciaste sesión en otro dispositivo»). Regras:
+- **Um aparelho por conta.** Ao entrar, o servidor encerra as outras sessões do aluno (apaga as linhas dele em `auth.sessions`, menos a nova). Como a sessão é confirmada no servidor a cada página (`getUser()`; desde o ADR 0038 isso acontece nos layouts protegidos, e não mais no proxy), o aparelho antigo sai na hora e vê um aviso em espanhol («Iniciaste sesión en otro dispositivo»). Regras:
   - Vale para alunos. O papel ADMIN fica de fora, para o time poder testar em mais de um navegador.
   - O limite vale por login, não por aba: várias abas do mesmo navegador compartilham a sessão e continuam funcionando.
   - Trocar a senha encerra todas as outras sessões (`signOut({ scope: "others" })`).

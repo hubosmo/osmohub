@@ -1,6 +1,6 @@
 # 0037 — `proxy.ts` (Node.js) no lugar de `middleware.ts` (edge)
 
-**Status:** Aceita (2026-12-23). Falta confirmar o ganho em produção (ver Verificação).
+**Status:** Aceita (2026-12-23). Medido em produção: o `getUser` do proxy continuou entre 154 e 622 ms, então a mudança de runtime não trouxe ganho. A correção veio no ADR 0038 (o proxy passou a conferir o token localmente). A migração fica, porque resolve o aviso de obsoleto.
 
 ## Contexto
 

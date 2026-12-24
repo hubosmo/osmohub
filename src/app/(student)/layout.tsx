@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth/session";
+import { exigirSessao } from "@/lib/auth/session";
 import { isAdminUser } from "@/lib/auth/admin";
 import { getNavData } from "@/lib/db/cursos";
 import { getNovedadesDelAlumno } from "@/lib/db/novedades";
@@ -7,8 +7,9 @@ import { iniciarRelogio, medir } from "@/lib/perf-log";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const fimLayout = iniciarRelogio();
-  // `getSessionUser` tem `cache`: a página reaproveita esta mesma chamada ao Supabase Auth na requisição
-  const user = await getSessionUser();
+  // Confirma a sessão no Supabase (o proxy só confere o token) e manda ao login se ela não existir mais.
+  // Tem `cache`: a página reaproveita esta mesma chamada na requisição.
+  const user = await exigirSessao();
 
   const userName =
     (user?.user_metadata?.full_name as string | undefined) ??

@@ -326,7 +326,7 @@ src/lib/brand.ts               → MARCA / MARCA_ID: nome, slogan, cores de meta
 src/lib/progresso.ts           → PONTUACAO_APROVACAO, FRACAO_VIDEO_ASSISTIDO, partesDoTopico e calcularStatusTopico (regra pura do status do tópico)
 src/lib/video/provedor.ts      → provedorDoVideo (youtube | vimeo | bunny | null): quais vídeos entram no progresso
 src/lib/quiz-scoring.ts        → avaliarTentativa: pontuação a partir do gabarito (função pura)
-src/lib/auth/session.ts         → getSessionUser: usuário da sessão, com cache por requisição
+src/lib/auth/session.ts         → getEstadoDaSessao / getSessionUser (sessão confirmada no Supabase, cache por requisição); exigirSessao: layouts protegidos mandam ao login se a sessão não existe mais (ADR 0038)
 src/lib/safe-redirect.ts        → safeInternalPath(valor, fallback): valida destino de redirect
 src/lib/sanitizar-html.ts       → sanitizarHtml(html): lista fechada de tags/atributos (pacote xss, sem DOM); passa por aqui todo `dangerouslySetInnerHTML` com HTML do banco (RichOrPlain, CollapsibleCaption, TopicVideoSection)
 src/lib/utils.ts                → cn() (classes) e toggleInSet() (alterna item num Set sem mutar)
@@ -341,7 +341,7 @@ src/lib/termo.ts                → normalizarTermo: «Término cubierto» sempr
 src/lib/motion.ts               → tokens de animação (framer-motion)
 src/lib/auth/admin.ts           → isAdminUser, getAdminUser, requireAdmin (autorização, ADR 0011)
 src/lib/auth/sessao-unica.ts    → aplicarSessaoUnica(user, accessToken): um aparelho por conta, encerra as outras sessões do aluno (admin fica de fora); chamada no login e no /auth/callback (ADR 0036)
-src/proxy.ts                    → (era middleware.ts, ADR 0037) exige login em rotas de aluno/admin (falha fechada); papel NÃO é checado aqui
+src/proxy.ts                    → (era middleware.ts, ADR 0037) confere o token localmente com getClaims (ADR 0038) e exige login em rotas de aluno/admin (falha fechada); papel NÃO é checado aqui
 scripts/check-file-sizes.mjs    → verifica limites de linhas do CLAUDE.md (catraca com file-size-baseline.json)
 scripts/check-admin-actions.mjs → falha se uma server action de admin não começar com requireAdmin()
 scripts/check-db-access.mjs     → falha se um arquivo fora de src/lib/ importar o Prisma (queries ficam em lib/db/)
@@ -541,7 +541,7 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 
 ## Recuperação de senha e e-mails de autenticação
 
-- `/recuperar-senha` → `solicitarRecuperacaoAction` (`resetPasswordForEmail`, não revela se o e-mail tem conta). O link do e-mail passa por `/auth/callback?next=/redefinir-senha`; link vencido volta para `/recuperar-senha?erro=enlace`. Ao trocar a senha, as outras sessões são encerradas. O proxy, ao ver `session_not_found`, manda ao `/login?motivo=sesion-cerrada` (aviso: a sessão foi encerrada por outro login ou troca de senha).
+- `/recuperar-senha` → `solicitarRecuperacaoAction` (`resetPasswordForEmail`, não revela se o e-mail tem conta). O link do e-mail passa por `/auth/callback?next=/redefinir-senha`; link vencido volta para `/recuperar-senha?erro=enlace`. Ao trocar a senha, as outras sessões são encerradas. O layout protegido (`exigirSessao`, ADR 0038), ao ver `session_not_found`, manda ao `/login?motivo=sesion-cerrada` (aviso: a sessão foi encerrada por outro login ou troca de senha).
 - `/redefinir-senha` → `redefinirSenhaAction` (`updateUser` com a sessão aberta pelo link; nunca id do cliente).
 - `/verificar-email` → "Reenviar" chama `reenviarConfirmacaoAction` (`auth.resend`).
 - Endereço dos links: `lib/auth/origem.ts` (`NEXT_PUBLIC_APP_URL` ou a origem da requisição).

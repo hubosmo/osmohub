@@ -80,3 +80,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0035](0035-cabecalhos-de-seguranca-e-csp-em-relatorio.md) | Cabeçalhos de segurança e CSP primeiro só em modo relatório | Aceita |
 | [0036](0036-um-aparelho-por-conta-e-video-com-link-assinado.md) | Um aparelho por conta e vídeo com link assinado | Aceita |
 | [0037](0037-proxy-no-node-em-vez-de-middleware-no-edge.md) | `proxy.ts` (Node.js) no lugar de `middleware.ts` (edge) | Aceita |
+| [0038](0038-proxy-confere-token-localmente.md) | O proxy confere o token localmente; a sessão é confirmada nos layouts | Aceita |

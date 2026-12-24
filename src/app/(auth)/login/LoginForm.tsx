@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, ShieldAlert } from "lucide-react";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { loginAction } from "./actions";
 import { AuthInput } from "@/components/auth/AuthInput";
@@ -57,9 +57,19 @@ export function LoginForm() {
         )}
 
         {sesionCerrada && (
-          <p role="status" className="rounded-xl border px-4 py-3 text-sm leading-relaxed" style={{ borderColor: "var(--border)", color: textSub }}>
-            Tu sesión se cerró porque iniciaste sesión en otro dispositivo o cambiaste la contraseña. Ingresa de nuevo para continuar.
-          </p>
+          <div
+            role="alert"
+            className="flex gap-3 rounded-xl border px-4 py-3 text-sm leading-relaxed"
+            style={{ borderColor: "color-mix(in srgb, var(--warning) 45%, transparent)", background: "color-mix(in srgb, var(--warning) 10%, transparent)", color: textMain }}
+          >
+            <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5" style={{ color: "var(--warning)" }} aria-hidden />
+            <div className="flex flex-col gap-1">
+              <strong className="font-semibold">Tu cuenta se abrió en otro dispositivo</strong>
+              <span style={{ color: textSub }}>
+                Por seguridad, tu cuenta solo puede usarse en un dispositivo a la vez, así que cerramos esta sesión. Si no fuiste tú, ingresa y cambia tu contraseña.
+              </span>
+            </div>
+          </div>
         )}
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>

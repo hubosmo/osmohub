@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: cabecalhosDeSeguranca }];
   },
+  // Em desenvolvimento o Next escreve no terminal cada server action com os argumentos, o que inclui a senha do
+  // `loginAction`. Desligado para a senha nunca ir parar em log.
+  logging: { serverFunctions: false },
   experimental: {
     serverActions: {
       // `localhost` só vale fora de produção (docs/seguranca.md, R7)
