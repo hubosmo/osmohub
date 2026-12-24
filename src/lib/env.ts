@@ -19,6 +19,9 @@ const envSchema = z.object({
   BUNNY_STREAM_API_KEY: z.string().min(1).optional(),
   BUNNY_CDN_HOSTNAME: z.string().min(1).optional(),
 
+  // Diagnóstico: "1" escreve o tempo de cada etapa nos logs (lib/perf-log.ts). Sem ela, desligado
+  PERF_LOG: z.enum(["1"]).optional(),
+
   // App
   // Marca publicada por este deploy (lib/brand.ts, ADR 0019). Sem ela: Osmo
   NEXT_PUBLIC_BRAND: z.enum(["osmo", "oxigeno"]).default("osmo"),

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { medir } from "@/lib/perf-log";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -63,7 +64,7 @@ export async function middleware(request: NextRequest) {
 
   let user = null;
   try {
-    const { data, error } = await supabase.auth.getUser();
+    const { data, error } = await medir("middleware: auth.getUser", () => supabase.auth.getUser());
     user = data.user;
     // A sessão deixou de existir no servidor (outro login ou troca de senha, ADR 0036): o login mostra o aviso
     sessaoEncerrada = !user && error?.code === "session_not_found";

@@ -79,6 +79,10 @@ Cada consulta aparece no log com mais 3 comandos (`BEGIN`, `DEALLOCATE ALL`, `CO
 
 ---
 
+## Medição por etapa em produção (`PERF_LOG`)
+
+`lib/perf-log.ts` escreve `[perf] etapa: N ms` nos logs quando a variável `PERF_LOG=1` está definida; sem ela não faz nada. Etapas medidas: `middleware: auth.getUser`, `sessao: auth.getUser`, `layout: isAdminUser / getNavData / novedades` e `layout (total até montar)`, `tema: getTopicoPorSlug / espera da sessão / resumo de tentativas / progresso / modelos 3D / miniatura do vídeo` e `tema (total até montar)`. Para usar: Vercel → Settings → Environment Variables → `PERF_LOG=1` (Production) → Redeploy; carregar um tema 3 vezes; ler em Logs (filtrar por `[perf]`); depois apagar a variável e fazer Redeploy. Não mede o render do JSX (a hidratação e o Tiptap ficam fora, ver P6). Para novas medições, envolver a etapa com `medir("rótulo", () => ...)`.
+
 ## 5. Ordem sugerida
 
 1. ~~**P1**: converter os fundos para WebP~~ (feito).

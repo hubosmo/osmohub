@@ -24,6 +24,7 @@ import type { ModeloParaAluno } from "@/components/student/TopicAtlas3DSection";
 import { TopicPrevNext } from "@/components/student/TopicPrevNext";
 import { RevelarAoRolar } from "@/components/student/RevelarAoRolar";
 import { cascata } from "@/lib/motion";
+import { iniciarRelogio, medir } from "@/lib/perf-log";
 
 interface PageProps {
   params: Promise<{ curso: string; disciplina: string; area: string; topico: string }>;
@@ -33,8 +34,9 @@ export default async function TopicoPage({ params }: PageProps) {
   const { curso: cursoSlug, disciplina: disciplinaSlug, area: areaSlug, topico: topicoSlug } = await params;
 
   // A sessão não depende do tema: começa já, junto com a busca do tema (o layout reaproveita a mesma chamada)
+  const fimPagina = iniciarRelogio();
   const userPromise = getSessionUser();
-  const topico = await getTopicoPorSlug(cursoSlug, disciplinaSlug, areaSlug, topicoSlug).catch(() => null);
+  const topico = await medir("tema: getTopicoPorSlug", () => getTopicoPorSlug(cursoSlug, disciplinaSlug, areaSlug, topicoSlug).catch(() => null));
   if (!topico) notFound();
 
   const { area } = topico;
@@ -46,7 +48,7 @@ export default async function TopicoPage({ params }: PageProps) {
   const prevTopico = currentIdx > 0 ? area.topicos[currentIdx - 1] : null;
   const nextTopico = currentIdx < area.topicos.length - 1 ? area.topicos[currentIdx + 1] : null;
 
-  const user = await userPromise;
+  const user = await medir("tema: espera da sessão", () => userPromise);
   const quizIds = (topico.quizzes ?? []).map((j) => j.quiz.id);
   const semProgresso = { artigoLido: false, videoAssistido: false, videoPosicaoSeg: 0 };
 
@@ -54,13 +56,13 @@ export default async function TopicoPage({ params }: PageProps) {
   const [resumoQuizzes, progresso, modelosBrutos, thumbnailVideo] = await Promise.all([
     // Histórico do aluno nos quizzes deste tópico (última e melhor pontuação)
     user
-      ? getResumoTentativas(user.id, quizIds).catch(() => ({} as Record<string, ResumoTentativas>))
+      ? medir("tema: resumo de tentativas", () => getResumoTentativas(user.id, quizIds).catch(() => ({} as Record<string, ResumoTentativas>)))
       : Promise.resolve({} as Record<string, ResumoTentativas>),
     // Progresso: artigo lido e vídeo assistido
-    user ? getProgressoTopico(user.id, topico.id).catch(() => semProgresso) : Promise.resolve(semProgresso),
+    user ? medir("tema: progresso", () => getProgressoTopico(user.id, topico.id).catch(() => semProgresso)) : Promise.resolve(semProgresso),
     // Atlas 3D: consulta separada; se as tabelas ainda não existem no banco, a seção simplesmente não aparece
-    getModelos3dDoTopico(topico.id).catch(() => []),
-    area.capa_url ? Promise.resolve(area.capa_url) : resolveVideoThumbnail(topico.video?.youtube_url, topico.video?.thumbnail_url),
+    medir("tema: modelos 3D", () => getModelos3dDoTopico(topico.id).catch(() => [])),
+    area.capa_url ? Promise.resolve(area.capa_url) : medir("tema: miniatura do vídeo", () => resolveVideoThumbnail(topico.video?.youtube_url, topico.video?.thumbnail_url)),
   ]);
   const quizzesPublicados = (topico.quizzes ?? []).map((j) => j.quiz).filter((q) => q.publicado);
   const quizAprovado = quizzesPublicados.some((q) => (resumoQuizzes[q.id]?.melhor ?? 0) >= PONTUACAO_APROVACAO);
@@ -94,6 +96,8 @@ export default async function TopicoPage({ params }: PageProps) {
     ...(hasQuiz ? [{ id: "cuestionario", label: "Haz un cuestionario", icon: <HelpCircle className="h-4 w-4" />, done: quizAprovado }] : []),
     ...(hasTables ? [{ id: "tablas", label: "Tablas de resumen", icon: <Table2Icon className="h-4 w-4" /> }] : []),
   ];
+
+  fimPagina("tema (total até montar)");
 
   return (
     // Escapa o padding do StudentLayout (px-4 lg:px-8 py-6)
