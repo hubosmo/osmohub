@@ -14,7 +14,7 @@ Legenda: **OK** confirmado · **RISCO** precisa de correção · **VERIFICAR** n
 |---|---|---|
 | Banco acessado direto pelo navegador | **OK** | RLS ligada em todas as tabelas de `public`, nos dois bancos, sem nenhuma política. Com a chave pública do Supabase (`anon`) não se lê nem se grava nada; todo o acesso passa pelo servidor (Prisma) |
 | Senhas | **OK** | Guardadas pelo Supabase Auth (hash). O sistema não toca nelas |
-| Rotas protegidas | **OK** | `middleware.ts` exige sessão e falha fechada (sem sessão ou erro ao validar, vai para o login) |
+| Rotas protegidas | **OK** | `proxy.ts` (antigo middleware) exige sessão e falha fechada (sem sessão ou erro ao validar, vai para o login) |
 | Papel de admin | **OK** | Vem de `app_metadata` ou da tabela `users`, nunca de `user_metadata` (que o usuário edita). Checado em `(admin)/layout.tsx` e por `requireAdmin()` em cada action (ADR 0011). `npm run check` barra action de admin sem a guarda |
 | SQL injection | **OK** | As 3 consultas cruas (`search.ts`, `imagens-uso.ts`) usam template do Prisma, que parametriza |
 | Redirecionamento aberto | **OK** | Destino vindo da URL passa por `safeInternalPath` |
@@ -37,7 +37,7 @@ Legenda: **OK** confirmado · **RISCO** precisa de correção · **VERIFICAR** n
 - negação de serviço nas Server Actions;
 - SSRF no otimizador de imagens.
 
-Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem do `next`. Falta testar as telas e um build de produção antes de publicar. Aviso do Next 16.4: o arquivo `middleware.ts` passa a se chamar `proxy.ts` e o Edge Runtime está obsoleto; migrar numa tarefa à parte.
+Depois da atualização, `pnpm audit` não lista mais nenhuma falha crítica nem do `next`. Falta testar as telas e um build de produção antes de publicar. O aviso do Next 16.4 sobre `middleware.ts` → `proxy.ts` foi resolvido em 2026-12-23 (ADR 0037).
 
 ### Alto
 

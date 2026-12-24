@@ -112,7 +112,7 @@
       "status": "done",
       "description": "Exige login nas rotas de aluno e de admin (falha fechada). O papel ADMIN não é checado aqui",
       "files": [
-        "src/middleware.ts"
+        "src/proxy.ts"
       ],
       "depends_on": [
         "foundation.supabase",
@@ -135,7 +135,7 @@
           "/admin"
         ]
       },
-      "notes": "O middleware roda no edge, sem Prisma, e o papel pode estar só na tabela users. O papel ADMIN é verificado em (admin)/layout.tsx e em requireAdmin() dentro de cada server action de admin (ADR 0011). Sem Supabase configurado em produção, redireciona ao login."
+      "notes": "O proxy (antigo middleware, ADR 0037) fica na frente de tudo, sem Prisma, e o papel pode estar só na tabela users. O papel ADMIN é verificado em (admin)/layout.tsx e em requireAdmin() dentro de cada server action de admin (ADR 0011). Sem Supabase configurado em produção, redireciona ao login."
     },
     "layout.root": {
       "status": "done",
@@ -1180,7 +1180,7 @@
         "src/lib/auth/admin.ts",
         "src/lib/auth/session.ts",
         "src/lib/safe-redirect.ts",
-        "src/middleware.ts",
+        "src/proxy.ts",
         "src/app/(admin)/layout.tsx",
         "scripts/check-admin-actions.mjs"
       ],

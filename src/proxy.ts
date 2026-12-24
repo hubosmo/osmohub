@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { medir } from "@/lib/perf-log";
 
-export async function middleware(request: NextRequest) {
+// Next 16: o antigo `middleware.ts` agora é `proxy.ts` e roda no Node.js, na região da função (iad1), perto do Supabase (ADR 0037)
+export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Rotas protegidas — exigem autenticação
@@ -64,7 +65,7 @@ export async function middleware(request: NextRequest) {
 
   let user = null;
   try {
-    const { data, error } = await medir("middleware: auth.getUser", () => supabase.auth.getUser());
+    const { data, error } = await medir("proxy: auth.getUser", () => supabase.auth.getUser());
     user = data.user;
     // A sessão deixou de existir no servidor (outro login ou troca de senha, ADR 0036): o login mostra o aviso
     sessaoEncerrada = !user && error?.code === "session_not_found";
@@ -75,7 +76,7 @@ export async function middleware(request: NextRequest) {
 
   if (isProtected && !user) return redirectToLogin();
 
-  // O papel ADMIN NÃO é checado aqui: o middleware roda no edge, sem Prisma, e o papel
+  // O papel ADMIN NÃO é checado aqui: o proxy fica na frente de tudo, sem Prisma, e o papel
   // pode estar só na tabela `users`. A checagem fica em (admin)/layout.tsx e em cada
   // server action de admin (lib/auth/admin.ts). Ver docs/decisions/0011.
 

@@ -1,6 +1,6 @@
 // Medição de tempo por etapa, só para diagnosticar lentidão em produção (docs/performance.md, P4).
 // Desligada por padrão: sem `PERF_LOG=1` o `medir` apenas executa a tarefa, sem custo.
-// Lê `process.env` direto (e não `lib/env.ts`) porque o middleware roda no edge, onde o `env.ts` não pode ser carregado.
+// Lê `process.env` direto (e não `lib/env.ts`) porque o `env.ts` valida variáveis de banco que o proxy não precisa.
 // As linhas `[perf] ...` aparecem nos logs da Vercel, agrupadas pela requisição.
 
 export const PERF_LOG = process.env.PERF_LOG === "1";

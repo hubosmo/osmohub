@@ -142,7 +142,7 @@ Pela [Disposição 954/2025](https://beccarvarela.com/novedades/disposicion-n-95
 
 A página (B) pode ser montada em paralelo para revisar o visual, mas só vai a público depois da fase A e com pelo menos uma UP completa publicada.
 
-Notas técnicas: página renderizada no servidor, sem JavaScript além do necessário; componentes em `components/marketing/`; textos por marca em `lib/brand.ts`; `/` continua fora das rotas protegidas do `middleware.ts`.
+Notas técnicas: página renderizada no servidor, sem JavaScript além do necessário; componentes em `components/marketing/`; textos por marca em `lib/brand.ts`; `/` continua fora das rotas protegidas do `proxy.ts`.
 
 ## 9. Decisões
 

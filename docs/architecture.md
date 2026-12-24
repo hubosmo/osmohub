@@ -33,7 +33,7 @@ Aplicação Next.js 16 (App Router) full-stack com Supabase como backend princip
 
 - **Provider**: Supabase Auth (email/senha, OAuth futuro)
 - **Sessão**: cookie HttpOnly gerenciado pelo `@supabase/ssr`
-- **Middleware** (`middleware.ts`): protege rotas `(student)` e `(admin)`
+- **Proxy** (`proxy.ts`, antigo middleware, ADR 0037): protege rotas `(student)` e `(admin)`
 - **Roles**: `student` | `admin` — armazenado em `users.role` (PostgreSQL)
 - Admin verificado no middleware via query ao banco (não só no JWT)
 

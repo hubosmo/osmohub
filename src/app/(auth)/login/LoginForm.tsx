@@ -12,7 +12,7 @@ import { AuthGoogleOption } from "@/components/auth/AuthGoogleOption";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
 
 // Os avisos vêm na URL (lidos no navegador, para a página continuar estática e rápida):
-// `?motivo=sesion-cerrada` do middleware, quando outro login encerrou a sessão (ADR 0036), e
+// `?motivo=sesion-cerrada` do proxy, quando outro login encerrou a sessão (ADR 0036), e
 // `?error=auth_callback_failed` do /auth/callback, quando o link do e-mail não abriu a sessão
 export function LoginForm() {
   const params = useSearchParams();
