@@ -19,3 +19,4 @@ O botão «Entrar con Google» estava nas telas de login e cadastro sem nenhuma 
 2. Supabase → Authentication → Providers → Google: ligar e colar o Client ID e o Client Secret.
 3. Supabase → Authentication → URL Configuration → Redirect URLs: `https://<domínio>/auth/callback**` e `http://localhost:3001/auth/callback**`.
 4. `NEXT_PUBLIC_LOGIN_GOOGLE=1` no `.env.<marca>.local` e na Vercel, e publicar.
+5. Para a tela do Google mostrar o nome e o logo da marca (em vez de `<projeto>.supabase.co`): verificar o domínio no Search Console (TXT no DNS, não apagar), preencher em Branding nome, logo, página inicial, `/privacidad`, `/terminos` e o domínio autorizado, publicar o app em Público-alvo e verificar a marca. Na Oxígeno passou em 2026-12-25, mantendo o redirect no `supabase.co`.

@@ -336,8 +336,8 @@ const MARCAS: Record<MarcaId, Marca> = {
       chamadaFinal: {
         titulo: ["impulsá tu carrera", "con Oxígeno"],
         texto: "Creá tu cuenta gratis y empezá a estudiar UP por UP.",
-        // O e-mail ainda não foi configurado: preencher para a bolha aparecer
-        contato: { instagram: "oxigeno.avi", whatsapp: "5493417820018", email: null },
+        // O e-mail também é o contato das páginas /terminos e /privacidad (ADR 0043)
+        contato: { instagram: "oxigeno.avi", whatsapp: "5493417820018", email: "oxigenocurso@gmail.com" },
       },
       segredo: {
         titulo: "por qué Oxígeno",

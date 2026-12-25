@@ -20,4 +20,4 @@ O cadastro pedia para aceitar termos e privacidade em `/terminos` e `/privacidad
 
 ## Pendências
 
-Revisão por advogado antes de cobrar; nome ou razão social e CUIT do responsável; e-mail de contato; registro da base de dados na AAIP; confirmar se a Osmo usa a mesma lei.
+Revisão por advogado antes de cobrar; nome ou razão social e CUIT do responsável; e-mail de contato da Osmo (o da Oxígeno já está em `lib/brand.ts`); registro da base de dados na AAIP; confirmar se a Osmo usa a mesma lei.
