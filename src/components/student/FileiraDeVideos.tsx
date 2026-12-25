@@ -7,7 +7,8 @@ import { useArrastarParaRolar } from "@/hooks/useArrastarParaRolar";
 // Os vídeos de uma matéria numa fileira só, que desliza para o lado: com muitos, a página não cresce. Mostra 3 por vez
 // no computador e 2 na tela média e no celular (a borda esfumada avisa que há mais). Rola com o dedo, arrastando
 // com o mouse ou pelas setas, que aparecem só quando há o que ver daquele lado.
-export function FileiraDeVideos({ rotulo, children }: { rotulo: string; children: ReactNode[] }) {
+// `gradeNoComputador`: a fileira é só do celular; a partir de `sm` vira grade (usado em «Continúa tu estudio»).
+export function FileiraDeVideos({ rotulo, children, gradeNoComputador = false }: { rotulo: string; children: ReactNode[]; gradeNoComputador?: boolean }) {
   const fileira = useArrastarParaRolar<HTMLUListElement>();
   const [mais, setMais] = useState({ antes: false, depois: false });
 
@@ -28,9 +29,9 @@ export function FileiraDeVideos({ rotulo, children }: { rotulo: string; children
 
   return (
     <div className="relative">
-      <ul ref={fileira} onScroll={medir} aria-label={rotulo} className="fileira-esfumada scrollbar-none flex snap-x gap-3 overflow-x-auto px-1 py-1.5">
+      <ul ref={fileira} onScroll={medir} aria-label={rotulo} className={`fileira-esfumada scrollbar-none flex snap-x gap-3 overflow-x-auto px-1 py-1.5 ${gradeNoComputador ? "sm:grid sm:grid-cols-2 sm:gap-2.5 sm:overflow-visible sm:p-0 lg:grid-cols-3" : ""}`}>
         {children.map((filho, i) => (
-          <li key={i} className="w-[calc((100%-0.75rem)/2)] shrink-0 snap-start lg:w-[calc((100%-1.5rem)/3)]">{filho}</li>
+          <li key={i} className={`w-[calc((100%-0.75rem)/2)] shrink-0 snap-start [&>*]:h-full ${gradeNoComputador ? "sm:w-auto sm:min-w-0" : "lg:w-[calc((100%-1.5rem)/3)]"}`}>{filho}</li>
         ))}
       </ul>
       {([["antes", -1, ChevronLeft, "Anteriores", "left-1"], ["depois", 1, ChevronRight, "Siguientes", "right-1"]] as const).map(([lado, sentido, Seta, texto, posicao]) => mais[lado] && (
