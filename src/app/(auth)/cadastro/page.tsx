@@ -114,11 +114,11 @@ export default function CadastroPage() {
             />
             <span className="text-sm leading-snug" style={{ color: textSub }}>
               Acepto los{" "}
-              <Link href="/terminos" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
+              <Link href="/terminos" target="_blank" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
                 términos y condiciones
               </Link>{" "}
               y la{" "}
-              <Link href="/privacidad" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
+              <Link href="/privacidad" target="_blank" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
                 política de privacidad
               </Link>
               .

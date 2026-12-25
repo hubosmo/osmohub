@@ -45,6 +45,7 @@
 
 ```
 / (página pública: app/page.tsx + components/marketing; seção #contenido com filtro por disciplina e UPs, lida por lib/db/portada.ts; seção #como-se-estuda (SecaoMetodo, textos em MARCA.portada.metodo; `estilo` "mapa" = MapaDoMetodo com DesenhoDoPasso, "celular" = PassosDoMetodo com as capturas); seção #preguntas (SecaoPerguntas/ListaDePerguntas, acordeão; textos em MARCA.portada.perguntas); chamada final (SecaoChamadaFinal, MARCA.portada.chamadaFinal); seção #precios (SecaoPrecos/MontePlano, valores em MARCA.portada.precos, cotação do real em lib/cotacao.ts); aluno com sessão vai para /dashboard; ver docs/site-publico.md)
+/terminos, /privacidad (públicas, app/(marketing)/ + components/marketing/PaginaLegal; textos em lib/legal/, ADR 0043)
 ├── /login
 ├── /cadastro
 ├── /verificar-email
@@ -463,6 +464,7 @@ layout.admin → admin.content → [panels] → [server actions] → [lib/db]
 | `SUPABASE_SERVICE_ROLE_KEY` | Cliente Supabase admin (server only) |
 | `SUPABASE_SECRET_KEY` | Opcional, server only: repassa o IP do aluno ao Supabase Auth (`lib/auth/acesso-auth.ts`, ADR 0040) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Opcionais: CAPTCHA das telas de conta (`components/auth/Captcha.tsx`, `lib/auth/captcha.ts`, ADR 0041) |
+| `NEXT_PUBLIC_LOGIN_GOOGLE` | `1` mostra o botão do Google (ADR 0042) |
 | `DATABASE_URL` | Prisma (pooled) |
 | `DIRECT_URL` | Prisma (direto — migrações) |
 | `MUX_TOKEN_ID` | API Mux |

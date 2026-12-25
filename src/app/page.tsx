@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { BarraPublica } from "@/components/marketing/BarraPublica";
@@ -30,11 +31,13 @@ export default async function HomePage() {
         <SecaoPerguntas />
         <SecaoChamadaFinal />
       </main>
-      {MARCA.portada.aviso && (
-        <footer className="border-t border-[var(--border)] px-4 py-5 text-center text-xs" style={{ ...VIDRO_FOSCO, color: "var(--text-secondary)" }}>
-          {MARCA.portada.aviso}
-        </footer>
-      )}
+      <footer className="flex flex-col gap-2 border-t border-[var(--border)] px-4 py-5 text-center text-xs" style={{ ...VIDRO_FOSCO, color: "var(--text-secondary)" }}>
+        {MARCA.portada.aviso && <p>{MARCA.portada.aviso}</p>}
+        <p className="flex justify-center gap-4">
+          <Link href="/terminos" className="underline-offset-2 hover:underline">Términos y condiciones</Link>
+          <Link href="/privacidad" className="underline-offset-2 hover:underline">Política de privacidad</Link>
+        </p>
+      </footer>
     </div>
   );
 }

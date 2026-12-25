@@ -7,6 +7,8 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   // Chave secreta (sb_secret_…): só para repassar o IP do aluno ao Supabase Auth (lib/auth/acesso-auth.ts)
   SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  // "1" mostra o botão «Entrar con Google» (provedor ligado no Supabase; ADR 0042)
+  NEXT_PUBLIC_LOGIN_GOOGLE: z.enum(["1"]).optional(),
   // CAPTCHA (Cloudflare Turnstile, ADR 0041): as duas juntas, ou nenhuma
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),

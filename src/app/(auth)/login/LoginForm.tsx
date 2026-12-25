@@ -19,10 +19,10 @@ export function LoginForm() {
   const params = useSearchParams();
   const sesionCerrada = params.get("motivo") === "sesion-cerrada";
   const enlaceFallido = params.get("error") === "auth_callback_failed";
+  const googleFallido = params.get("error") === "google";
   const { textMain, textSub } = useAuthTheme();
   const router = useRouter();
   const captcha = useCaptcha();
-  const [rememberMe, setRememberMe] = useState(false);
   const [email, setEmail]           = useState("");
   const [password, setPassword]     = useState("");
   const [loading, setLoading]       = useState(false);
@@ -55,6 +55,12 @@ export function LoginForm() {
         {enlaceFallido && !sesionCerrada && (
           <p role="status" className="rounded-xl border px-4 py-3 text-sm leading-relaxed" style={{ borderColor: "var(--border)", color: textSub }}>
             No pudimos abrir tu sesión con ese enlace: puede haber vencido, ya haberse usado o abrirse en otro navegador. Si ya confirmaste tu correo, ingresa con tu contraseña.
+          </p>
+        )}
+
+        {googleFallido && !sesionCerrada && (
+          <p role="status" className="rounded-xl border px-4 py-3 text-sm leading-relaxed" style={{ borderColor: "var(--border)", color: textSub }}>
+            No pudimos iniciar sesión con Google. Intenta de nuevo o ingresa con tu correo.
           </p>
         )}
 
@@ -97,27 +103,13 @@ export function LoginForm() {
             icon={Lock}
           />
 
-          {/* Lembrar + esqueci — empilha em telas muito pequenas */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded accent-[var(--accent)] cursor-pointer"
-              />
-              <span className="text-sm" style={{ color: textSub }}>
-                Mantenerme conectado
-              </span>
-            </label>
-            <Link
-              href="/recuperar-senha"
-              className="text-sm font-medium transition-opacity hover:opacity-75"
-              style={{ color: "var(--accent)" }}
-            >
-              ¿Olvidaste tu contraseña?
-            </Link>
-          </div>
+          <Link
+            href="/recuperar-senha"
+            className="self-end text-sm font-medium transition-opacity hover:opacity-75"
+            style={{ color: "var(--accent)" }}
+          >
+            ¿Olvidaste tu contraseña?
+          </Link>
 
           {captcha.campo}
 

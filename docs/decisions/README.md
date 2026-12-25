@@ -84,3 +84,5 @@ O que passa a valer no código. Riscos e pendências.
 | [0039](0039-link-de-email-com-token-hash.md) | Link de e-mail com `token_hash`: funciona em qualquer aparelho | Aceita |
 | [0040](0040-ip-do-aluno-no-supabase-auth.md) | O IP do aluno vai para o Supabase Auth (limite de tentativas por pessoa) | Aceita |
 | [0041](0041-captcha-turnstile-conferido-no-servidor.md) | CAPTCHA (Turnstile) nas telas de conta, conferido no nosso servidor | Aceita |
+| [0042](0042-login-com-google.md) | Entrar e cadastrar com Google, com o botão ligado por variável | Aceita |
+| [0043](0043-paginas-legais.md) | Páginas de termos e privacidade (lei argentina, texto em rascunho) | Aceita |
