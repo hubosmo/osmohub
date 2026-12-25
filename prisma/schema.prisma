@@ -569,3 +569,13 @@ model NovedadVista {
 
   @@map("novedades_vistas")
 }
+
+// Senhas erradas no login, por e-mail + IP, para bloquear por um tempo quem insiste (ADR 0044).
+// `chave` é um hash: nem o e-mail nem o IP ficam guardados.
+model TentativaLogin {
+  chave      String   @id
+  tentativas Int
+  expira_em  DateTime
+
+  @@map("tentativas_login")
+}

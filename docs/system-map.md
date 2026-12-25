@@ -342,6 +342,7 @@ src/lib/termo.ts                → normalizarTermo: «Término cubierto» sempr
 src/lib/motion.ts               → tokens de animação (framer-motion)
 src/lib/auth/admin.ts           → isAdminUser, getAdminUser, requireAdmin (autorização, ADR 0011)
 src/lib/auth/sessao-unica.ts    → aplicarSessaoUnica(user, accessToken): um aparelho por conta, encerra as outras sessões do aluno (admin fica de fora); chamada no login e no /auth/callback (ADR 0036)
+src/lib/auth/limite-login.ts    → iniciarTentativaDeLogin: 5 senhas erradas por e-mail + IP bloqueiam 15 min (ADR 0044)
 src/proxy.ts                    → (era middleware.ts, ADR 0037) confere o token localmente com getClaims (ADR 0038) e exige login em rotas de aluno/admin (falha fechada); papel NÃO é checado aqui
 scripts/check-file-sizes.mjs    → verifica limites de linhas do CLAUDE.md (catraca com file-size-baseline.json)
 scripts/check-admin-actions.mjs → falha se uma server action de admin não começar com requireAdmin()
@@ -403,6 +404,7 @@ src/lib/db/
   meu-progresso.ts → getMeuProgresso: curso → UP → matéria com temas completos, cuestionarios aprobados e os para repasar (faixa do painel e /mi-progreso); busca árvore, progresso e notas em uma só rodada paralela e calcula as partes dos temas em memória (montarPartes, de progresso.ts)
   cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
   videos.ts → listarVideos (com upSlug), getVideoDoTema, getVideosAssistidos (seção Videos do aluno)
+  tentativas-login.ts → reservar, devolver e limpar a contagem de senhas erradas (`tentativas_login`, ADR 0044)
   sessoes.ts    → encerrarOutrasSessoes: apaga as outras linhas do usuário em `auth.sessions` (ADR 0036)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
@@ -493,6 +495,7 @@ tabelas              → tabelas por tópico (titulo, tipo, cabecalhos JSON)
 linhas_tabela        → linhas de uma tabela (categoria, conteudo, valores_extra JSON)
 progresso_topicos    → video_assistido, video_posicao_seg (onde parou), artigo_lido, simulacoes_concluidas por (user, topico)
 tentativas_quiz      → histórico de quizzes do aluno (pontuação calculada no servidor)
+tentativas_login     → senhas erradas por hash de e-mail + IP (ADR 0044)
 pastas               → pastas do aluno (pai_id, nivel 1..3, niveis_max 1..3 escolhido na raiz, nome, descricao); RLS ligado, sem acesso direto do cliente
 itens_pasta          → referência pasta ↔ tópico + concluido (um tópico pode estar em várias pastas)
 simulacoes           → biblioteca de simulações reutilizáveis (tipo, config JSON)

@@ -462,3 +462,13 @@ model NovedadVista {  // última abertura do sino, uma linha por aluno
 ## glossario_termos (`Termo`)
 
 Definições reaproveitadas pelos artigos (ADR 0030). `id`, `termo` (único), `definicao`, `criado_em`, `atualizado_em`. Sem FK: o artigo guarda o id dentro da marca `definicion` do JSON. RLS ligado, sem políticas.
+
+## tentativas_login (`TentativaLogin`)
+
+Contagem de senhas erradas no login ([ADR 0044](decisions/0044-limite-de-senhas-erradas.md)). Só o servidor acessa (RLS sem políticas). Migration `20261225120000_tentativas_login`.
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `chave` | texto (PK) | SHA-256 de `e-mail\|IP` |
+| `tentativas` | inteiro | tentativas na janela atual |
+| `expira_em` | data (UTC) | fim da janela ou do bloqueio |
