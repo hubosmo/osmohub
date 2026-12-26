@@ -16,7 +16,7 @@ function Temas({ temas, repaso = false }: { temas: TemaDoPlano[]; repaso?: boole
         const visto = t.completo && !repaso;
         return (
           <li key={t.id}>
-            <Link href={t.path} data-som="cartao" className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm no-underline transition-colors hover:bg-[var(--bg-elevated)]" style={{ color: "var(--text-primary)" }}>
+            <Link href={t.path} data-som="clique" className="flex items-center gap-2.5 px-2 py-2 text-sm text-[var(--text-primary)] no-underline transition-colors hover:text-[var(--accent)]">
               <Icone className="h-4 w-4 shrink-0" style={{ color: visto ? "var(--success)" : "var(--text-muted)" }} aria-label={repaso ? "Repasar" : visto ? "Visto" : "Pendiente"} />
               <span className="min-w-0">
                 <span className="mr-1.5 text-xs font-semibold" style={{ color: "var(--text-muted)" }}>{t.up}</span>

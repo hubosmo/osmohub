@@ -1,5 +1,5 @@
 import { diasHasta, fechaCorta, type Evento } from "@/lib/calendario";
-import type { Plano } from "@/lib/plano-estudo";
+import { temasDeHoje, type Plano } from "@/lib/plano-estudo";
 
 const titulos = (temas: { titulo: string }[]) => temas.slice(0, 2).map((t) => t.titulo).join(" · ");
 const semRepetir = <T extends { id: string }>(temas: T[]) => [...new Map(temas.map((t) => [t.id, t])).values()];
@@ -7,8 +7,7 @@ const semRepetir = <T extends { id: string }>(temas: T[]) => [...new Map(temas.m
 // Lado do plano no card do painel: o que toca hoje (ou o próximo dia de estudo) e o progresso do parcial mais perto
 export function PlanoNoCard({ hoje, futuras, planos }: { hoje: string; futuras: Evento[]; planos: Record<string, Plano> }) {
   const lista = Object.values(planos);
-  const deHoje = semRepetir(lista.flatMap((p) => (p.hoje.tipo === "estudio" ? p.hoje.temas : [])));
-  const pendentes = deHoje.filter((t) => !t.completo);
+  const { todos: deHoje, pendentes } = temasDeHoje(lista);
   const situacao = deHoje.length ? "¡Listo por hoy!" : lista.some((p) => p.hoje.tipo === "libre") ? "Hoy es día libre" : lista.some((p) => p.hoje.tipo === "repaso") ? "Hoy toca repasar" : "Hoy no tienes temas en tu plan";
   const seguinte = lista.flatMap((p) => p.proximos.slice(0, 1)).map((d) => d.fecha).sort()[0];
   const doSeguinte = semRepetir(lista.flatMap((p) => p.proximos.filter((d) => d.fecha === seguinte).flatMap((d) => d.temas)));

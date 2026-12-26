@@ -19,7 +19,7 @@ export async function guardarEventoAction(dados: DadosEvento, id: string | null)
     console.error("[guardarEventoAction]", e instanceof Error ? e.message : e);
     return { error: "No pudimos guardar. Intenta de nuevo." };
   }
-  revalidatePath("/plan-de-estudios");
+  revalidatePath("/plan-de-estudios", "layout");
   return {};
 }
 
@@ -32,6 +32,6 @@ export async function eliminarEventoAction(id: string): Promise<{ error?: string
     console.error("[eliminarEventoAction]", e instanceof Error ? e.message : e);
     return { error: "No pudimos eliminar. Intenta de nuevo." };
   }
-  revalidatePath("/plan-de-estudios");
+  revalidatePath("/plan-de-estudios", "layout");
   return {};
 }

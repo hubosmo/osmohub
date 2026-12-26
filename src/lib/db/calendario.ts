@@ -108,3 +108,9 @@ export async function carregarPlanos(userId: string, hoje: string): Promise<{ ev
   }
   return { eventos, planos };
 }
+
+// O que as telas do calendário e dos planos precisam
+export async function carregarCalendario(userId: string, hoje: string) {
+  const [planos, cursos] = await Promise.all([carregarPlanos(userId, hoje), listarCursosComUps()]);
+  return { ...planos, cursos };
+}

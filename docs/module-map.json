@@ -590,6 +590,8 @@
         "src/components/student/calendario/QuadroData.tsx",
         "src/components/student/calendario/FilaDeEvento.tsx",
         "src/components/student/calendario/DiaModal.tsx",
+        "src/components/student/calendario/MisPlanes.tsx",
+        "src/app/(student)/plan-de-estudios/planes/page.tsx",
         "src/components/ui/AlturaSuave.tsx",
         "src/app/(student)/plan-de-estudios/[pasta]/page.tsx",
         "src/components/student/pastas/PastaCard.tsx",

@@ -73,8 +73,8 @@ export function CardDoCalendario({ hoje, futuras, planos, cursos }: { hoje: stri
           </>
         )}
         {temPlano ? (
-          <Link href="/plan-de-estudios" className="mt-1 inline-flex w-fit items-center gap-1 text-xs font-semibold no-underline" style={{ color: "var(--accent)" }}>
-            Ver mi calendario <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <Link href="/plan-de-estudios/planes" className="mt-1 inline-flex w-fit items-center gap-1 text-xs font-semibold no-underline" style={{ color: "var(--accent)" }}>
+            Ver mi plan <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         ) : (
           <BotaoAgendar hoje={hoje} cursos={cursos} evento={semPlano} querPlano className="btn-capa mt-2 inline-flex w-fit cursor-pointer items-center rounded-lg px-4 py-2 text-xs font-semibold text-white" style={{ backgroundColor: "var(--accent)" }}>Crear mi plan</BotaoAgendar>

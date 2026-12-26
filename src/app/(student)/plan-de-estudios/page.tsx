@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { exigirSessao } from "@/lib/auth/session";
-import { carregarPlanos, listarCursosComUps } from "@/lib/db/calendario";
+import { carregarCalendario } from "@/lib/db/calendario";
 import { hojeEnArgentina } from "@/lib/calendario";
 import { Calendario } from "@/components/student/calendario/Calendario";
 import { AbasDoPlano } from "@/components/student/pastas/AbasDoPlano";
@@ -9,16 +9,11 @@ import { TituloDePagina } from "@/components/student/TituloDePagina";
 
 export const metadata: Metadata = { title: "Mi plan" };
 
-async function carregar(userId: string, hoje: string) {
-  const [planos, cursos] = await Promise.all([carregarPlanos(userId, hoje), listarCursosComUps()]);
-  return { ...planos, cursos };
-}
-
 export default async function CalendarioPage() {
   const user = await exigirSessao();
   const hoje = hojeEnArgentina();
   // null: o banco não respondeu
-  const dados = await carregar(user.id, hoje).catch((e) => {
+  const dados = await carregarCalendario(user.id, hoje).catch((e) => {
     console.error("[calendario]", e instanceof Error ? e.message : e);
     return null;
   });

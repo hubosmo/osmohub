@@ -413,7 +413,7 @@ src/lib/db/
   tentativas-login.ts → reservar, devolver e limpar a contagem de senhas erradas (`tentativas_login`, ADR 0044)
   users.ts (actualizarNombre) → nome escolhido em «Mi cuenta» (ADR 0045)
   mis-datos.ts               → getMisDatos: tudo do aluno para o download (ADR 0046)
-  calendario.ts              → datas do aluno, UPs para escolher e temas do plano (ADR 0047); regras em `lib/calendario.ts` e `lib/plano-estudo.ts`, página `/plan-de-estudios` (pastas em `/plan-de-estudios/carpetas`) com `components/student/calendario/`
+  calendario.ts              → datas do aluno, UPs para escolher e temas do plano (ADR 0047); regras em `lib/calendario.ts` e `lib/plano-estudo.ts`, página `/plan-de-estudios` (planos em `/plan-de-estudios/planes`, pastas em `/plan-de-estudios/carpetas`) com `components/student/calendario/`
   sessoes.ts    → encerrarOutrasSessoes: apaga as outras linhas do usuário em `auth.sessions` (ADR 0036)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```
@@ -520,7 +520,7 @@ opcoes               → opções de uma questão (texto, imagem_url, correta)
 ## Mi plan (ADR 0016)
 
 - Rota `/mi-progreso` (`?curso=slug`): progresso do aluno por curso, UP e matéria e cuestionarios para repasar; o painel tem a faixa que leva a ela.
-- Rotas: `/plan-de-estudios` (calendário, ADR 0047), `/plan-de-estudios/carpetas` (pastas da raiz) e `/plan-de-estudios/[pasta]` (subpastas e tópicos salvos).
+- Rotas: `/plan-de-estudios` (calendário, ADR 0047), `/plan-de-estudios/planes` (planos por parcial), `/plan-de-estudios/carpetas` (pastas da raiz) e `/plan-de-estudios/[pasta]` (subpastas e tópicos salvos).
 - Actions (`lib/actions/pastas.ts`, públicas do aluno): criarPastaAction, atualizarPastaAction, excluirPastaAction, salvarTopicoNaPastaAction, marcarItemConcluidoAction.
 - Componentes em `components/student/pastas/`; o marcador do cabeçalho do tópico é `SalvarTopicoButton` (via `SalvarTopicoSlot` no `TopicHeader`). Editar e eliminar: botões na página da pasta e menu de três pontos sobre cada card (`PastaAcoes`, variantes `botoes` e `menu`); em pasta da raiz o formulário também muda a profundidade (`atualizarPasta` valida pela árvore). Na pasta do último nível da árvore (onde ficam os conteúdos) a página mostra `BuscadorTemasPasta`, que usa `buscarTopicosPaginado` (20 por página, com total; busca pelo radical das palavras em `lib/busca-topicos.ts`, então "anatomia" acha "anatómicos") e agrega o tema direto à pasta. Capa das pastas da raiz: `MARCA.recursos.capaMiPlan` (imagens da Osmo); sem ela (Oxígeno) o card usa `CapaPastaGerada`, um átomo com órbitas desenhado em SVG, sem imagem. Selo de status compartilhado: `student/StatusBadge.tsx`. `ConfirmModal` agora vive em `components/ui/`.
 

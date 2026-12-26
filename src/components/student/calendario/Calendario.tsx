@@ -2,21 +2,21 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, Plus } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, ChevronRight, Plus } from "lucide-react";
 import { AlturaSuave } from "@/components/ui/AlturaSuave";
 import { EstadoVazio } from "@/components/student/EstadoVazio";
 import { DiaModal } from "@/components/student/calendario/DiaModal";
 import { EventoModal } from "@/components/student/calendario/EventoModal";
 import { ListaDeFechas } from "@/components/student/calendario/ListaDeFechas";
 import { MesCalendario } from "@/components/student/calendario/MesCalendario";
-import { PlanoDoParcial } from "@/components/student/calendario/PlanoDoParcial";
 import { SemanaCalendario } from "@/components/student/calendario/SemanaCalendario";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import type { Evento } from "@/lib/calendario";
 import type { CursoComUps } from "@/lib/db/calendario";
-import type { Plano } from "@/lib/plano-estudo";
+import { temasDeHoje, type Plano } from "@/lib/plano-estudo";
 
 interface Props {
   hoje: string;
@@ -36,6 +36,16 @@ export function Calendario({ hoje, eventos, planos, cursos }: Props) {
   const abrirDia = (fecha: string) => (eventos.some((e) => e.fecha === fecha) ? setDia(fecha) : abrir(null, fecha));
   const doDiaAoFormulario = (evento: Evento | null, fecha: string) => { setDia(null); abrir(evento, fecha); };
 
+  const lista = Object.values(planos);
+  const faltam = temasDeHoje(lista).pendentes.length;
+  // Os planos moram na outra aba: esta linha lembra o que há neles para hoje
+  const atalhoDoPlano = lista.length > 0 && (
+    <Link href="/plan-de-estudios/planes" data-som="clique" className="my-1 flex w-fit items-center gap-1 px-2 py-1 text-sm font-semibold text-[var(--text-primary)] no-underline transition-colors hover:text-[var(--accent)]">
+      {faltam ? `Hoy te toca: ${faltam} ${faltam === 1 ? "tema" : "temas"} de tu plan` : "Ver mi plan de estudio"}
+      <ChevronRight className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
+    </Link>
+  );
+
   return (
     <div className="flex flex-col gap-4 pb-20 lg:pb-0">
       <LoadingButton onClick={() => abrir(null)} className="hidden py-2.5 lg:inline-flex lg:w-52 lg:self-end"><Plus className="h-4 w-4" aria-hidden="true" /> Agregar fecha</LoadingButton>
@@ -54,11 +64,8 @@ export function Calendario({ hoje, eventos, planos, cursos }: Props) {
 
       {eventos.length === 0 && <EstadoVazio compacto selo={["tus", "fechas"]} icone={CalendarDays} texto="Agrega tu próximo parcial, elige lo que entra y armamos tu plan de estudio." />}
 
-      {eventos.filter((e) => planos[e.id]).map((e) => <PlanoDoParcial key={e.id} evento={e} plano={planos[e.id]} hoje={hoje} onEditar={() => abrir(e)} />)}
-
-      {/* No celular, as datas que já têm card acima não se repetem na lista */}
-      <section className={`rounded-xl border border-[var(--border)] p-4 lg:block ${eventos.some((e) => !planos[e.id]) ? "" : "hidden"}`} style={VIDRO_FOSCO}>
-        <ListaDeFechas eventos={eventos} hoje={hoje} comCard={planos} onAbrir={(e) => abrir(e)} />
+      <section className="rounded-xl border border-[var(--border)] p-4" style={VIDRO_FOSCO}>
+        <ListaDeFechas eventos={eventos} hoje={hoje} avisoDeHoje={atalhoDoPlano} onAbrir={(e) => abrir(e)} />
       </section>
 
       {/* No <body>: a transição de página prenderia o botão fixo ao conteúdo */}

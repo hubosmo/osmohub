@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AlturaSuave } from "@/components/ui/AlturaSuave";
 import { FilaDeEvento } from "@/components/student/calendario/FilaDeEvento";
 import { QuadroData } from "@/components/student/calendario/QuadroData";
@@ -14,30 +14,30 @@ const TITULO = "text-xs font-bold uppercase tracking-widest";
 interface Props {
   eventos: Evento[];
   hoje: string;
-  comCard: Record<string, unknown>; // parciais que já têm card de plano na página
+  avisoDeHoje?: ReactNode;
   onAbrir: (e: Evento) => void;
 }
 
 // Um bloco por dia: a data uma vez só, com tudo o que há nela
-function Dia({ fecha, doDia, hoje, comCard, onAbrir }: { fecha: string; doDia: Evento[] } & Omit<Props, "eventos">) {
+function Dia({ fecha, doDia, hoje, onAbrir }: { fecha: string; doDia: Evento[] } & Pick<Props, "hoje" | "onAbrir">) {
   const dias = diasHasta(fecha, hoje);
   const urgente = dias === 0 || dias === 1;
   return (
-    <li className={`flex items-start gap-3 py-2 ${doDia.every((e) => e.id in comCard) ? "hidden lg:flex" : ""}`}>
+    <li className="flex items-start gap-3 py-2">
       <QuadroData fecha={fecha} urgente={urgente} />
       <div className="min-w-0 flex-1">
         <p className={`px-2 ${TITULO}`} style={{ color: urgente ? "var(--accent)" : "var(--text-muted)" }}>
           {dias <= 0 ? fechaCorta(fecha) : faltaPara(dias)}
         </p>
         <ul>
-          {doDia.map((e) => <li key={e.id} className={e.id in comCard ? "hidden lg:block" : undefined}><FilaDeEvento evento={e} onAbrir={onAbrir} /></li>)}
+          {doDia.map((e) => <li key={e.id}><FilaDeEvento evento={e} onAbrir={onAbrir} /></li>)}
         </ul>
       </div>
     </li>
   );
 }
 
-export function ListaDeFechas({ eventos, hoje, comCard, onAbrir }: Props) {
+export function ListaDeFechas({ eventos, hoje, avisoDeHoje, onAbrir }: Props) {
   const [filtro, setFiltro] = useState<(typeof FILTROS)[number]["id"]>("semana");
   const [todas, setTodas] = useState(false);
   const [verPassadas, setVerPassadas] = useState(false);
@@ -52,7 +52,7 @@ export function ListaDeFechas({ eventos, hoje, comCard, onAbrir }: Props) {
 
   const porDia = (lista: Evento[]) => (
     <ul className="divide-y divide-[var(--border)]">
-      {[...new Set(lista.map((e) => e.fecha))].map((fecha) => <Dia key={fecha} fecha={fecha} doDia={lista.filter((e) => e.fecha === fecha)} hoje={hoje} comCard={comCard} onAbrir={onAbrir} />)}
+      {[...new Set(lista.map((e) => e.fecha))].map((fecha) => <Dia key={fecha} fecha={fecha} doDia={lista.filter((e) => e.fecha === fecha)} hoje={hoje} onAbrir={onAbrir} />)}
     </ul>
   );
   const vazio = (texto: string) => <p className="px-2 py-2 text-sm" style={{ color: "var(--text-muted)" }}>{texto}</p>;
@@ -62,6 +62,7 @@ export function ListaDeFechas({ eventos, hoje, comCard, onAbrir }: Props) {
     <>
       <h2 className={TITULO} style={{ color: "var(--text-muted)" }}>Hoy</h2>
       {deHoje.length ? porDia(deHoje) : vazio("No tienes nada agendado para hoy.")}
+      {avisoDeHoje}
 
       <div className="mb-1 mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
         <h2 className={TITULO} style={{ color: "var(--text-muted)" }}>Lo que viene</h2>

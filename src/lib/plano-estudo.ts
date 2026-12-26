@@ -77,3 +77,9 @@ export function calcularPlano(e: { fecha: string; criadoEm: string; diasSemana: 
     proximos,
   };
 }
+
+// Temas que faltam hoje, somando os planos e sem repetir
+export function temasDeHoje(planos: Plano[]): { todos: TemaDoPlano[]; pendentes: TemaDoPlano[] } {
+  const todos = [...new Map(planos.flatMap((p) => (p.hoje.tipo === "estudio" ? p.hoje.temas : [])).map((t) => [t.id, t])).values()];
+  return { todos, pendentes: todos.filter((t) => !t.completo) };
+}
