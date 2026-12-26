@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { createAuthClient } from "@/lib/supabase/server";
+import { COOKIE_RECUPERACAO, marcaDeRecuperacaoVale } from "@/lib/auth/marca-recuperacao";
 import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 
 interface Resultado {
@@ -13,7 +15,8 @@ export async function redefinirSenhaAction(senha: string): Promise<Resultado> {
 
   const supabase = await createAuthClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) {
+  const jar = await cookies();
+  if (!data.user || !marcaDeRecuperacaoVale(jar.get(COOKIE_RECUPERACAO)?.value, data.user.id)) {
     return { error: "El enlace expiró o ya fue usado. Pide uno nuevo para cambiar tu contraseña." };
   }
 
@@ -29,6 +32,7 @@ export async function redefinirSenhaAction(senha: string): Promise<Resultado> {
     console.error("[redefinirSenhaAction]", error.message);
     return { error: "No pudimos cambiar la contraseña. Intenta nuevamente." };
   }
+  jar.delete(COOKIE_RECUPERACAO);
   // Quem trocou a senha (talvez porque a conta foi invadida) não deve deixar outros aparelhos logados (ADR 0036)
   try {
     await supabase.auth.signOut({ scope: "others" });

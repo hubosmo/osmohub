@@ -126,6 +126,8 @@ Doze mensalidades somam $300.000: o anual economiza $101.000 (34%) e compensa a 
 
 Antes das integrações reais, tudo é testado no ambiente de teste (sandbox) dos dois provedores.
 
+**Excluir conta com assinatura ativa** ([ADR 0046](decisions/0046-mi-cuenta-foto-senha-e-dados.md)): primeiro cancelar a cobrança recorrente no provedor, só então apagar a conta. Aluno excluído nunca pode continuar sendo cobrado.
+
 ## 7. Exigências legais a confirmar
 
 Pela [Disposição 954/2025](https://beccarvarela.com/novedades/disposicion-n-954-2025-actualizacion-integral-de-la-normativa-sobre-contratacion-a-distancia-derecho-de-arrepentimiento-y-baja-de-servicios/), quem vende online na Argentina precisa mostrar, logo no primeiro acesso e com destaque, o **botão de arrependimento** (10 dias corridos) e, havendo assinatura, o **botão de baixa**. Confirmar com contador ou advogado o texto vigente, as exceções para conteúdo digital já consumido, a forma de faturar e a política de privacidade.

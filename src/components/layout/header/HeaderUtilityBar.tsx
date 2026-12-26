@@ -9,6 +9,7 @@ import { SomToggle } from "../SomToggle";
 import { NovedadesBell } from "./NovedadesBell";
 import type { NovedadesResumen } from "@/lib/novedades";
 import { logoutAction } from "@/lib/actions/auth";
+import { Avatar } from "@/components/ui/Avatar";
 import { DROPDOWN, DROPDOWN_ORIGIN, FAST } from "@/lib/motion";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
@@ -16,11 +17,11 @@ interface HeaderUtilityBarProps {
   userName: string;
   userEmail?: string;
   isAdmin?: boolean;
-  initials: string;
+  userFoto?: string | null;
   novedades: NovedadesResumen;
 }
 
-export function HeaderUtilityBar({ userName, userEmail, isAdmin, initials, novedades }: HeaderUtilityBarProps) {
+export function HeaderUtilityBar({ userName, userEmail, isAdmin, userFoto, novedades }: HeaderUtilityBarProps) {
   const [showUser, setShowUser] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -48,12 +49,7 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, initials, noved
             backgroundColor: showUser ? "var(--bg-surface)" : "transparent",
           }}
         >
-          <span
-            className="flex h-5 w-5 items-center justify-center rounded text-white text-xs font-bold shrink-0"
-            style={{ backgroundColor: "var(--accent)" }}
-          >
-            {initials}
-          </span>
+          <Avatar nombre={userName} foto={userFoto} className="h-5 w-5 text-[10px]" />
           <span className="hidden sm:inline max-w-[120px] truncate">
             {userName.split(" ")[0]}
           </span>
@@ -93,12 +89,14 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, initials, noved
                 </Link>
               )}
 
-              <button
-                className="w-full text-left px-3 py-2 text-xs transition-colors hover:bg-bg-subtle"
+              <Link
+                href="/mi-cuenta"
+                onClick={closeAll}
+                className="block w-full px-3 py-2 text-xs transition-colors hover:bg-bg-subtle"
                 style={{ color: "var(--text-secondary)" }}
               >
-                Mi perfil
-              </button>
+                Mi cuenta
+              </Link>
 
               <div className="my-1 border-t" style={{ borderColor: "var(--border)" }} />
 

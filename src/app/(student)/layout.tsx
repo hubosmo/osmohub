@@ -3,6 +3,7 @@ import { isAdminUser } from "@/lib/auth/admin";
 import { getNavData } from "@/lib/db/cursos";
 import { getNovedadesDelAlumno } from "@/lib/db/novedades";
 import { StudentLayout } from "@/components/layout/StudentLayout";
+import { fotoDelUsuario, nombreDelUsuario } from "@/lib/perfil";
 import { iniciarRelogio, medir } from "@/lib/perf-log";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
@@ -11,10 +12,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
   // Tem `cache`: a página reaproveita esta mesma leitura na requisição.
   const user = await exigirSessao();
 
-  const userName =
-    (user?.user_metadata?.full_name as string | undefined) ??
-    user?.email?.split("@")[0] ??
-    "Estudiante";
+  const userName = nombreDelUsuario(user);
+  const userFoto = fotoDelUsuario(user);
   const userEmail = user?.email ?? undefined;
 
   // Independentes entre si: juntas, esperam só a mais lenta em vez de uma depois da outra
@@ -27,7 +26,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   fimLayout("layout (total até montar)");
 
   return (
-    <StudentLayout userName={userName} userEmail={userEmail} isAdmin={isAdmin} navData={navData} novedades={novedades}>
+    <StudentLayout userName={userName} userFoto={userFoto} userEmail={userEmail} isAdmin={isAdmin} navData={navData} novedades={novedades}>
       {children}
     </StudentLayout>
   );

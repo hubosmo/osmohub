@@ -2,6 +2,8 @@ import { createAuthClient } from "@/lib/supabase/server";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { aplicarSessaoUnica } from "@/lib/auth/sessao-unica";
 import { sincronizarUsuario } from "@/lib/db/users";
+import { COOKIE_RECUPERACAO, criarMarcaDeRecuperacao, VALIDADE_RECUPERACAO_SEG } from "@/lib/auth/marca-recuperacao";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
@@ -22,6 +24,14 @@ export async function GET(request: NextRequest) {
           await sincronizarUsuario({ id: user.id, email: user.email, nome });
         }
         await aplicarSessaoUnica(user, access_token);
+
+        // Só quem veio por este link pode criar senha nova sem dizer a atual (ADR 0046)
+        const marca = next === "/redefinir-senha" ? criarMarcaDeRecuperacao(user.id) : null;
+        if (marca) {
+          (await cookies()).set(COOKIE_RECUPERACAO, marca, {
+            httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: VALIDADE_RECUPERACAO_SEG,
+          });
+        }
       }
       return NextResponse.redirect(`${origin}${next}`);
     }

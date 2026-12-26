@@ -9,6 +9,7 @@ import { ThemeToggle } from "../ThemeToggle";
 import { SomToggle } from "../SomToggle";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { logoutAction } from "@/lib/actions/auth";
+import { Avatar } from "@/components/ui/Avatar";
 import type { NavCurso } from "@/types/nav";
 import { OVERLAY, SMOOTH, ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
 import { OTHER_NAV, isCursosActive, isPathActive } from "./nav-links";
@@ -22,10 +23,10 @@ interface MobileDrawerProps {
   userName: string;
   userEmail?: string;
   isAdmin?: boolean;
-  initials: string;
+  userFoto?: string | null;
 }
 
-export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdmin, initials }: MobileDrawerProps) {
+export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdmin, userFoto }: MobileDrawerProps) {
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [mobileCoursesOpen, setMobileCoursesOpen] = useState(false);
@@ -196,13 +197,8 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
               <ThemeToggle />
               <SomToggle />
             </div>
-            <div className="flex items-center gap-2 mb-3">
-              <span
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-white text-xs font-bold shrink-0"
-                style={{ backgroundColor: "var(--accent)" }}
-              >
-                {initials}
-              </span>
+            <Link href="/mi-cuenta" onClick={onClose} aria-label="Mi cuenta" className="canto-pilula flex items-center gap-2 mb-3 rounded-lg">
+              <Avatar nombre={userName} foto={userFoto} className="h-8 w-8 text-xs" />
               <div className="min-w-0">
                 <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}>
                   {userName}
@@ -213,7 +209,7 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                   </p>
                 )}
               </div>
-            </div>
+            </Link>
             <button
               disabled={pending}
               onClick={() => { onClose(); startTransition(() => logoutAction()); }}

@@ -87,3 +87,5 @@ O que passa a valer no código. Riscos e pendências.
 | [0042](0042-login-com-google.md) | Entrar e cadastrar com Google, com o botão ligado por variável | Aceita |
 | [0043](0043-paginas-legais.md) | Páginas de termos e privacidade (lei argentina, texto em rascunho) | Aceita |
 | [0044](0044-limite-de-senhas-erradas.md) | Limite próprio de senhas erradas no login (por e-mail + IP) | Aceita |
+| [0045](0045-mi-cuenta-nome-e-foto.md) | Página «Mi cuenta», nome escolhido pelo aluno e foto do Google | Aceita |
+| [0046](0046-mi-cuenta-foto-senha-e-dados.md) | «Mi cuenta»: foto própria, senha atual obrigatória e download dos dados | Aceita |

@@ -6,6 +6,7 @@ export default async function QuizLayout({ children }: { children: React.ReactNo
   const user = await exigirSessao();
 
   const userName =
+    (user?.user_metadata?.nombre as string | undefined) ??
     (user?.user_metadata?.full_name as string | undefined) ??
     user?.email?.split("@")[0] ??
     "Estudiante";

@@ -13,21 +13,15 @@ import type { NovedadesResumen } from "@/lib/novedades";
 
 interface StudentHeaderProps {
   userName?: string;
+  userFoto?: string | null;
   userEmail?: string;
   isAdmin?: boolean;
   navData?: NavCurso[];
   novedades?: NovedadesResumen;
 }
 
-export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, navData, novedades = { items: [], nuevas: 0 } }: StudentHeaderProps) {
+export function StudentHeader({ userName = "Estudiante", userFoto, userEmail, isAdmin, navData, novedades = { items: [], nuevas: 0 } }: StudentHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const initials = userName
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
   const cursos = navData ?? [];
 
@@ -36,7 +30,7 @@ export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, nav
       <header data-som="barra" style={{ borderBottom: "1px solid var(--border)" }}>
 
         {/* ── Row 1: utility bar — desktop only ──────────────── */}
-        <HeaderUtilityBar userName={userName} userEmail={userEmail} isAdmin={isAdmin} initials={initials} novedades={novedades} />
+        <HeaderUtilityBar userName={userName} userEmail={userEmail} isAdmin={isAdmin} userFoto={userFoto} novedades={novedades} />
 
         {/* ── Row 2: logo + nav ──────────────────────────────── */}
         <div className="h-14 md:h-[72px]" style={{ backgroundColor: "var(--bg-surface)" }}>
@@ -72,7 +66,7 @@ export function StudentHeader({ userName = "Estudiante", userEmail, isAdmin, nav
         userName={userName}
         userEmail={userEmail}
         isAdmin={isAdmin}
-        initials={initials}
+        userFoto={userFoto}
       />
     </>
   );

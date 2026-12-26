@@ -10,7 +10,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     {
       titulo: "1. Datos que recopilamos",
       itens: [
-        "Datos de la cuenta: nombre y correo electrónico. La contraseña se guarda cifrada y no podemos verla.",
+        "Datos de la cuenta: nombre y correo electrónico. La contraseña se guarda cifrada y no podemos verla. Si subes una foto de perfil, la guardamos hasta que la quites o elimines la cuenta.",
         "Si entras con Google: tu nombre, correo y foto de perfil, que Google nos entrega con tu autorización. No recibimos tu contraseña de Google.",
         "Datos de estudio: artículos leídos, videos vistos y en qué punto quedaste, respuestas y resultados de cuestionarios, tu plan de estudios y el último tema visitado.",
         "Datos técnicos: dirección IP, tipo de navegador y dispositivo, fecha y hora de acceso y registros de errores.",
@@ -73,7 +73,7 @@ export const PRIVACIDAD: DocumentoLegal = {
         "Eliminar tu cuenta y todos tus datos personales y de estudio.",
         "Oponerte a un uso que no sea necesario para el servicio.",
       ],
-      fecho: `Escríbenos por ${CONTATO}, indicando el correo de tu cuenta. Podemos pedirte que confirmes tu identidad. Respondemos los pedidos de acceso dentro de los 10 días corridos, y los de corrección o eliminación dentro de los 5 días hábiles.`,
+      fecho: `Puedes eliminar tu cuenta tú mismo en «Mi cuenta»: se borra en el momento. Para los demás pedidos, escríbenos por ${CONTATO}, indicando el correo de tu cuenta. Podemos pedirte que confirmes tu identidad. Respondemos los pedidos de acceso dentro de los 10 días corridos, y los de corrección o eliminación dentro de los 5 días hábiles.`,
     },
     {
       titulo: "8. Seguridad",

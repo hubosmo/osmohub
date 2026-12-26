@@ -17,6 +17,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/videos") ||
     pathname.startsWith("/plan-de-estudios") ||
     pathname.startsWith("/mi-progreso") ||
+    pathname.startsWith("/mi-cuenta") ||
     pathname.startsWith("/novedades") ||
     pathname.startsWith("/simulaciones") ||
     pathname.startsWith("/biblioteca") ||

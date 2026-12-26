@@ -3,6 +3,7 @@
 import { getSessionUser } from "@/lib/auth/session";
 import { getAlunoParaPdf, getArvoreParaPdf, getDadosPdfTemas } from "@/lib/db/pdf";
 import type { AlunoPdf, ArvorePdf, DadosPdfTema } from "@/lib/pdf/tipos";
+import { nombreDelUsuario } from "@/lib/perfil";
 
 // As duas actions servem o aluno logado a montar o PDF no navegador: só leem conteúdo publicado e exigem sessão.
 
@@ -18,7 +19,7 @@ export async function obterDadosPdfTemasAction(ids: string[]): Promise<{ temas: 
   const user = await getSessionUser();
   if (!user?.email) return null;
   if (!Array.isArray(ids) || ids.some((i) => typeof i !== "string")) return null;
-  const nomeDaSessao = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null;
+  const nomeDaSessao = nombreDelUsuario(user);
   const [temas, aluno] = await Promise.all([
     getDadosPdfTemas(ids).catch(() => null),
     getAlunoParaPdf(user.id, user.email, nomeDaSessao),

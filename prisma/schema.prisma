@@ -26,6 +26,7 @@ model User {
   tentativas       TentativaQuiz[]
   pastas           Pasta[]
   novedades_vistas NovedadVista?
+  perfil_estudio   PerfilEstudio?
 
   @@map("users")
 }
@@ -578,4 +579,17 @@ model TentativaLogin {
   expira_em  DateTime
 
   @@map("tentativas_login")
+}
+
+// Ainda sem uso: reservada para o calendário de parciais e finais (ADR 0046). A migration já está nos dois bancos.
+model PerfilEstudio {
+  usuario_id    String   @id
+  anio_ingreso  Int?
+  meta_semanal  Int?
+  parciales     Json     @default("[]")
+  atualizado_em DateTime @updatedAt
+
+  usuario User @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@map("perfiles_estudio")
 }

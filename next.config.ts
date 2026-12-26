@@ -12,7 +12,7 @@ const politicaDeConteudo = [
   // 'wasm-unsafe-eval': decodificador Meshopt do <model-viewer>; 'unsafe-eval' só no dev (React)
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://challenges.cloudflare.com${emDesenvolvimento ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://*.b-cdn.net https://img.youtube.com https://i.ytimg.com https://i.vimeocdn.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://*.b-cdn.net https://img.youtube.com https://i.ytimg.com https://i.vimeocdn.com https://lh3.googleusercontent.com",
   "font-src 'self' data:",
   "media-src 'self' blob: https://*.supabase.co https://*.b-cdn.net",
   "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://www.gstatic.com",

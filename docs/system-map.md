@@ -342,6 +342,7 @@ src/lib/termo.ts                → normalizarTermo: «Término cubierto» sempr
 src/lib/motion.ts               → tokens de animação (framer-motion)
 src/lib/auth/admin.ts           → isAdminUser, getAdminUser, requireAdmin (autorização, ADR 0011)
 src/lib/auth/sessao-unica.ts    → aplicarSessaoUnica(user, accessToken): um aparelho por conta, encerra as outras sessões do aluno (admin fica de fora); chamada no login e no /auth/callback (ADR 0036)
+src/lib/perfil.ts               → nombreDelUsuario, fotoDelUsuario, inicialesDe (ADR 0045); página `/mi-cuenta` em `app/(student)/mi-cuenta` + `components/student/cuenta/`, avatar em `components/ui/Avatar.tsx`
 src/lib/auth/limite-login.ts    → iniciarTentativaDeLogin: 5 senhas erradas por e-mail + IP bloqueiam 15 min (ADR 0044)
 src/proxy.ts                    → (era middleware.ts, ADR 0037) confere o token localmente com getClaims (ADR 0038) e exige login em rotas de aluno/admin (falha fechada); papel NÃO é checado aqui
 scripts/check-file-sizes.mjs    → verifica limites de linhas do CLAUDE.md (catraca com file-size-baseline.json)
@@ -373,6 +374,10 @@ src/lib/actions/
   content-media.ts           → vídeo e artigo (upsert, deletar, salvar)
   content-video-extra.ts     → vídeos complementares do tema: salvarVideoExtra, removerVideoExtra (ADR 0032)
   progresso.ts               → marcarArtigoLido, marcarVideoAssistido, guardarPosicaoVideo (ações do aluno)
+  cuenta.ts                  → guardarNombreAction: nome para mostrar do usuário da sessão (ADR 0045)
+  cuenta-foto.ts             → subirFotoAction / quitarFotoAction: foto de perfil em `capas/avatares/` (ADR 0046)
+  cuenta-excluir.ts          → eliminarCuentaAction: o aluno apaga a própria conta (ADR 0046)
+  cuenta-contrasena.ts       → cambiarContrasenaAction: exige a senha atual; `/redefinir-senha` só vale depois do link de recuperação (ADR 0046)
   quiz-tentativas.ts         → registrarTentativaQuiz (ação do aluno: grava a tentativa; pontuação calculada no servidor)
   content-quizzes.ts         → quiz, questões, opções, vínculo com tópico, alternarPublicacaoQuiz (botão Visible/Oculto no painel do tema, via PildoraVisibilidad)
   content-quiz-imagens.ts    → upload de imagem do quiz e galeria unificada (quiz + atlas)
@@ -405,6 +410,8 @@ src/lib/db/
   cuestionarios.ts → listarCuestionarios, getCuestionario (seção do aluno, ADR 0027)
   videos.ts → listarVideos (com upSlug), getVideoDoTema, getVideosAssistidos (seção Videos do aluno)
   tentativas-login.ts → reservar, devolver e limpar a contagem de senhas erradas (`tentativas_login`, ADR 0044)
+  users.ts (actualizarNombre) → nome escolhido em «Mi cuenta» (ADR 0045)
+  mis-datos.ts               → getMisDatos: tudo do aluno para o download (ADR 0046)
   sessoes.ts    → encerrarOutrasSessoes: apaga as outras linhas do usuário em `auth.sessions` (ADR 0036)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```

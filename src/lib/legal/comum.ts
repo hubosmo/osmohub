@@ -16,7 +16,7 @@ export interface DocumentoLegal {
   secoes: SecaoLegal[];
 }
 
-export const ATUALIZADO_EM = "24 de diciembre de 2026";
+export const ATUALIZADO_EM = "25 de diciembre de 2026";
 
 // Canais publicados na página inicial da marca; sem nenhum, a frase genérica
 function canais(): string {

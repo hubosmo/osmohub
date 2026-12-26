@@ -13,3 +13,20 @@ export async function sincronizarUsuario(user: { id: string; email: string; nome
     console.error("[sincronizarUsuario] falha ao sincronizar com o banco:", error);
   }
 }
+
+// Nome escolhido em «Mi cuenta», para o painel de admin ver o mesmo que o aluno (ADR 0045)
+export async function actualizarNombre(userId: string, nome: string): Promise<void> {
+  try {
+    await prisma.user.updateMany({ where: { id: userId }, data: { nome } });
+  } catch (error) {
+    console.error("[actualizarNombre]", error);
+  }
+}
+
+export async function actualizarFoto(userId: string, url: string | null): Promise<void> {
+  try {
+    await prisma.user.updateMany({ where: { id: userId }, data: { avatar_url: url } });
+  } catch (error) {
+    console.error("[actualizarFoto]", error);
+  }
+}

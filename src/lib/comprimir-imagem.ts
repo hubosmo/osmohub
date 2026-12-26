@@ -81,3 +81,34 @@ export async function comprimirImagem(arquivo: File, opcoes: OpcoesCompressao): 
     return original;
   }
 }
+
+// Foto de perfil: recorte quadrado no centro, 256 px, WebP (JPEG onde o navegador não gera WebP). Fica em poucos KB.
+// Devolve null se o arquivo não for uma imagem que o navegador consiga abrir.
+export async function recortarFotoDePerfil(arquivo: File, lado = 256): Promise<File | null> {
+  if (typeof createImageBitmap !== "function") return null;
+  try {
+    const bitmap = await createImageBitmap(arquivo);
+    const corte = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = lado;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return null;
+    }
+    // Fundo branco: no JPEG, o transparente sairia preto
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, lado, lado);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, (bitmap.width - corte) / 2, (bitmap.height - corte) / 2, corte, corte, 0, 0, lado, lado);
+    bitmap.close();
+
+    for (const tipo of ["image/webp", "image/jpeg"] as const) {
+      const blob = await paraBlob(canvas, tipo, 0.82);
+      if (blob?.type === tipo) return new File([blob], nomeNovo("foto", tipo), { type: tipo });
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

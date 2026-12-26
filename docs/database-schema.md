@@ -472,3 +472,15 @@ Contagem de senhas erradas no login ([ADR 0044](decisions/0044-limite-de-senhas-
 | `chave` | texto (PK) | SHA-256 de `e-mail\|IP` |
 | `tentativas` | inteiro | tentativas na janela atual |
 | `expira_em` | data (UTC) | fim da janela ou do bloqueio |
+
+## perfiles_estudio (`PerfilEstudio`)
+
+Ainda sem uso: reservada para o calendário de parciais e finais ([ADR 0046](decisions/0046-mi-cuenta-foto-senha-e-dados.md)). Só o servidor acessa (RLS sem políticas). Migration `20261225180000_perfil_estudio`.
+
+| Coluna | Tipo | Nota |
+|---|---|---|
+| usuario_id | String PK | FK `users`, apaga em cascata |
+| anio_ingreso | Int? | |
+| meta_semanal | Int? | temas por semana |
+| parciales | Json | lista de `{ nombre, fecha "AAAA-MM-DD" }` |
+| atualizado_em | DateTime | |
