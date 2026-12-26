@@ -26,7 +26,7 @@ model User {
   tentativas       TentativaQuiz[]
   pastas           Pasta[]
   novedades_vistas NovedadVista?
-  perfil_estudio   PerfilEstudio?
+  eventos_estudio  EventoEstudio[]
 
   @@map("users")
 }
@@ -581,15 +581,22 @@ model TentativaLogin {
   @@map("tentativas_login")
 }
 
-// Ainda sem uso: reservada para o calendário de parciais e finais (ADR 0046). A migration já está nos dois bancos.
-model PerfilEstudio {
-  usuario_id    String   @id
-  anio_ingreso  Int?
-  meta_semanal  Int?
-  parciales     Json     @default("[]")
+// Datas do calendário de «Mi plan» (ADR 0047). Em parcial e final, `up_ids` (disciplinas) e `dias_semana` (0 = domingo)
+// geram o plano, que é calculado na hora e não é gravado.
+model EventoEstudio {
+  id            String   @id @default(uuid())
+  usuario_id    String
+  tipo          String
+  titulo        String
+  fecha         String // AAAA-MM-DD
+  hora          String? // HH:MM
+  up_ids        String[]
+  dias_semana   Int[]
+  criado_em     DateTime @default(now())
   atualizado_em DateTime @updatedAt
 
   usuario User @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
 
-  @@map("perfiles_estudio")
+  @@index([usuario_id, fecha])
+  @@map("eventos_estudio")
 }

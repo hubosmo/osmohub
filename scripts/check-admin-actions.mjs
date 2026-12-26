@@ -15,6 +15,7 @@ const PUBLIC_ACTION_FILES = new Set([
   "novedades.ts", // grava quando o aluno da sessão abriu o sino de novedades
   "cuenta.ts", // nome para mostrar do usuário da sessão
   "cuenta-foto.ts", // foto de perfil do usuário da sessão (confere tipo e tamanho)
+  "calendario.ts", // datas do calendário do usuário da sessão
   "cuenta-excluir.ts", // o usuário apaga a própria conta (exige a senha atual ou a palavra de confirmação)
   "cuenta-contrasena.ts", // troca de senha do usuário da sessão (exige a senha atual)
   "pastas.ts", // Mi Plan: pastas do aluno; toda action usa o usuário da sessão e a camada de dados filtra pelo dono

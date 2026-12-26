@@ -376,6 +376,7 @@ src/lib/actions/
   progresso.ts               → marcarArtigoLido, marcarVideoAssistido, guardarPosicaoVideo (ações do aluno)
   cuenta.ts                  → guardarNombreAction: nome para mostrar do usuário da sessão (ADR 0045)
   cuenta-foto.ts             → subirFotoAction / quitarFotoAction: foto de perfil em `capas/avatares/` (ADR 0046)
+  calendario.ts              → guardarEventoAction / eliminarEventoAction: datas do calendário do aluno (ADR 0047)
   cuenta-excluir.ts          → eliminarCuentaAction: o aluno apaga a própria conta (ADR 0046)
   cuenta-contrasena.ts       → cambiarContrasenaAction: exige a senha atual; `/redefinir-senha` só vale depois do link de recuperação (ADR 0046)
   quiz-tentativas.ts         → registrarTentativaQuiz (ação do aluno: grava a tentativa; pontuação calculada no servidor)
@@ -412,6 +413,7 @@ src/lib/db/
   tentativas-login.ts → reservar, devolver e limpar a contagem de senhas erradas (`tentativas_login`, ADR 0044)
   users.ts (actualizarNombre) → nome escolhido em «Mi cuenta» (ADR 0045)
   mis-datos.ts               → getMisDatos: tudo do aluno para o download (ADR 0046)
+  calendario.ts              → datas do aluno, UPs para escolher e temas do plano (ADR 0047); regras em `lib/calendario.ts` e `lib/plano-estudo.ts`, página `/plan-de-estudios/calendario` com `components/student/calendario/`
   sessoes.ts    → encerrarOutrasSessoes: apaga as outras linhas do usuário em `auth.sessions` (ADR 0036)
   users.ts      → sincronizarUsuario: mantém `users` alinhada com o Supabase Auth (usado por login e cadastro; não lança erro)
 ```

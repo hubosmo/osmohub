@@ -4,6 +4,7 @@ import { FolderOpen } from "lucide-react";
 import { getSessionUser } from "@/lib/auth/session";
 import { listarPastasDoUsuario } from "@/lib/db/pastas";
 import { nivelMaisFundoDaArvore } from "@/lib/pastas";
+import { AbasDoPlano } from "@/components/student/pastas/AbasDoPlano";
 import { PlanoShell } from "@/components/student/pastas/PlanoShell";
 import { PastaCard } from "@/components/student/pastas/PastaCard";
 import { NuevaPastaCard } from "@/components/student/pastas/NuevaPastaCard";
@@ -23,6 +24,7 @@ export default async function PlanDeEstudiosPage() {
   return (
     <PlanoShell migalhas={[]}>
       <TituloDePagina cima="organiza tu" baixo="plan de estudio" simples="Mi plan" />
+      <AbasDoPlano ativa="carpetas" />
       <p className="text-sm mb-6" style={{ color: "var(--text-secondary)" }}>
         Organiza tu estudio en carpetas y guarda en ellas los temas que quieres repasar.
       </p>

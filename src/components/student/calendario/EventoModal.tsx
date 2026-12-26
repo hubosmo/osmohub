@@ -1,0 +1,82 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { LoadingButton } from "@/components/ui/LoadingButton";
+import { Modal } from "@/components/ui/Modal";
+import { SelectorDeUps } from "@/components/student/calendario/SelectorDeUps";
+import { eliminarEventoAction, guardarEventoAction } from "@/lib/actions/calendario";
+import { DIAS_PADRAO, TIPOS_EVENTO, tipoDoEvento, type DadosEvento, type Evento } from "@/lib/calendario";
+import type { CursoComUps } from "@/lib/db/calendario";
+
+const CAMPO = "w-full min-w-0 rounded-lg border px-3 py-2 text-sm";
+const COR = { borderColor: "var(--border)", backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" };
+const ROTULO = "flex flex-col gap-1 text-xs font-semibold";
+
+// Quem abre passa `key` diferente a cada data: o formulário começa sempre do que recebeu
+export function EventoModal({ aberto, evento, fechaInicial, cursos, onClose }: { aberto: boolean; evento: Evento | null; fechaInicial: string; cursos: CursoComUps[]; onClose: () => void }) {
+  const [dados, setDados] = useState<DadosEvento>(evento ?? { tipo: "parcial", titulo: "", fecha: fechaInicial, hora: null, upIds: [], diasSemana: DIAS_PADRAO });
+  const [erro, setErro] = useState("");
+  const [confirmar, setConfirmar] = useState(false);
+  const [guardando, guardar] = useTransition();
+  const [apagando, apagar] = useTransition();
+  const router = useRouter();
+  const ocupado = guardando || apagando;
+  const mudar = (parte: Partial<DadosEvento>) => { setDados((d) => ({ ...d, ...parte })); setErro(""); };
+  const conPlan = tipoDoEvento(dados.tipo).conPlan;
+
+  function terminar(r: { error?: string }, aviso: string) {
+    if (r.error) { setErro(r.error); return; }
+    toast.success(aviso);
+    router.refresh();
+    onClose();
+  }
+
+  function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    if (ocupado) return;
+    // Evento antigo sem plano guarda dias vazios: ao escolher UPs, valem os padrão
+    const diasSemana = evento && !evento.upIds.length && !dados.diasSemana.length ? DIAS_PADRAO : dados.diasSemana;
+    guardar(async () => terminar(await guardarEventoAction({ ...dados, diasSemana }, evento?.id ?? null), "Fecha guardada"));
+  }
+
+  return (
+    <Modal open={aberto} onClose={() => { if (!ocupado) onClose(); }} label={evento ? "Editar fecha" : "Agregar fecha"} maxWidth="max-w-lg" panelClassName="max-h-[90vh] overflow-y-auto">
+      <form onSubmit={enviar} className="flex flex-col gap-4 p-5">
+        <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{evento ? "Editar fecha" : "Agregar fecha"}</h2>
+        <label className={ROTULO} style={{ color: "var(--text-secondary)" }}>
+          Tipo
+          <select value={dados.tipo} onChange={(e) => mudar({ tipo: e.target.value as DadosEvento["tipo"] })} className={CAMPO} style={COR}>
+            {TIPOS_EVENTO.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
+          </select>
+        </label>
+        <label className={ROTULO} style={{ color: "var(--text-secondary)" }}>
+          Nombre (opcional)
+          <input value={dados.titulo} maxLength={80} placeholder={`Ej.: Primer ${tipoDoEvento(dados.tipo).nome.toLowerCase()}`} onChange={(e) => mudar({ titulo: e.target.value })} className={CAMPO} style={COR} />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={ROTULO} style={{ color: "var(--text-secondary)" }}>
+            Fecha
+            <input type="date" required value={dados.fecha} onChange={(e) => mudar({ fecha: e.target.value })} className={CAMPO} style={COR} />
+          </label>
+          <label className={ROTULO} style={{ color: "var(--text-secondary)" }}>
+            Hora (opcional)
+            <input type="time" value={dados.hora ?? ""} onChange={(e) => mudar({ hora: e.target.value || null })} className={CAMPO} style={COR} />
+          </label>
+        </div>
+        {conPlan && <SelectorDeUps cursos={cursos} upIds={dados.upIds} diasSemana={dados.diasSemana.length ? dados.diasSemana : DIAS_PADRAO} onChange={mudar} />}
+        {erro && <p role="alert" className="text-xs" style={{ color: "var(--error)" }}>{erro}</p>}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          <LoadingButton variant="secondary" onClick={onClose} disabled={ocupado} className="py-2.5">Cancelar</LoadingButton>
+          <LoadingButton type="submit" loading={guardando} loadingText="Guardando…" disabled={apagando} className="py-2.5">Guardar</LoadingButton>
+        </div>
+        {evento && (
+          <button type="button" disabled={ocupado} onClick={() => (confirmar ? apagar(async () => terminar(await eliminarEventoAction(evento.id), "Fecha eliminada")) : setConfirmar(true))} className="mx-auto w-fit cursor-pointer text-xs font-semibold underline underline-offset-2 disabled:opacity-50" style={{ color: "var(--error)" }}>
+            {apagando ? "Eliminando…" : confirmar ? "Toca de nuevo para eliminar" : "Eliminar fecha"}
+          </button>
+        )}
+      </form>
+    </Modal>
+  );
+}

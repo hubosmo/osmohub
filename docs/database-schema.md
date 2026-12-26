@@ -473,14 +473,17 @@ Contagem de senhas erradas no login ([ADR 0044](decisions/0044-limite-de-senhas-
 | `tentativas` | inteiro | tentativas na janela atual |
 | `expira_em` | data (UTC) | fim da janela ou do bloqueio |
 
-## perfiles_estudio (`PerfilEstudio`)
+## eventos_estudio (`EventoEstudio`)
 
-Ainda sem uso: reservada para o calendário de parciais e finais ([ADR 0046](decisions/0046-mi-cuenta-foto-senha-e-dados.md)). Só o servidor acessa (RLS sem políticas). Migration `20261225180000_perfil_estudio`.
+Datas do calendário de «Mi plan» ([ADR 0047](decisions/0047-calendario-e-plano-de-estudo.md)). Só o servidor acessa (RLS sem políticas). Migration `20261225230000_calendario`, que também remove `perfiles_estudio`.
 
 | Coluna | Tipo | Nota |
 |---|---|---|
-| usuario_id | String PK | FK `users`, apaga em cascata |
-| anio_ingreso | Int? | |
-| meta_semanal | Int? | temas por semana |
-| parciales | Json | lista de `{ nombre, fecha "AAAA-MM-DD" }` |
-| atualizado_em | DateTime | |
+| id | String PK | |
+| usuario_id | String | FK `users`, apaga em cascata |
+| tipo, titulo | String | |
+| fecha | String | AAAA-MM-DD |
+| hora | String? | HH:MM |
+| up_ids | String[] | disciplinas que entram (parcial e final) |
+| dias_semana | Int[] | 0 = domingo |
+| criado_em, atualizado_em | DateTime | |

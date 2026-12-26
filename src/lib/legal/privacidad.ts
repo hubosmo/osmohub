@@ -12,7 +12,7 @@ export const PRIVACIDAD: DocumentoLegal = {
       itens: [
         "Datos de la cuenta: nombre y correo electrónico. La contraseña se guarda cifrada y no podemos verla. Si subes una foto de perfil, la guardamos hasta que la quites o elimines la cuenta.",
         "Si entras con Google: tu nombre, correo y foto de perfil, que Google nos entrega con tu autorización. No recibimos tu contraseña de Google.",
-        "Datos de estudio: artículos leídos, videos vistos y en qué punto quedaste, respuestas y resultados de cuestionarios, tu plan de estudios y el último tema visitado.",
+        "Datos de estudio: artículos leídos, videos vistos y en qué punto quedaste, respuestas y resultados de cuestionarios, tu plan de estudios, las fechas que cargues en tu calendario y el último tema visitado.",
         "Datos técnicos: dirección IP, tipo de navegador y dispositivo, fecha y hora de acceso y registros de errores.",
         "Si contratas un plan: datos de la compra (plan, importe, fecha y estado del pago). Los datos de la tarjeta los trata el proveedor de pago, no nosotros.",
         "Lo que nos escribas cuando nos contactas.",
