@@ -36,12 +36,15 @@ export function BolhasDeMateria({ materias, marcadas, onMudar, rotulo = "Materia
             onClick={() => alternar(nome)}
             aria-pressed={marcadas.includes(nome)}
             title={nome}
-            className="bolha-vazio group/bolha flex w-20 shrink-0 flex-col items-center gap-1.5"
+            className="bolha-vazio group/bolha flex w-20 shrink-0 cursor-pointer flex-col items-center gap-1.5"
             style={{ animationDelay: `${i * 0.5}s` }}
           >
             {/* key: troca ao ligar/desligar para o estouro tocar de novo */}
-            <EsferaDaMateria key={String(ativa)} nome={nome} cor={cor} ativa={ativa} />
-            <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight" style={{ color: ativa ? "var(--text-primary)" : "var(--text-muted)" }}>
+            {/* O hover fica neste invólucro, para não brigar com o estouro nem com a flutuação da bolha */}
+            <span className="rounded-full transition duration-200 group-hover/bolha:brightness-125 motion-safe:group-hover/bolha:scale-110">
+              <EsferaDaMateria key={String(ativa)} nome={nome} cor={cor} ativa={ativa} />
+            </span>
+            <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight underline-offset-2 group-hover/bolha:underline" style={{ color: ativa ? "var(--text-primary)" : "var(--text-muted)" }}>
               {nome}
             </span>
           </button>

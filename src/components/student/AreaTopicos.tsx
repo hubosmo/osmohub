@@ -183,6 +183,7 @@ export function AreaTopicos({
           {/* Card de destaque */}
           {!search && firstTopico && (
             <CardDestaqueArea
+              trilha={`${cursoNome} › ${disciplinaNome} › ${areaNome}`}
               titulo={firstTopico.titulo}
               descricao={areaDescricao ?? firstTopico.descricao_curta}
               capa={capaDisplay ?? null}

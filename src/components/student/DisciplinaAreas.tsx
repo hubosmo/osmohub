@@ -259,6 +259,8 @@ export function DisciplinaAreas({
           {!search && selectedArea && (
             <CardDestaqueArea
               key={selectedArea.id}
+              trilha={`${cursoNome} › ${disciplinaNome}`}
+              siguiente={resumo.acao === "Repasar" ? null : resumo.proximo?.titulo}
               titulo={selectedArea.nome}
               descricao={selectedArea.descricao}
               capa={capaDisplay}
