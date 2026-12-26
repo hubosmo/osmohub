@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const ABAS = [
-  { id: "carpetas", nome: "Mis carpetas", href: "/plan-de-estudios" },
-  { id: "calendario", nome: "Calendario", href: "/plan-de-estudios/calendario" },
+  { id: "calendario", nome: "Calendario", href: "/plan-de-estudios" },
+  { id: "carpetas", nome: "Mis carpetas", href: "/plan-de-estudios/carpetas" },
 ] as const;
 
 export function AbasDoPlano({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {

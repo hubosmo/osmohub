@@ -15,7 +15,7 @@ export function PlanoShell({ migalhas, children }: { migalhas: MigalhaPlano[]; c
           {naRaiz ? (
             <span className="font-semibold" style={{ color: "var(--text-primary)" }}>Mi plan</span>
           ) : (
-            <Link href="/plan-de-estudios" className="breadcrumb-link">Mi plan</Link>
+            <Link href="/plan-de-estudios/carpetas" className="breadcrumb-link">Mi plan</Link>
           )}
           {migalhas.map((m, i) => (
             <span key={m.href} className="flex items-center gap-1.5">

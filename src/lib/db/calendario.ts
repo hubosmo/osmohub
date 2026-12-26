@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import { montarPartes } from "@/lib/db/progresso";
 import { calcularStatusTopico } from "@/lib/progresso";
 import { hojeEnArgentina, MAXIMO_EVENTOS, tipoDoEvento, type DadosEvento, type Evento } from "@/lib/calendario";
-import type { TemaDoPlano } from "@/lib/plano-estudo";
+import { calcularPlano, type Plano, type TemaDoPlano } from "@/lib/plano-estudo";
 
 export type CursoComUps = { id: string; nome: string; ups: { id: string; nome: string }[] };
 
@@ -90,4 +90,14 @@ export async function getTemasDasUps(userId: string, upIds: string[], hoje: stri
     const completoHoje = completo && (mexidosHoje.has(t.id) || t.quizzes.some((q) => quizzesDeHoje.has(q.quiz.id)));
     return [{ id: t.id, titulo: t.titulo, up: t.up.nome, upId: t.up.id, path: t.path, completo, completoHoje }];
   });
+}
+
+// Datas do aluno e o plano de cada parcial que ainda vem (página do calendário e aviso do painel)
+export async function carregarPlanos(userId: string, hoje: string): Promise<{ eventos: Evento[]; planos: Record<string, Plano> }> {
+  const eventos = await listarEventos(userId);
+  const comPlano = eventos.filter((e) => e.upIds.length && e.fecha >= hoje);
+  const temas = await getTemasDasUps(userId, [...new Set(comPlano.flatMap((e) => e.upIds))], hoje);
+  const planos: Record<string, Plano> = {};
+  for (const e of comPlano) planos[e.id] = calcularPlano(e, temas.filter((t) => e.upIds.includes(t.upId)), hoje);
+  return { eventos, planos };
 }

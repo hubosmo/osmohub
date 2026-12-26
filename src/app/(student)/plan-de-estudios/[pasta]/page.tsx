@@ -38,7 +38,7 @@ export default async function PastaPage({ params }: PageProps) {
     if (!pai) break;
     cadeia.unshift(pai);
   }
-  const voltarPara = pasta.pai_id ? `/plan-de-estudios/${pasta.pai_id}` : "/plan-de-estudios";
+  const voltarPara = pasta.pai_id ? `/plan-de-estudios/${pasta.pai_id}` : "/plan-de-estudios/carpetas";
 
   // Os conteúdos ficam na pasta do último nível da árvore: é ali que aparece o buscador de temas
   const podeTerSubpastas = aceitaSubpastas(pasta.nivel, pasta.niveis_max);

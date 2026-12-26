@@ -19,6 +19,8 @@ export function EventoModal({ aberto, evento, fechaInicial, cursos, onClose }: {
   const [dados, setDados] = useState<DadosEvento>(evento ?? { tipo: "parcial", titulo: "", fecha: fechaInicial, hora: null, upIds: [], diasSemana: DIAS_PADRAO });
   const [erro, setErro] = useState("");
   const [confirmar, setConfirmar] = useState(false);
+  // A hora fica escondida: o seletor costuma preencher a hora atual sem o aluno querer
+  const [comHora, setComHora] = useState(Boolean(evento?.hora));
   const [guardando, guardar] = useTransition();
   const [apagando, apagar] = useTransition();
   const router = useRouter();
@@ -60,10 +62,19 @@ export function EventoModal({ aberto, evento, fechaInicial, cursos, onClose }: {
             Fecha
             <input type="date" required value={dados.fecha} onChange={(e) => mudar({ fecha: e.target.value })} className={CAMPO} style={COR} />
           </label>
-          <label className={ROTULO} style={{ color: "var(--text-secondary)" }}>
-            Hora (opcional)
-            <input type="time" value={dados.hora ?? ""} onChange={(e) => mudar({ hora: e.target.value || null })} className={CAMPO} style={COR} />
-          </label>
+          {comHora ? (
+            <div className={ROTULO} style={{ color: "var(--text-secondary)" }}>
+              <span className="flex justify-between">
+                <label htmlFor="hora-evento">Hora</label>
+                <button type="button" onClick={() => { setComHora(false); mudar({ hora: null }); }} className="cursor-pointer underline underline-offset-2">Quitar</button>
+              </span>
+              <input id="hora-evento" type="time" value={dados.hora ?? ""} onChange={(e) => mudar({ hora: e.target.value || null })} className={CAMPO} style={COR} />
+            </div>
+          ) : (
+            <button type="button" onClick={() => setComHora(true)} className="cursor-pointer self-end py-2 text-left text-xs font-semibold" style={{ color: "var(--accent)" }}>
+              + Agregar hora
+            </button>
+          )}
         </div>
         {conPlan && <SelectorDeUps cursos={cursos} upIds={dados.upIds} diasSemana={dados.diasSemana.length ? dados.diasSemana : DIAS_PADRAO} onChange={mudar} />}
         {erro && <p role="alert" className="text-xs" style={{ color: "var(--error)" }}>{erro}</p>}

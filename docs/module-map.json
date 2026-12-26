@@ -569,7 +569,7 @@
       "description": "Mi plan: pastas pessoais do aluno (até 3 níveis) com tópicos salvos por referência",
       "files": [
         "src/app/(student)/plan-de-estudios/page.tsx",
-        "src/app/(student)/plan-de-estudios/calendario/page.tsx",
+        "src/app/(student)/plan-de-estudios/carpetas/page.tsx",
         "src/lib/calendario.ts",
         "src/lib/plano-estudo.ts",
         "src/lib/db/calendario.ts",
@@ -581,6 +581,8 @@
         "src/components/student/calendario/PlanoDoParcial.tsx",
         "src/components/student/calendario/ListaDeFechas.tsx",
         "src/components/student/calendario/MesCalendario.tsx",
+        "src/components/student/calendario/SemanaCalendario.tsx",
+        "src/components/student/calendario/AvisoDoCalendario.tsx",
         "src/app/(student)/plan-de-estudios/[pasta]/page.tsx",
         "src/components/student/pastas/PastaCard.tsx",
         "src/components/student/pastas/CapaPastaGerada.tsx",

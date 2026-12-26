@@ -147,7 +147,7 @@ export function SalvarTopicoButton({ topicoId, pastas, idsIniciais }: SalvarTopi
           {erro && <p role="alert" className="text-xs" style={{ color: "var(--error)" }}>{erro}</p>}
 
           <div className="flex items-center justify-between gap-3">
-            <Link href="/plan-de-estudios" className="text-xs font-semibold hover:underline" style={{ color: "var(--accent)" }}>
+            <Link href="/plan-de-estudios/carpetas" className="text-xs font-semibold hover:underline" style={{ color: "var(--accent)" }}>
               Ir a Mi plan
             </Link>
             <LoadingButton className="w-auto px-6 py-2" onClick={() => setAberto(false)}>Listo</LoadingButton>

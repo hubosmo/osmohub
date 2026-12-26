@@ -4,6 +4,7 @@ import { getContinuarEstudio } from "@/lib/db/continuar";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardWelcome } from "@/components/student/DashboardWelcome";
 import { DashboardCursos } from "@/components/student/DashboardCursos";
+import { AvisoDoCalendario } from "@/components/student/calendario/AvisoDoCalendario";
 import { TopicSearch } from "@/components/student/TopicSearch";
 import { ContinuarUnidad } from "@/components/student/ContinuarUnidad";
 import { ProgresoDoPainel } from "@/components/student/ProgresoDoPainel";
@@ -51,6 +52,13 @@ export default async function DashboardPage() {
         <div className="entra" style={{ "--ordem": 1 } as CSSProperties}>
           <TopicSearch />
         </div>
+
+        {/* Datas que se aproximam e o plano de hoje (só para quem tem) */}
+        {user?.id && (
+          <Suspense fallback={null}>
+            <AvisoDoCalendario userId={user.id} />
+          </Suspense>
+        )}
 
         {/* Continuar última unidad, con el progreso del curso al lado (en pantalla grande) */}
         <div

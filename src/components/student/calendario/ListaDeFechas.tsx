@@ -1,8 +1,8 @@
 import { diasHasta, faltaPara, fechaCorta, tipoDoEvento, type Evento } from "@/lib/calendario";
 
-function Linha({ evento, hoje, onAbrir }: { evento: Evento; hoje: string; onAbrir: (e: Evento) => void }) {
+function Linha({ evento, hoje, temCard, onAbrir }: { evento: Evento; hoje: string; temCard: boolean; onAbrir: (e: Evento) => void }) {
   return (
-    <li>
+    <li className={temCard ? "hidden lg:block" : undefined}>
       <button type="button" onClick={() => onAbrir(evento)} className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--bg-elevated)]">
         <span className="w-20 shrink-0 text-xs font-bold" style={{ color: "var(--text-secondary)" }}>{fechaCorta(evento.fecha)}</span>
         <span className="min-w-0 flex-1">
@@ -15,10 +15,10 @@ function Linha({ evento, hoje, onAbrir }: { evento: Evento; hoje: string; onAbri
   );
 }
 
-export function ListaDeFechas({ eventos, hoje, onAbrir }: { eventos: Evento[]; hoje: string; onAbrir: (e: Evento) => void }) {
+export function ListaDeFechas({ eventos, hoje, comCard, onAbrir }: { eventos: Evento[]; hoje: string; comCard: Record<string, unknown>; onAbrir: (e: Evento) => void }) {
   const proximas = eventos.filter((e) => e.fecha >= hoje);
   const passadas = eventos.filter((e) => e.fecha < hoje).reverse();
-  const linhas = (lista: Evento[]) => <ul>{lista.map((e) => <Linha key={e.id} evento={e} hoje={hoje} onAbrir={onAbrir} />)}</ul>;
+  const linhas = (lista: Evento[]) => <ul>{lista.map((e) => <Linha key={e.id} evento={e} hoje={hoje} temCard={e.id in comCard} onAbrir={onAbrir} />)}</ul>;
 
   return (
     <>
