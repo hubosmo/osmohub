@@ -14,11 +14,14 @@ const CHIP = "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold
 const alternar = <T,>(lista: T[], item: T) => (lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item]);
 
 // O que entra na prova e em que dias o aluno estuda: é com isso que o plano é montado
-export function SelectorDeUps({ cursos, upIds, diasSemana, onChange }: { cursos: CursoComUps[]; upIds: string[]; diasSemana: number[]; onChange: (parte: Partial<DadosEvento>) => void }) {
+export function SelectorDeUps({ cursos, upIds, diasSemana, enfasis, onChange }: { cursos: CursoComUps[]; upIds: string[]; diasSemana: number[]; enfasis: string[]; onChange: (parte: Partial<DadosEvento>) => void }) {
+  const [elegirAreas, setElegirAreas] = useState(enfasis.length > 0);
   const [cursoId, setCursoId] = useState(cursos.find((c) => c.ups.some((u) => upIds.includes(u.id)))?.id ?? cursos[0]?.id ?? "");
   const curso = cursos.find((c) => c.id === cursoId);
   const ups = nomeDoNivel("disciplina", { plural: true, minusculo: true });
   if (!curso) return null;
+  // Cada área uma vez, mesmo repetida em várias UPs
+  const areas = [...new Set(cursos.flatMap((c) => c.ups).filter((u) => upIds.includes(u.id)).flatMap((u) => u.areas))];
 
   return (
     <>
@@ -31,7 +34,7 @@ export function SelectorDeUps({ cursos, upIds, diasSemana, onChange }: { cursos:
         )}
         <div className="flex flex-wrap gap-1.5">
           {curso.ups.map((u) => (
-            <button key={u.id} type="button" aria-pressed={upIds.includes(u.id)} onClick={() => onChange({ upIds: alternar(upIds, u.id), diasSemana })} className={CHIP} style={chip(upIds.includes(u.id))}>{u.nome}</button>
+            <button key={u.id} type="button" aria-pressed={upIds.includes(u.id)} onClick={() => onChange({ upIds: alternar(upIds, u.id) })} className={CHIP} style={chip(upIds.includes(u.id))}>{u.nome}</button>
           ))}
         </div>
       </fieldset>
@@ -43,6 +46,27 @@ export function SelectorDeUps({ cursos, upIds, diasSemana, onChange }: { cursos:
               <button key={d} type="button" aria-pressed={diasSemana.includes(d)} onClick={() => onChange({ diasSemana: alternar(diasSemana, d) })} className={CHIP} style={chip(diasSemana.includes(d))}>{DIAS_SEMANA[d]}</button>
             ))}
           </div>
+        </fieldset>
+      )}
+      {areas.length > 1 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>¿En qué quieres poner más énfasis?</legend>
+          {[false, true].map((valor) => (
+            <label key={String(valor)} className="flex cursor-pointer items-center gap-2 text-sm" style={{ color: "var(--text-primary)" }}>
+              <input type="radio" name="enfasis" checked={elegirAreas === valor} onChange={() => { setElegirAreas(valor); if (!valor) onChange({ enfasis: [] }); }} className="accent-[var(--accent)]" />
+              {valor ? "Elegir áreas" : "Que decida el sistema"}
+            </label>
+          ))}
+          {elegirAreas && (
+            <>
+              <div className="flex flex-wrap gap-1.5">
+                {areas.map((a) => (
+                  <button key={a} type="button" aria-pressed={enfasis.includes(a)} onClick={() => onChange({ enfasis: alternar(enfasis, a) })} className={CHIP} style={chip(enfasis.includes(a))}>{a}</button>
+                ))}
+              </div>
+              <p className="text-xs" style={{ color: "var(--text-muted)" }}>Las estudias primero y las repasas antes de la fecha.</p>
+            </>
+          )}
         </fieldset>
       )}
     </>

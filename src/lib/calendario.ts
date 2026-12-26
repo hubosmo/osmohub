@@ -18,6 +18,7 @@ export interface DadosEvento {
   hora: string | null;
   upIds: string[];
   diasSemana: number[];
+  enfasis: string[]; // nomes das áreas a priorizar; vazio = o sistema decide
 }
 
 export interface Evento extends DadosEvento {
@@ -42,7 +43,7 @@ export const diasHasta = (fecha: string, hoje: string): number => Math.round((Da
 export function faltaPara(dias: number): string {
   if (dias < 0) return "Ya pasó";
   if (dias === 0) return "Es hoy";
-  return dias === 1 ? "Falta 1 día" : `Faltan ${dias} días`;
+  return dias === 1 ? "Mañana" : `Faltan ${dias} días`;
 }
 
 // «lun 12 abr»
@@ -62,5 +63,6 @@ export function normalizarEvento(d: DadosEvento): { erro: string } | { dados: Da
   const upIds = tipo.conPlan && Array.isArray(d.upIds) ? [...new Set(d.upIds.filter((x) => typeof x === "string" && x.length <= 40))].slice(0, 40) : [];
   const diasSemana = upIds.length && Array.isArray(d.diasSemana) ? [...new Set(d.diasSemana.filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort() : [];
   if (upIds.length && !diasSemana.length) return { erro: "Elige al menos un día de estudio." };
-  return { dados: { tipo: tipo.id, titulo, fecha, hora, upIds, diasSemana } };
+  const enfasis = upIds.length && Array.isArray(d.enfasis) ? [...new Set(d.enfasis.filter((x) => typeof x === "string" && x.length <= 120))].slice(0, 30) : [];
+  return { dados: { tipo: tipo.id, titulo, fecha, hora, upIds, diasSemana, enfasis } };
 }

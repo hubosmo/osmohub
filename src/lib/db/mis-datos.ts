@@ -20,7 +20,7 @@ export async function getMisDatos(userId: string) {
     prisma.eventoEstudio.findMany({
       where: { usuario_id: userId },
       orderBy: { fecha: "asc" },
-      select: { tipo: true, titulo: true, fecha: true, hora: true, criado_em: true },
+      select: { tipo: true, titulo: true, fecha: true, hora: true, enfasis: true, criado_em: true },
     }),
   ]);
   return { cuenta, progreso, cuestionarios, carpetas, calendario };

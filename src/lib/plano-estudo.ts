@@ -9,6 +9,7 @@ export interface TemaDoPlano {
   path: string;
   completo: boolean;
   completoHoje: boolean;
+  enfase: boolean; // é de uma área que o aluno quer priorizar
 }
 
 export interface Plano {
@@ -31,6 +32,8 @@ function diasDeEstudo(desde: string, fecha: string, semana: number[]): string[] 
 }
 
 export function calcularPlano(e: { fecha: string; criadoEm: string; diasSemana: number[] }, temas: TemaDoPlano[], hoje: string): Plano {
+  // O que o aluno quer priorizar vem primeiro; o resto mantém a ordem do curso
+  const ordenados = [...temas].sort((a, b) => Number(b.enfase) - Number(a.enfase));
   // A revisão é medida pelo plano inteiro, para não sumir quando a prova chega perto
   const inteiro = diasDeEstudo(e.criadoEm < hoje ? e.criadoEm : hoje, e.fecha, e.diasSemana);
   const revisao = inteiro.slice(inteiro.length - Math.min(MAXIMO_REVISAO, Math.floor(inteiro.length * 0.2)));
@@ -39,8 +42,8 @@ export function calcularPlano(e: { fecha: string; criadoEm: string; diasSemana: 
   const semRevisao = restantes.filter((d) => !revisao.includes(d));
   const dias = semRevisao.length ? semRevisao : restantes; // já na revisão e ainda falta tema: usa o que há
 
-  const feitosHoje = temas.filter((t) => t.completoHoje);
-  const pendentes = temas.filter((t) => !t.completo);
+  const feitosHoje = ordenados.filter((t) => t.completoHoje);
+  const pendentes = ordenados.filter((t) => !t.completo);
   const hojeConta = dias[0] === hoje;
   // O que foi visto hoje entra na conta de hoje, senão a lista andaria a cada tema concluído
   const aRepartir = pendentes.length + (hojeConta ? feitosHoje.length : 0);
@@ -57,13 +60,20 @@ export function calcularPlano(e: { fecha: string; criadoEm: string; diasSemana: 
   }).filter((d) => d.temas.length);
 
   const tipo = !restantes.length ? "sin-dias" : restantes[0] !== hoje ? "libre" : hojeConta && (deHoje.length || feitosHoje.length) ? "estudio" : "repaso";
+  // Na revisão, os temas priorizados voltam para uma segunda passada, repartidos entre os dias de repasso que restam
+  const deRevisao = restantes.filter((d) => revisao.includes(d)).length;
+  const priorizados = ordenados.filter((t) => t.enfase && t.completo);
+  const passada = revisao.length ? Math.ceil(priorizados.length / revisao.length) : priorizados.length;
+  const inicio = passada * Math.max(0, revisao.length - Math.max(deRevisao, 1));
+  const repaso = tipo === "repaso" ? priorizados.slice(inicio, inicio + passada) : [];
+
   return {
     total: temas.length,
     vistos: temas.length - pendentes.length,
     diasDeEstudo: dias.length,
     diasDeRevisao: restantes.filter((d) => revisao.includes(d)).length,
     porDia,
-    hoje: { tipo, temas: tipo === "libre" || tipo === "sin-dias" ? [] : [...feitosHoje, ...deHoje] },
+    hoje: { tipo, temas: tipo === "estudio" ? [...feitosHoje, ...deHoje] : repaso },
     proximos,
   };
 }

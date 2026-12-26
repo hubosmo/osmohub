@@ -4,19 +4,19 @@ import { calcularStatusTopico } from "@/lib/progresso";
 import { hojeEnArgentina, MAXIMO_EVENTOS, tipoDoEvento, type DadosEvento, type Evento } from "@/lib/calendario";
 import { calcularPlano, type Plano, type TemaDoPlano } from "@/lib/plano-estudo";
 
-export type CursoComUps = { id: string; nome: string; ups: { id: string; nome: string }[] };
+export type CursoComUps = { id: string; nome: string; ups: { id: string; nome: string; areas: string[] }[] };
 
 export async function listarEventos(userId: string): Promise<Evento[]> {
   const linhas = await prisma.eventoEstudio.findMany({ where: { usuario_id: userId }, orderBy: [{ fecha: "asc" }, { hora: "asc" }] });
   return linhas.map((l) => ({
     id: l.id, tipo: tipoDoEvento(l.tipo).id, titulo: l.titulo, fecha: l.fecha, hora: l.hora,
-    upIds: l.up_ids, diasSemana: l.dias_semana, criadoEm: hojeEnArgentina(l.criado_em),
+    upIds: l.up_ids, diasSemana: l.dias_semana, enfasis: l.enfasis ?? [], criadoEm: hojeEnArgentina(l.criado_em),
   }));
 }
 
 // Cria ou altera (sempre filtrando pelo dono). false: não existe, ou passou do limite
 export async function gravarEvento(userId: string, dados: DadosEvento, id: string | null): Promise<boolean> {
-  const campos = { tipo: dados.tipo, titulo: dados.titulo, fecha: dados.fecha, hora: dados.hora, up_ids: dados.upIds, dias_semana: dados.diasSemana };
+  const campos = { tipo: dados.tipo, titulo: dados.titulo, fecha: dados.fecha, hora: dados.hora, up_ids: dados.upIds, dias_semana: dados.diasSemana, enfasis: dados.enfasis };
   if (id) return (await prisma.eventoEstudio.updateMany({ where: { id, usuario_id: userId }, data: campos })).count > 0;
   if ((await prisma.eventoEstudio.count({ where: { usuario_id: userId } })) >= MAXIMO_EVENTOS) return false;
   await prisma.eventoEstudio.create({ data: { ...campos, usuario_id: userId } });
@@ -31,14 +31,17 @@ export async function listarCursosComUps(): Promise<CursoComUps[]> {
   const cursos = await prisma.curso.findMany({
     where: { publicado: true },
     orderBy: [{ ordem: "asc" }, { nome: "asc" }],
-    select: { id: true, nome: true, disciplinas: { where: { publicado: true }, orderBy: [{ ordem: "asc" }, { nome: "asc" }], select: { id: true, nome: true } } },
+    select: { id: true, nome: true, disciplinas: {
+      where: { publicado: true }, orderBy: [{ ordem: "asc" }, { nome: "asc" }],
+      select: { id: true, nome: true, areas: { where: { publicado: true }, orderBy: [{ ordem: "asc" }, { nome: "asc" }], select: { nome: true } } },
+    } },
   });
-  return cursos.map((c) => ({ id: c.id, nome: c.nome, ups: c.disciplinas })).filter((c) => c.ups.length);
+  return cursos.map((c) => ({ id: c.id, nome: c.nome, ups: c.disciplinas.map((d) => ({ id: d.id, nome: d.nome, areas: d.areas.map((a) => a.nome) })) })).filter((c) => c.ups.length);
 }
 
 // Temas publicados das UPs, na ordem do curso, com a mesma regra de «tema completo» da página do tema.
 // Tema sem nada mensurável fica de fora: nunca poderia ser marcado como visto.
-export async function getTemasDasUps(userId: string, upIds: string[], hoje: string): Promise<(TemaDoPlano & { upId: string })[]> {
+export async function getTemasDasUps(userId: string, upIds: string[], hoje: string): Promise<(Omit<TemaDoPlano, "enfase"> & { upId: string; area: string })[]> {
   if (!upIds.length) return [];
   const ups = await prisma.disciplina.findMany({
     where: { id: { in: upIds }, publicado: true, curso: { publicado: true } },
@@ -50,6 +53,7 @@ export async function getTemasDasUps(userId: string, upIds: string[], hoje: stri
         orderBy: [{ ordem: "asc" }, { nome: "asc" }],
         select: {
           slug: true,
+          nome: true,
           topicos: {
             where: { publicado: true },
             orderBy: { ordem: "asc" },
@@ -62,7 +66,7 @@ export async function getTemasDasUps(userId: string, upIds: string[], hoje: stri
       },
     },
   });
-  const temas = ups.flatMap((u) => u.areas.flatMap((a) => a.topicos.map((t) => ({ ...t, up: u, path: `/cursos/${u.curso.slug}/${u.slug}/${a.slug}/${t.slug}` }))));
+  const temas = ups.flatMap((u) => u.areas.flatMap((a) => a.topicos.map((t) => ({ ...t, up: u, area: a.nome, path: `/cursos/${u.curso.slug}/${u.slug}/${a.slug}/${t.slug}` }))));
   const ids = temas.map((t) => t.id);
   const [progresso, tentativas] = await Promise.all([
     prisma.progressoTopico.findMany({ where: { usuario_id: userId, topico_id: { in: ids } }, select: { topico_id: true, video_assistido: true, artigo_lido: true, atualizado_em: true } }),
@@ -88,7 +92,7 @@ export async function getTemasDasUps(userId: string, upIds: string[], hoje: stri
     if (!status) return [];
     const completo = status === "completa";
     const completoHoje = completo && (mexidosHoje.has(t.id) || t.quizzes.some((q) => quizzesDeHoje.has(q.quiz.id)));
-    return [{ id: t.id, titulo: t.titulo, up: t.up.nome, upId: t.up.id, path: t.path, completo, completoHoje }];
+    return [{ id: t.id, titulo: t.titulo, up: t.up.nome, upId: t.up.id, area: t.area, path: t.path, completo, completoHoje }];
   });
 }
 
@@ -98,6 +102,9 @@ export async function carregarPlanos(userId: string, hoje: string): Promise<{ ev
   const comPlano = eventos.filter((e) => e.upIds.length && e.fecha >= hoje);
   const temas = await getTemasDasUps(userId, [...new Set(comPlano.flatMap((e) => e.upIds))], hoje);
   const planos: Record<string, Plano> = {};
-  for (const e of comPlano) planos[e.id] = calcularPlano(e, temas.filter((t) => e.upIds.includes(t.upId)), hoje);
+  for (const e of comPlano) {
+    const doParcial = temas.filter((t) => e.upIds.includes(t.upId)).map((t) => ({ ...t, enfase: e.enfasis.includes(t.area) }));
+    planos[e.id] = calcularPlano(e, doParcial, hoje);
+  }
   return { eventos, planos };
 }

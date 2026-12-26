@@ -16,8 +16,12 @@ const ROTULO = "flex flex-col gap-1 text-xs font-semibold";
 
 // Quem abre passa `key` diferente a cada data: o formulário começa sempre do que recebeu
 export function EventoModal({ aberto, evento, fechaInicial, cursos, onClose }: { aberto: boolean; evento: Evento | null; fechaInicial: string; cursos: CursoComUps[]; onClose: () => void }) {
-  const [dados, setDados] = useState<DadosEvento>(evento ?? { tipo: "parcial", titulo: "", fecha: fechaInicial, hora: null, upIds: [], diasSemana: DIAS_PADRAO });
+  const [dados, setDados] = useState<DadosEvento>(evento
+    ? { ...evento, diasSemana: evento.diasSemana.length ? evento.diasSemana : DIAS_PADRAO }
+    : { tipo: "parcial", titulo: "", fecha: fechaInicial, hora: null, upIds: [], diasSemana: DIAS_PADRAO, enfasis: [] });
   const [erro, setErro] = useState("");
+  // Em parcial e final o aluno escolhe: só marcar a data, ou criar o plano
+  const [comPlano, setComPlano] = useState(evento ? evento.upIds.length > 0 : true);
   const [confirmar, setConfirmar] = useState(false);
   // A hora fica escondida: o seletor costuma preencher a hora atual sem o aluno querer
   const [comHora, setComHora] = useState(Boolean(evento?.hora));
@@ -38,9 +42,12 @@ export function EventoModal({ aberto, evento, fechaInicial, cursos, onClose }: {
   function enviar(e: React.FormEvent) {
     e.preventDefault();
     if (ocupado) return;
-    // Evento antigo sem plano guarda dias vazios: ao escolher UPs, valem os padrão
-    const diasSemana = evento && !evento.upIds.length && !dados.diasSemana.length ? DIAS_PADRAO : dados.diasSemana;
-    guardar(async () => terminar(await guardarEventoAction({ ...dados, diasSemana }, evento?.id ?? null), "Fecha guardada"));
+    const plano = conPlan && comPlano;
+    if (plano && !dados.upIds.length) { setErro("Elige qué entra en el plan, o toca «Solo agendar»."); return; }
+    // Área de uma UP que saiu da seleção não fica guardada
+    const areas = new Set(cursos.flatMap((c) => c.ups).filter((u) => dados.upIds.includes(u.id)).flatMap((u) => u.areas));
+    const envio = plano ? { ...dados, enfasis: dados.enfasis.filter((a) => areas.has(a)) } : { ...dados, upIds: [], diasSemana: [], enfasis: [] };
+    guardar(async () => terminar(await guardarEventoAction(envio, evento?.id ?? null), "Fecha guardada"));
   }
 
   return (
@@ -76,7 +83,16 @@ export function EventoModal({ aberto, evento, fechaInicial, cursos, onClose }: {
             </button>
           )}
         </div>
-        {conPlan && <SelectorDeUps cursos={cursos} upIds={dados.upIds} diasSemana={dados.diasSemana.length ? dados.diasSemana : DIAS_PADRAO} onChange={mudar} />}
+        {conPlan && (
+          <div className="grid grid-cols-2 gap-1 rounded-lg p-1" style={{ backgroundColor: "var(--bg-elevated)" }}>
+            {([[false, "Solo agendar"], [true, "Crear plan de estudio"]] as const).map(([valor, nome]) => (
+              <button key={nome} type="button" aria-pressed={comPlano === valor} onClick={() => { setComPlano(valor); setErro(""); }} className="cursor-pointer rounded-md px-2 py-2 text-xs font-semibold transition-colors" style={{ backgroundColor: comPlano === valor ? "var(--accent)" : "transparent", color: comPlano === valor ? "white" : "var(--text-secondary)" }}>
+                {nome}
+              </button>
+            ))}
+          </div>
+        )}
+        {conPlan && comPlano && <SelectorDeUps cursos={cursos} upIds={dados.upIds} diasSemana={dados.diasSemana} enfasis={dados.enfasis} onChange={mudar} />}
         {erro && <p role="alert" className="text-xs" style={{ color: "var(--error)" }}>{erro}</p>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <LoadingButton variant="secondary" onClick={onClose} disabled={ocupado} className="py-2.5">Cancelar</LoadingButton>

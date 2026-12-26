@@ -592,6 +592,7 @@ model EventoEstudio {
   hora          String? // HH:MM
   up_ids        String[]
   dias_semana   Int[]
+  enfasis       String[] @default([]) // nomes das áreas a priorizar; vazio = ordem do curso
   criado_em     DateTime @default(now())
   atualizado_em DateTime @updatedAt
 

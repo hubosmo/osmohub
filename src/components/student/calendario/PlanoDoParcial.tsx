@@ -1,24 +1,25 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, Circle, Pencil } from "lucide-react";
+import { CheckCircle2, ChevronRight, Circle, Pencil, RotateCcw } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { diasHasta, faltaPara, fechaCorta, type Evento } from "@/lib/calendario";
 import type { Plano, TemaDoPlano } from "@/lib/plano-estudo";
 
 const MUITOS_POR_DIA = 6;
 
-function Temas({ temas }: { temas: TemaDoPlano[] }) {
+function Temas({ temas, repaso = false }: { temas: TemaDoPlano[]; repaso?: boolean }) {
   return (
     <ul className="flex flex-col">
       {temas.map((t) => {
-        const Icone = t.completo ? CheckCircle2 : Circle;
+        const Icone = repaso ? RotateCcw : t.completo ? CheckCircle2 : Circle;
+        const visto = t.completo && !repaso;
         return (
           <li key={t.id}>
             <Link href={t.path} data-som="cartao" className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm no-underline transition-colors hover:bg-[var(--bg-elevated)]" style={{ color: "var(--text-primary)" }}>
-              <Icone className="h-4 w-4 shrink-0" style={{ color: t.completo ? "var(--success)" : "var(--text-muted)" }} aria-label={t.completo ? "Visto" : "Pendiente"} />
+              <Icone className="h-4 w-4 shrink-0" style={{ color: visto ? "var(--success)" : "var(--text-muted)" }} aria-label={repaso ? "Repasar" : visto ? "Visto" : "Pendiente"} />
               <span className="min-w-0">
                 <span className="mr-1.5 text-xs font-semibold" style={{ color: "var(--text-muted)" }}>{t.up}</span>
-                <span className={t.completo ? "line-through opacity-60" : ""}>{t.titulo}</span>
+                <span className={visto ? "line-through opacity-60" : ""}>{t.titulo}</span>
               </span>
               <ChevronRight className="ml-auto h-4 w-4 shrink-0 lg:hidden" style={{ color: "var(--text-muted)" }} aria-hidden="true" />
             </Link>
@@ -56,7 +57,7 @@ export function PlanoDoParcial({ evento, plano, hoje, onEditar }: { evento: Even
           <h2 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>{evento.titulo}</h2>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>{fechaCorta(evento.fecha)}<span className="hidden lg:inline"> · <strong style={{ color: "var(--accent)" }}>{faltaPara(dias)}</strong></span></p>
         </div>
-        <strong className="shrink-0 pt-1 text-sm lg:hidden" style={{ color: "var(--accent)" }}>{dias === 0 ? "Es hoy" : `${dias} ${dias === 1 ? "día" : "días"}`}</strong>
+        <strong className="shrink-0 pt-1 text-sm lg:hidden" style={{ color: "var(--accent)" }}>{dias > 1 ? `${dias} días` : faltaPara(dias)}</strong>
         <button type="button" onClick={onEditar} aria-label={`Editar ${evento.titulo}`} className="cursor-pointer rounded-md p-2 transition-colors hover:bg-[var(--bg-elevated)]" style={{ color: "var(--text-secondary)" }}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -81,7 +82,7 @@ export function PlanoDoParcial({ evento, plano, hoje, onEditar }: { evento: Even
             Hoy{plano.hoje.temas.length > 0 && <span className="lg:hidden"> · {plano.hoje.temas.length} {plano.hoje.temas.length === 1 ? "tema" : "temas"}</span>}
           </h3>
           {mensagens[plano.hoje.tipo] && <p className="mb-1 text-sm" style={{ color: "var(--text-secondary)" }}>{mensagens[plano.hoje.tipo]}</p>}
-          <Temas temas={plano.hoje.temas} />
+          <Temas temas={plano.hoje.temas} repaso={plano.hoje.tipo === "repaso"} />
 
           {plano.proximos.length > 0 && (
             <div className="mt-2">

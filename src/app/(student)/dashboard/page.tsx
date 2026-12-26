@@ -46,36 +46,36 @@ export default async function DashboardPage() {
       </div>
 
       {/* ── Contenido principal ─────────────────────────────── */}
-      <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto space-y-10">
+      {/* No celular: busca, continuar, calendário e progresso. No computador o calendário sobe, na largura toda */}
+      <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-6">
 
         {/* Buscador de temas */}
-        <div className="entra" style={{ "--ordem": 1 } as CSSProperties}>
+        <div className="entra order-1 lg:col-span-2" style={{ "--ordem": 1 } as CSSProperties}>
           <TopicSearch />
         </div>
 
         {/* Datas que se aproximam e o plano de hoje (só para quem tem) */}
         {user?.id && (
           <Suspense fallback={null}>
-            <AvisoDoCalendario userId={user.id} />
+            <AvisoDoCalendario userId={user.id} className="order-3 lg:order-2 lg:col-span-2" />
           </Suspense>
         )}
 
         {/* Continuar última unidad, con el progreso del curso al lado (en pantalla grande) */}
-        <div
-          className={`entra grid gap-6 ${user?.id && cursoDoUltimo ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}
-          style={{ "--ordem": 2 } as CSSProperties}
-        >
+        <div className={`entra order-2 flex min-w-0 flex-col [&>*]:flex-1 lg:order-3 ${user?.id && cursoDoUltimo ? "" : "lg:col-span-2"}`} style={{ "--ordem": 2 } as CSSProperties}>
           <SecaoDoPainel titulo="Continúa donde lo dejaste">
             <ContinuarUnidad serverData={ultimoTopico} />
           </SecaoDoPainel>
-          {user?.id && cursoDoUltimo && (
+        </div>
+        {user?.id && cursoDoUltimo && (
+          <div className="entra order-4 flex min-w-0 flex-col [&>*]:flex-1" style={{ "--ordem": 2 } as CSSProperties}>
             <SecaoDoPainel titulo="Tu progreso">
               <Suspense fallback={<ProgresoSkeleton />}>
                 <ProgresoDoPainel userId={user.id} cursoSlug={cursoDoUltimo} />
               </Suspense>
             </SecaoDoPainel>
-          )}
-        </div>
+          </div>
+        )}
 
       </div>
 

@@ -10,6 +10,8 @@ As datas da faculdade mudam muito. Cadastrá-las pelo admin daria trabalho demai
 
 - «Mi plan» tem duas abas. «Calendario» vem primeiro e é a página de entrada (`/plan-de-estudios`), por pesar mais que as pastas; «Mis carpetas» fica em `/plan-de-estudios/carpetas`.
 - O aluno cria datas (parcial, final, laboratorio, seminario, práctica, tutoría, otro). Em parcial e final pode escolher as UPs que entram e os dias da semana em que estuda.
+- Em parcial e final o aluno escolhe «Solo agendar» ou «Crear plan de estudio».
+- Ênfase opcional por área (pelo nome, valendo para todas as UPs): essas vêm primeiro e voltam nos dias de revisão. Sem escolher, vale a ordem do curso.
 - O plano **não é gravado**: cada visita reparte os temas pendentes pelos dias que restam. Dia perdido se redistribui e mudar a data basta. Sem lista de atrasados.
 - Os últimos dias (20 % do plano, no máximo 3) ficam para revisão.
 - «Visto» é a mesma regra de «tema completo» do resto do sistema. Temas sem vídeo, questionário ou artigo ficam fora do plano.
