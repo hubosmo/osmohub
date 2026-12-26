@@ -34,11 +34,11 @@ export function MesCalendario({ hoje, eventos, onDia }: { hoje: string; eventos:
               key={fecha} type="button" onClick={() => onDia(fecha)}
               aria-label={`${i + 1} de ${MESES[numero - 1]}${doDia.length ? `: ${doDia.map((e) => e.titulo).join(", ")}` : ", agregar fecha"}`}
               title={doDia.map((e) => e.titulo).join(" · ") || undefined}
-              className="flex h-12 cursor-pointer flex-col items-center justify-center rounded-lg border text-sm transition-colors hover:bg-[var(--bg-elevated)]"
+              className="relative mx-auto flex h-10 w-10 cursor-pointer flex-col items-center justify-center rounded-full border text-sm leading-none transition-colors hover:bg-[var(--bg-elevated)]"
               style={{ borderColor: fecha === hoje ? "var(--accent)" : "transparent", backgroundColor: doDia.length ? "var(--bg-elevated)" : undefined, fontWeight: doDia.length ? 700 : 400 }}
             >
               {i + 1}
-              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: doDia.length ? "var(--accent)" : "transparent" }} />
+              <span className="absolute bottom-1.5 h-1 w-1 rounded-full" style={{ backgroundColor: doDia.length ? "var(--accent)" : "transparent" }} />
             </button>
           );
         })}
