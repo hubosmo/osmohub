@@ -17,6 +17,7 @@ As datas da faculdade mudam muito. Cadastrá-las pelo admin daria trabalho demai
 - «Visto» é a mesma regra de «tema completo» do resto do sistema. Temas sem vídeo, questionário ou artigo ficam fora do plano.
 - O que foi concluído hoje continua na lista de hoje, para ela não andar a cada tema. Como não há data de conclusão, «hoje» é: tema completo com progresso ou tentativa de questionário de hoje.
 - O painel mostra «Tu calendario» quando há datas nos próximos 14 dias ou um parcial com plano, com o que toca hoje e atalho para «Mi plan».
+- Na página: a semana em cima, com o mês inteiro a um toque (celular e computador), e embaixo «Hoy» (sempre) e «Lo que viene» com filtro Semana, Mes ou Todo, agrupado por dia. Tocar num dia com datas mostra o que há nele, com «Agendar más»; dia vazio abre o formulário. O painel também agenda sem sair dele.
 - Sem IA. Máximo de 100 datas por aluno.
 - Tabela `eventos_estudio`; a `perfiles_estudio` (ADR 0046), nunca usada, é removida.
 

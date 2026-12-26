@@ -927,6 +927,8 @@ html[data-splash="visto"] .osmo-splash {
 @keyframes traco-cresce { from { width: 0; } }
 @keyframes anel-enche { from { stroke-dasharray: 0 100; } }
 @keyframes selo-salta { 0% { opacity: 0; scale: 0.5; } 70% { scale: 1.12; } }
+/* Data de hoje ou de amanhã no painel: o quadrinho treme ao entrar */
+@keyframes alerta-data { 0%, 45%, 100% { rotate: 0deg; } 8%, 24% { rotate: -7deg; } 16%, 32% { rotate: 7deg; } 38% { rotate: -3deg; } }
 @media (prefers-reduced-motion: no-preference) {
   /* Cascata: cada bloco define --ordem */
   .entra { animation: entra 0.4s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--ordem, 0) * 60ms) backwards; }
@@ -936,6 +938,7 @@ html[data-splash="visto"] .osmo-splash {
   .marca-nome  { animation: marca-desenha 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
   .barra-enche { animation: barra-enche 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }
   .selo-salta  { animation: selo-salta 0.45s cubic-bezier(0.23, 1, 0.32, 1) 0.8s backwards; }
+  .alerta-data { animation: alerta-data 1.3s ease-in-out 0.7s 2; }
   .busca-campo:focus-within { translate: 0 -2px; }
   .traco-cresce { animation: traco-cresce 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.35s backwards; }
   .anel-enche   { animation: anel-enche 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.45s backwards; }

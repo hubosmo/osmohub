@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, Plus } from "lucide-react";
+import { AlturaSuave } from "@/components/ui/AlturaSuave";
 import { EstadoVazio } from "@/components/student/EstadoVazio";
+import { DiaModal } from "@/components/student/calendario/DiaModal";
 import { EventoModal } from "@/components/student/calendario/EventoModal";
 import { ListaDeFechas } from "@/components/student/calendario/ListaDeFechas";
 import { MesCalendario } from "@/components/student/calendario/MesCalendario";
@@ -29,21 +31,22 @@ export function Calendario({ hoje, eventos, planos, cursos }: Props) {
   const [verMes, setVerMes] = useState(false);
   const celular = useIsMobile(1024);
   const abrir = (evento: Evento | null, fecha = hoje) => setModal((m) => ({ aberto: true, evento, fecha, vez: m.vez + 1 }));
-  // Dia com uma data só abre ela; vazio ou com várias, abre uma nova (as outras estão na lista)
-  const abrirDia = (fecha: string) => {
-    const doDia = eventos.filter((e) => e.fecha === fecha);
-    abrir(doDia.length === 1 ? doDia[0] : null, fecha);
-  };
-
-  const mesVisivel = <MesCalendario hoje={hoje} eventos={eventos} onDia={abrirDia} />;
+  const [dia, setDia] = useState<string | null>(null);
+  // Dia com datas mostra o que há nele; dia vazio já abre o formulário
+  const abrirDia = (fecha: string) => (eventos.some((e) => e.fecha === fecha) ? setDia(fecha) : abrir(null, fecha));
+  const doDiaAoFormulario = (evento: Evento | null, fecha: string) => { setDia(null); abrir(evento, fecha); };
 
   return (
     <div className="flex flex-col gap-4 pb-20 lg:pb-0">
       <LoadingButton onClick={() => abrir(null)} className="hidden py-2.5 lg:inline-flex lg:w-52 lg:self-end"><Plus className="h-4 w-4" aria-hidden="true" /> Agregar fecha</LoadingButton>
 
-      {/* No celular: a semana em cima, com o mês inteiro a um toque */}
-      <section className="rounded-xl border border-[var(--border)] p-3 lg:hidden" style={{ ...VIDRO_FOSCO, color: "var(--text-primary)" }}>
-        {verMes ? mesVisivel : <SemanaCalendario hoje={hoje} eventos={eventos} onDia={abrirDia} />}
+      {/* A semana em cima, com o mês inteiro a um toque */}
+      <section className="rounded-xl border border-[var(--border)] p-3 lg:p-5" style={{ ...VIDRO_FOSCO, color: "var(--text-primary)" }}>
+        <AlturaSuave>
+          <div key={String(verMes)} className="entra">
+            {verMes ? <MesCalendario hoje={hoje} eventos={eventos} onDia={abrirDia} /> : <SemanaCalendario hoje={hoje} eventos={eventos} onDia={abrirDia} />}
+          </div>
+        </AlturaSuave>
         <button type="button" onClick={() => setVerMes((v) => !v)} aria-expanded={verMes} className="mt-2 w-full cursor-pointer text-xs font-semibold" style={{ color: "var(--accent)" }}>
           {verMes ? "Ver solo la semana" : "Ver el mes"}
         </button>
@@ -54,14 +57,9 @@ export function Calendario({ hoje, eventos, planos, cursos }: Props) {
       {eventos.filter((e) => planos[e.id]).map((e) => <PlanoDoParcial key={e.id} evento={e} plano={planos[e.id]} hoje={hoje} onEditar={() => abrir(e)} />)}
 
       {/* No celular, as datas que já têm card acima não se repetem na lista */}
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-        <section className={`rounded-xl border border-[var(--border)] p-4 lg:order-2 lg:block ${eventos.some((e) => !planos[e.id]) ? "" : "hidden"}`} style={VIDRO_FOSCO}>
-          <ListaDeFechas eventos={eventos} hoje={hoje} comCard={planos} onAbrir={(e) => abrir(e)} />
-        </section>
-        <section className="hidden rounded-xl border border-[var(--border)] p-4 lg:order-1 lg:block" style={{ ...VIDRO_FOSCO, color: "var(--text-primary)" }}>
-          {mesVisivel}
-        </section>
-      </div>
+      <section className={`rounded-xl border border-[var(--border)] p-4 lg:block ${eventos.some((e) => !planos[e.id]) ? "" : "hidden"}`} style={VIDRO_FOSCO}>
+        <ListaDeFechas eventos={eventos} hoje={hoje} comCard={planos} onAbrir={(e) => abrir(e)} />
+      </section>
 
       {/* No <body>: a transição de página prenderia o botão fixo ao conteúdo */}
       {celular && createPortal(
@@ -71,7 +69,8 @@ export function Calendario({ hoje, eventos, planos, cursos }: Props) {
         document.body,
       )}
 
-      <EventoModal key={modal.vez} aberto={modal.aberto} evento={modal.evento} fechaInicial={modal.fecha} cursos={cursos} onClose={() => setModal((m) => ({ ...m, aberto: false }))} />
+      <DiaModal fecha={dia} hoje={hoje} eventos={eventos} onAbrir={(e) => doDiaAoFormulario(e, e.fecha)} onAgregar={(f) => doDiaAoFormulario(null, f)} onClose={() => setDia(null)} />
+      <EventoModal key={modal.vez} aberto={modal.aberto} evento={modal.evento} fechaInicial={modal.fecha} hoje={hoje} cursos={cursos} onClose={() => setModal((m) => ({ ...m, aberto: false }))} />
     </div>
   );
 }

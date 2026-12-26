@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronRight, Circle, Pencil, RotateCcw } from "lucide-react";
+import { AlturaSuave } from "@/components/ui/AlturaSuave";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { diasHasta, faltaPara, fechaCorta, type Evento } from "@/lib/calendario";
 import type { Plano, TemaDoPlano } from "@/lib/plano-estudo";
@@ -85,7 +86,8 @@ export function PlanoDoParcial({ evento, plano, hoje, onEditar }: { evento: Even
           <Temas temas={plano.hoje.temas} repaso={plano.hoje.tipo === "repaso"} />
 
           {plano.proximos.length > 0 && (
-            <div className="mt-2">
+            <AlturaSuave>
+            <div className="pt-2">
               <button type="button" onClick={() => setVerProximos((v) => !v)} aria-expanded={verProximos} className="cursor-pointer text-xs font-semibold" style={{ color: "var(--accent)" }}>
                 {verProximos ? "Ocultar los próximos días ▴" : "Ver los próximos días ▾"}
               </button>
@@ -102,6 +104,7 @@ export function PlanoDoParcial({ evento, plano, hoje, onEditar }: { evento: Even
                 </div>
               )}
             </div>
+            </AlturaSuave>
           )}
         </>
       )}

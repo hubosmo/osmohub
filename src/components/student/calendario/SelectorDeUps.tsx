@@ -10,7 +10,7 @@ const chip = (ligado: boolean) => ({
   backgroundColor: ligado ? "var(--accent)" : "transparent",
   color: ligado ? "white" : "var(--text-secondary)",
 });
-const CHIP = "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors";
+const CHIP = "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors";
 const alternar = <T,>(lista: T[], item: T) => (lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item]);
 
 // O que entra na prova e em que dias o aluno estuda: é com isso que o plano é montado
@@ -28,7 +28,7 @@ export function SelectorDeUps({ cursos, upIds, diasSemana, enfasis, onChange }: 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>¿Qué {ups} entran? (para armar tu plan)</legend>
         {cursos.length > 1 && (
-          <select aria-label={nomeDoNivel("curso")} value={cursoId} onChange={(e) => setCursoId(e.target.value)} className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" }}>
+          <select aria-label={nomeDoNivel("curso")} value={cursoId} onChange={(e) => setCursoId(e.target.value)} className="rounded-full border px-4 py-2 text-sm" style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" }}>
             {cursos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         )}
@@ -50,11 +50,11 @@ export function SelectorDeUps({ cursos, upIds, diasSemana, enfasis, onChange }: 
       )}
       {areas.length > 1 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>¿En qué quieres poner más énfasis?</legend>
+          <legend className="mb-2 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>¿Cómo repartimos los temas?</legend>
           {[false, true].map((valor) => (
             <label key={String(valor)} className="flex cursor-pointer items-center gap-2 text-sm" style={{ color: "var(--text-primary)" }}>
               <input type="radio" name="enfasis" checked={elegirAreas === valor} onChange={() => { setElegirAreas(valor); if (!valor) onChange({ enfasis: [] }); }} className="accent-[var(--accent)]" />
-              {valor ? "Elegir áreas" : "Que decida el sistema"}
+              {valor ? "Dar énfasis a algunas áreas" : "Todos los temas por igual"}
             </label>
           ))}
           {elegirAreas && (

@@ -39,6 +39,7 @@ O título de cada página do menu (Videos, Cuestionarios, Simulaciones, Mi plan)
 | Cards, painéis, itens de lista | `rounded-xl` | |
 | Modais, cartões de destaque, cards de resultado | `rounded-2xl` | Elemento "principal" da tela |
 | Badges, chips de filtro, avatares, spinners | `rounded-full` | |
+| Campos e opções do formulário de datas (calendário) | `rounded-full` | Exceção pedida pelo dono do produto |
 | Detalhes internos pequenos | `rounded-md` | Evitar `rounded-sm` |
 
 **Exceção na Oxígeno** ([ADR 0026](decisions/0026-identidade-das-capas-na-interface.md)): botões de ação (`.btn-capa`) e menus e buscas (`.canto-pilula`) são pílulas. Na Osmo vale a tabela.
