@@ -38,7 +38,7 @@ export default async function DashboardPage() {
           ...VIDRO_FOSCO,
         }}
       >
-        <div className="flex min-h-[76px] items-center justify-center px-3 py-2 sm:min-h-[108px] sm:px-4 sm:py-3 lg:px-8 max-w-5xl mx-auto w-full">
+        <div className="flex min-h-[64px] items-center justify-center px-3 py-2 sm:min-h-[108px] sm:px-4 sm:py-3 lg:px-8 max-w-5xl mx-auto w-full">
           <div className="entra">
             <DashboardWelcome
               nivel={user?.id && (

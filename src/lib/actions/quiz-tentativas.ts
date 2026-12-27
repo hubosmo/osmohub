@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getUsuarioSincronizado } from "@/lib/auth/session";
 import { getGabaritoQuiz } from "@/lib/db/quizzes";
@@ -37,5 +38,7 @@ export async function registrarTentativaQuiz(entrada: EntradaTentativa): Promise
   if (!avaliada) return null;
 
   await registrarTentativa({ usuarioId: user.id, quizId, pontuacao: avaliada.pontuacao, tempoSeg, respostas: avaliada.respostas });
+  // O aluno volta ao tema pelo histórico: sem isto a tela voltaria da memória, sem esta tentativa
+  revalidatePath("/cursos/[curso]/[disciplina]/[area]/[topico]", "page");
   return { pontuacao: avaliada.pontuacao };
 }

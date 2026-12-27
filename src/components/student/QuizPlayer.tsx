@@ -226,6 +226,13 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
     }
   }, [answerState, muted, attemptsUsed, maxAttempts, wrongIds, currentIdx, advanceQuestion]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Sair da sessão é voltar no histórico, nunca empilhar o tema de novo: senão o «voltar» do aparelho reabre o
+  // questionário já terminado. Sem página anterior (endereço aberto direto), troca a sessão pelo destino.
+  function salir() {
+    if (window.history.length > 1) router.back();
+    else router.replace(backUrl);
+  }
+
   function endEarly() {
     setTotalTime(elapsed);
     setPhase("finished");
@@ -302,7 +309,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
             )}
           </div>
         </div>
-        <button onClick={() => router.back()} className="mt-6 text-sm" style={{ color: "var(--text-muted)" }}>← Volver{backUrl.startsWith("/cuestionarios") ? "" : " al tema"}</button>
+        <button onClick={salir} className="mt-6 text-sm" style={{ color: "var(--text-muted)" }}>← Volver{backUrl.startsWith("/cuestionarios") ? "" : " al tema"}</button>
       </div>
     );
   }
@@ -367,7 +374,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
       pct={pct} correctCount={correctCount} wrongCount={wrongCount}
       totalTime={formatTime(totalTime)}
       onRetry={startSession}
-      onBack={() => router.push(backUrl)}
+      onBack={salir}
       textoVoltar={practica ? "Volver a Cuestionarios" : backUrl.startsWith("/cuestionarios") ? "Volver al cuestionario" : "Volver al tema"}
     />
   );

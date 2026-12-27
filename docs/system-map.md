@@ -136,6 +136,8 @@
         ↓ "Volver a intentar" → nova sessão
 ```
 
+Sair da sessão («Volver al tema») volta no histórico em vez de empilhar o tema ([ADR 0004](decisions/0004-quiz-fora-do-layout-student.md)).
+
 Regras de quiz: ver [ADR 0006](decisions/0006-tentativas-em-questoes-binarias.md). Ao terminar, o `QuizPlayer` envia as respostas a `registrarTentativaQuiz`, que calcula a pontuação no servidor e grava em `tentativas_quiz` ([ADR 0014](decisions/0014-tentativas-de-quiz-pontuacao-no-servidor.md)); o card do quiz no tópico mostra última e melhor pontuação.
 
 ---
