@@ -26,6 +26,11 @@ function somarMeses(dia: string, meses: number): string {
   return new Date(Date.UTC(a, m - 1 + meses, Math.min(d, ultimo))).toISOString().slice(0, 10);
 }
 
+// Fim do dia (na Argentina) `meses` depois de `base`: o vencimento de um acesso pago
+export function venceDepoisDe(base: Date, meses: number): Date {
+  return new Date(`${somarMeses(diaNaArgentina(base), meses)}T23:59:59-03:00`);
+}
+
 // null quando a data escolhida é inválida ou já passou
 export function calcularVencimento(plazo: Plazo, fecha: string | undefined, agora = new Date()): Date | null {
   const hoje = diaNaArgentina(agora);

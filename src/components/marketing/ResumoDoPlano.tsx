@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import type { PrecosDaPortada } from "@/lib/brand";
@@ -7,7 +7,8 @@ import { MESES } from "@/lib/planes";
 import { ValorAnimado } from "./ValorAnimado";
 import { useFusao } from "./useFusao";
 import { MoleculaDoPlano } from "./MoleculaDoPlano";
-import type { EnlaceDeCompra, Moeda, Periodo } from "./MontePlano";
+import { LoadingButton } from "@/components/ui/LoadingButton";
+import type { Compra, Moeda, Periodo } from "./MontePlano";
 
 const numero = new Intl.NumberFormat("es-AR");
 const FORMATOS: Record<Moeda, (n: number) => string> = { pesos: (n) => `$${numero.format(n)}`, reales: (n) => `R$ ${numero.format(n)}` };
@@ -28,11 +29,13 @@ interface Props {
   moeda: Moeda;
   cotacao: number | null;
   mao: ReactNode;
-  enlaceDeCompra?: EnlaceDeCompra;
+  compra?: Compra;
 }
 
-// O carrinho: a molécula, a mão de cartas, o preço e o botão. «Comprar» leva ao cadastro enquanto não há pagamento
-export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao, enlaceDeCompra }: Props) {
+// O carrinho: a molécula, a mão de cartas, o preço e o botão. Sem ação de compra, «Comprar» leva ao cadastro
+export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao, compra }: Props) {
+  const [pagando, setPagando] = useState(false);
+  const [erro, setErro] = useState("");
   const quantas = escolhidas.length;
   const formatar = FORMATOS[moeda];
   const caixa = useFusao(quantas);
@@ -46,6 +49,17 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
   // No combo o selo é curto: o período já está no preço, logo acima
   const nota = poupa > 0 ? `Ahorrás ${formatar(poupa)}${quantas > 1 ? "" : " frente al mensual"}`
     : quantas === 1 ? `Sumá otra por +${formatar(converter(precos.dos.mensual) - converter(precos.una.mensual))} por mes` : "";
+
+  const acao = quantas > 0 && compra ? compra({ materias: escolhidas, periodo, moeda, valor: formatar(valor) }) : null;
+
+  async function pagar(iniciar: () => Promise<{ url?: string; erro?: string }>) {
+    setErro("");
+    setPagando(true);
+    const r: { url?: string; erro?: string } = await iniciar().catch(() => ({ erro: "No pudimos iniciar el pago. Intenta nuevamente." }));
+    if (r.url) return window.location.assign(r.url);
+    setErro(r.erro ?? "No pudimos iniciar el pago. Intenta nuevamente.");
+    setPagando(false);
+  }
 
   // No celular: título e molécula na primeira linha, cartas ao lado do preço, para o carrinho ficar baixo.
   // No computador: molécula e cartas lado a lado e o resto empilhado, na altura das capas
@@ -88,13 +102,17 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
       <div className="col-span-2">
         {quantas === 0 ? (
           <button type="button" disabled className={`${BOTAO} opacity-40`} style={{ backgroundColor: "var(--accent)" }}>Comprar</button>
-        ) : enlaceDeCompra ? (
-          <a href={enlaceDeCompra(escolhidas, periodo, formatar(valor)) ?? undefined} target="_blank" rel="noopener noreferrer" data-som="clique" className={`btn-capa ${BOTAO} no-underline`} style={{ backgroundColor: "var(--accent)" }}>Comprar</a>
+        ) : acao && "pagar" in acao ? (
+          <LoadingButton loading={pagando} loadingText="Abriendo el pago…" onClick={() => void pagar(acao.pagar)} className={`${BOTAO} !rounded-xl !py-2`}>Pagar</LoadingButton>
+        ) : acao && "ir" in acao ? (
+          <Link href={acao.ir} data-som="clique" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>Pagar</Link>
+        ) : acao ? (
+          <a href={acao.href} target="_blank" rel="noopener noreferrer" data-som="clique" className={`btn-capa ${BOTAO} no-underline`} style={{ backgroundColor: "var(--accent)" }}>Comprar</a>
         ) : (
           <Link href="/cadastro" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>Comprar</Link>
         )}
       </div>
-      <p className="col-span-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{enlaceDeCompra ? "Se abre WhatsApp con tu pedido" : COMO_PAGA[moeda][periodo]}</p>
+      <p className="col-span-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{erro || (acao && "meio" in acao ? `${COMO_PAGA[moeda][periodo]} · ${acao.meio}` : acao ? "Se abre WhatsApp con tu pedido" : COMO_PAGA[moeda][periodo])}</p>
     </div>
   );
 }

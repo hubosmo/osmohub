@@ -20,6 +20,7 @@ const PUBLIC_ACTION_FILES = new Set([
   "cuenta-excluir.ts", // o usuário apaga a própria conta (exige a senha atual ou a palavra de confirmação)
   "cuenta-contrasena.ts", // troca de senha do usuário da sessão (exige a senha atual)
   "pastas.ts", // Mi Plan: pastas do aluno; toda action usa o usuário da sessão e a camada de dados filtra pelo dono
+  "pagos.ts", // o aluno da sessão inicia o próprio pagamento; preço e matérias conferidos no servidor
   "prueba.ts", // conta o tempo de uso da prova gratuita do usuário da sessão
   "pdf.ts", // entrega o conteúdo de um tema publicado ao aluno logado para montar o PDF; só lê, e exige sessão
 ]);

@@ -7,6 +7,7 @@ import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/ace
 import { sincronizarUsuario } from "@/lib/db/users";
 import { bloqueioLigado } from "@/lib/auth/acceso-contenido";
 import { esCorreoDesechable } from "@/lib/prueba";
+import { safeInternalPath } from "@/lib/safe-redirect";
 
 interface SignUpResult {
   error?: string;
@@ -16,7 +17,9 @@ export async function signUpAction(
   name: string,
   email: string,
   password: string,
-  captcha = ""
+  captcha = "",
+  // Para onde ir depois de confirmar o e-mail (o Planes com o plano da página inicial)
+  destino = ""
 ): Promise<SignUpResult> {
   if (bloqueioLigado() && esCorreoDesechable(email)) return { error: "Usa tu correo personal: no aceptamos correos temporales." };
 
@@ -30,7 +33,8 @@ export async function signUpAction(
     email,
     password,
     options: {
-      data: { full_name: name },
+      // O destino fica na conta, não no navegador: o link do e-mail pode ser aberto em outro aparelho (ADR 0051)
+      data: { full_name: name, ...(safeInternalPath(destino, "") ? { destino_inicial: safeInternalPath(destino, "") } : {}) },
       captchaToken: verificacao.captchaToken,
       emailRedirectTo: `${origem}/auth/callback`,
     },

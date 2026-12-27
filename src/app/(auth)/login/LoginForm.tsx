@@ -11,12 +11,16 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthGoogleOption } from "@/components/auth/AuthGoogleOption";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
 import { useCaptcha } from "@/components/auth/Captcha";
+import { safeInternalPath } from "@/lib/safe-redirect";
 
 // Os avisos vêm na URL (lidos no navegador, para a página continuar estática e rápida):
 // `?motivo=sesion-cerrada` do proxy, quando outro login encerrou a sessão (ADR 0036), e
-// `?error=auth_callback_failed` do /auth/callback, quando o link do e-mail não abriu a sessão
+// `?error=auth_callback_failed` do /auth/callback, quando o link do e-mail não abriu a sessão.
+// `?redirectTo=` (do proxy) é a página para onde voltar depois de entrar, como o Planes com o plano da página inicial
 export function LoginForm() {
   const params = useSearchParams();
+  const redirectTo = params.get("redirectTo");
+  const destino = safeInternalPath(redirectTo ?? undefined, "/dashboard");
   const sesionCerrada = params.get("motivo") === "sesion-cerrada";
   const enlaceFallido = params.get("error") === "auth_callback_failed";
   const googleFallido = params.get("error") === "google";
@@ -36,7 +40,7 @@ export function LoginForm() {
     const result = await loginAction(email, password, captcha.token);
     setLoading(false);
     if (result.error) { setServerError(result.error); captcha.renovar(); return; }
-    router.push("/dashboard");
+    router.push(destino);
   }
 
   return (
@@ -123,12 +127,12 @@ export function LoginForm() {
             Entrar <span className="btn-seta" aria-hidden="true">→</span>
           </LoadingButton>
 
-          <AuthGoogleOption label="Entrar con Google" />
+          <AuthGoogleOption label="Entrar con Google" destino={destino} />
 
           <p className="text-center text-sm" style={{ color: textSub }}>
             ¿No tienes cuenta?{" "}
             <Link
-              href="/cadastro"
+              href={redirectTo ? `/cadastro?redirectTo=${encodeURIComponent(destino)}` : "/cadastro"}
               className="font-semibold hover:opacity-75 transition-opacity"
               style={{ color: "var(--accent)" }}
             >

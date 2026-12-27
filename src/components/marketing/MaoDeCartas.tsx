@@ -14,7 +14,8 @@ const CARTA = 42;
 const PASSO = 15;
 const MAXIMO = 4;
 
-export type CartaNaMao = { materia: MateriaDoPlano; origem: HTMLElement; saindo: boolean };
+// `origem` null: a carta já estava no carrinho ao abrir a página (plano escolhido na página inicial), sem voo
+export type CartaNaMao = { materia: MateriaDoPlano; origem: HTMLElement | null; saindo: boolean };
 
 interface PropsDaCarta {
   carta: CartaNaMao;
@@ -31,7 +32,7 @@ function MiniCarta({ carta, esquerda, giro, onSaiu }: PropsDaCarta) {
 
   useLayoutEffect(() => {
     const el = caixa.current;
-    if (!el || reduzir) return;
+    if (!el || !origem || reduzir) return;
     const voo = el.animate([{ transform: ate(el, origem.getBoundingClientRect()) }, { transform: "none" }], { duration: 480, easing: SUAVE });
     return () => voo.cancel();
   }, [origem, reduzir]);
@@ -40,7 +41,8 @@ function MiniCarta({ carta, esquerda, giro, onSaiu }: PropsDaCarta) {
     const el = caixa.current;
     if (!el || !saindo) return;
     if (reduzir) { onSaiu(materia.nome); return; }
-    const volta = el.animate([{ transform: "none", opacity: 1 }, { transform: ate(el, origem.getBoundingClientRect()), opacity: 0.2 }], { duration: 320, easing: SUAVE, fill: "forwards" });
+    const destino = origem ? ate(el, origem.getBoundingClientRect()) : "translateY(-12px) scale(0.8)";
+    const volta = el.animate([{ transform: "none", opacity: 1 }, { transform: destino, opacity: origem ? 0.2 : 0 }], { duration: 320, easing: SUAVE, fill: "forwards" });
     volta.onfinish = () => onSaiu(materia.nome);
     // Cancelada (o aluno voltou a pôr a matéria no meio do caminho), a carta fica onde estava
     return () => volta.cancel();

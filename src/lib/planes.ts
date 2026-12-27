@@ -14,6 +14,23 @@ export function precioDe(precos: PrecosDaPortada, materias: number, plazo: Plazo
 
 export const enPesos = (valor: number): string => `$${valor.toLocaleString("es-AR")}`;
 
+export type Moneda = "pesos" | "reales";
+const PLAZOS: Plazo[] = ["mensual", "semestral", "anual"];
+
+// O plano montado na página inicial, levado ao Planes pelo endereço (passa pelo login ou cadastro, ADR 0051)
+export function enlaceAlPago(slugs: string[], plazo: Plazo, moneda: Moneda): string {
+  const q = new URLSearchParams({ materias: slugs.join(","), plazo, moneda });
+  return `/planes?${q.toString()}`;
+}
+
+// Lê o plano do endereço. Só aceita valores conhecidos; as matérias são conferidas contra as do carrinho
+export function planDelEnlace(q: { materias?: string; plazo?: string; moneda?: string }): { slugs: string[]; plazo: Plazo; moneda: Moneda } | null {
+  const slugs = (q.materias ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 10);
+  const plazo = PLAZOS.find((p) => p === q.plazo);
+  if (slugs.length === 0 || !plazo) return null;
+  return { slugs, plazo, moneda: q.moneda === "reales" ? "reales" : "pesos" };
+}
+
 // WhatsApp da marca com o pedido já escrito; sem ele, o e-mail
 export function enlaceDelPedido(mensaje: string): string | null {
   const contato = MARCA.portada.chamadaFinal?.contato;

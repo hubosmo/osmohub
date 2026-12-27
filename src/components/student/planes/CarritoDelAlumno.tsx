@@ -1,8 +1,9 @@
 "use client";
 
-import { MontePlano, type MateriaDoPlano } from "@/components/marketing/MontePlano";
+import { MontePlano, type Compra, type MateriaDoPlano, type PlanoInicial } from "@/components/marketing/MontePlano";
 import { TituloCapa } from "@/components/student/TituloCapa";
 import type { PrecosDaPortada } from "@/lib/brand";
+import { pagarConMercadoPago } from "@/lib/actions/pagos";
 import { enlaceDelPedido } from "@/lib/planes";
 
 interface Props {
@@ -12,17 +13,31 @@ interface Props {
   correo: string;
   // Nome escrito como nas capas da marca
   comoCapa: boolean;
+  // Mercado Pago configurado: semestral e anual em pesos se pagam na hora
+  mercadoPago: boolean;
+  // O plano montado na página inicial, quando o aluno veio de lá
+  inicial: PlanoInicial | null;
 }
 
-// O mesmo carrinho da página inicial; aqui «Comprar» abre o WhatsApp com o pedido escrito
-export function CarritoDelAlumno({ precos, materias, cotacao, correo, comoCapa }: Props) {
+// O mesmo carrinho da página inicial. Pesos, semestral ou anual: paga pelo Mercado Pago. O resto (mensal e reais,
+// enquanto não estão integrados) abre o WhatsApp com o pedido escrito
+export function CarritoDelAlumno({ precos, materias, cotacao, correo, comoCapa, mercadoPago, inicial }: Props) {
+  const compra: Compra = ({ materias: nomes, periodo, moeda, valor }) => {
+    if (mercadoPago && moeda === "pesos" && periodo !== "mensual") {
+      const slugs = nomes.flatMap((n) => materias.find((m) => m.nome === n)?.slug ?? []);
+      return { pagar: () => pagarConMercadoPago(slugs, periodo), meio: "Mercado Pago" };
+    }
+    const href = enlaceDelPedido(`Hola, quiero inscribirme en ${nomes.join(" y ")}, plan ${periodo} (${valor}). Mi correo es ${correo}.`);
+    return href ? { href } : null;
+  };
+
   return (
     <MontePlano
       precos={precos}
       materias={materias}
       cotacao={cotacao}
-      enlaceDeCompra={(escolhidas, periodo, valor) =>
-        enlaceDelPedido(`Hola, quiero inscribirme en ${escolhidas.join(" y ")}, plan ${periodo} (${valor}). Mi correo es ${correo}.`)}
+      compra={compra}
+      inicial={inicial}
       titulo={comoCapa
         ? <TituloCapa como="h2" nome={precos.titulo} className="text-4xl" />
         : <h2 className="text-3xl font-bold" style={{ color: "var(--text-primary)" }}>{precos.titulo}</h2>}

@@ -17,7 +17,7 @@ Uma página pública que faça o aluno de Medicina UNR entender em poucos segund
 |---|---|
 | Página inicial (`/`) | Rascunho em português que escreve «OSMO», também na Oxígeno |
 | Cadastro | Aberto: quem cria conta acessa **todo** o conteúdo |
-| Pagamento | Não existe (Fase 12, pendente) |
+| Pagamento | Em construção ([ADR 0051](decisions/0051-pagamentos.md)): pagamento único em pesos pelo Mercado Pago pronto; mensal e Pix pendentes |
 | App instalado | Abre em `/login` |
 | Domínio `oxigenocurso.com` | Ainda aponta para a plataforma antiga |
 | Conteúdo publicado na Oxígeno | 1 UP, 1 tema (Biología), 1 questionário com 4 perguntas, 1 vídeo, 1 artigo. Anatomía sem tema publicado; Nutrición ainda não criada; o restante está na Kiwify, a migrar |

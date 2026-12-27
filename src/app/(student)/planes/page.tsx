@@ -9,13 +9,20 @@ import { getConteudoPublico } from "@/lib/db/portada";
 import { accesosDoCorreo } from "@/lib/db/prueba";
 import { getCotacaoDoReal } from "@/lib/cotacao";
 import { MARCA } from "@/lib/brand";
+import { mercadoPagoLigado } from "@/lib/pagos/mercadopago";
+import { planDelEnlace } from "@/lib/planes";
 
 export const metadata: Metadata = { title: "Planes" };
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-// A assinatura do aluno e o carrinho para comprar. O pagamento é combinado pelo WhatsApp até o Mercado Pago (ADR 0029)
-export default async function PlanesPage() {
+interface PageProps {
+  searchParams: Promise<{ materias?: string; plazo?: string; moneda?: string }>;
+}
+
+// A assinatura do aluno e o carrinho para comprar (ADR 0051). Vindo da página inicial, o carrinho abre com o plano
+// que o aluno montou lá
+export default async function PlanesPage({ searchParams }: PageProps) {
   const precos = MARCA.portada.precos;
   if (!MARCA.recursos.controleDeAcesso || !precos) notFound();
 
@@ -26,6 +33,13 @@ export default async function PlanesPage() {
     estadoDeAcesso(),
     getCotacaoDoReal(),
   ]);
+  const materias = materiasDoPlano(cursos, MARCA.portada.disciplinas?.nomes ?? []);
+  const doEnlace = planDelEnlace(await searchParams);
+  const inicial = doEnlace && {
+    materias: doEnlace.slugs.flatMap((slug) => materias.find((m) => m.slug === slug)?.nome ?? []),
+    periodo: doEnlace.plazo,
+    moeda: doEnlace.moneda,
+  };
   const agora = new Date();
   const meus = accesos.map((a) => {
     const curso = cursos.find((c) => c.slug === a.curso);
@@ -44,7 +58,7 @@ export default async function PlanesPage() {
       </section>
 
       <section aria-label={precos.titulo}>
-        <CarritoDelAlumno precos={precos} materias={materiasDoPlano(cursos, MARCA.portada.disciplinas?.nomes ?? [])} cotacao={cotacao} correo={user?.email ?? ""} comoCapa={MARCA.recursos.tituloCapa} />
+        <CarritoDelAlumno precos={precos} materias={materias} inicial={inicial} cotacao={cotacao} correo={user?.email ?? ""} comoCapa={MARCA.recursos.tituloCapa} mercadoPago={mercadoPagoLigado()} />
       </section>
     </div>
   );

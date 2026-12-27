@@ -58,6 +58,7 @@ export function materiasDoPlano(cursos: CursoPublico[], anunciadas: string[], li
   const materias = cursos.map((curso) => {
     const publicada = curso.disciplinas.some(estaPronta);
     return {
+      slug: curso.slug as string | undefined,
       nome: curso.nome,
       detalle: publicada ? `${curso.disciplinas.length} ${nomeDoNivel("disciplina", { quantidade: curso.disciplinas.length })}` : "próximamente",
       disponivel: publicada || liberarTodas,
@@ -66,7 +67,7 @@ export function materiasDoPlano(cursos: CursoPublico[], anunciadas: string[], li
     };
   });
   for (const nome of anunciadas) {
-    if (!materias.some((materia) => materia.nome === nome)) materias.push({ nome, detalle: "próximamente", disponivel: liberarTodas, capa_url: null, capa_url_light: null });
+    if (!materias.some((materia) => materia.nome === nome)) materias.push({ slug: undefined, nome, detalle: "próximamente", disponivel: liberarTodas, capa_url: null, capa_url_light: null });
   }
   // As que já têm o que estudar vêm primeiro (a ordem do admin vale dentro de cada grupo)
   const comUnidade = (materia: { detalle: string }) => Number(materia.detalle !== "próximamente");

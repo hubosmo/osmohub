@@ -652,3 +652,25 @@ model Prueba {
   @@index([red, criado_em])
   @@map("pruebas")
 }
+
+// Pagamentos (ADR 0051). Sem relação com `users`: o comprovante fica mesmo se a conta for apagada.
+// `referencia`: preferência (Mercado Pago) ou cobrança (Asaas); `pagamento_id`: o pagamento confirmado no provedor
+model Pago {
+  id            String    @id @default(uuid())
+  usuario_id    String
+  email         String
+  provedor      String
+  referencia    String?
+  pagamento_id  String?
+  cursos        String[]
+  plazo         String
+  moeda         String
+  valor         Int
+  status        String    @default("pendiente")
+  aplicado_em   DateTime?
+  criado_em     DateTime  @default(now())
+  atualizado_em DateTime  @updatedAt
+
+  @@index([usuario_id])
+  @@map("pagos")
+}

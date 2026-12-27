@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { User, Mail, Lock } from "lucide-react";
 import { signUpAction } from "./actions";
@@ -10,8 +10,12 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthGoogleOption } from "@/components/auth/AuthGoogleOption";
 import { useAuthTheme } from "@/components/auth/useAuthTheme";
 import { useCaptcha } from "@/components/auth/Captcha";
+import { safeInternalPath } from "@/lib/safe-redirect";
 
-export default function CadastroPage() {
+// `?redirectTo=`: a página para onde ir depois de criar a conta (o Planes com o plano montado na página inicial)
+function CadastroForm() {
+  const redirectTo = useSearchParams().get("redirectTo");
+  const destino = redirectTo ? safeInternalPath(redirectTo, "") : "";
   const { textMain, textSub } = useAuthTheme();
   const router = useRouter();
   const captcha = useCaptcha();
@@ -30,7 +34,7 @@ export default function CadastroPage() {
     if (passwordMismatch || !acceptTerms || loading) return;
     setServerError("");
     setLoading(true);
-    const result = await signUpAction(name, email, password, captcha.token);
+    const result = await signUpAction(name, email, password, captcha.token, destino);
     setLoading(false);
     if (result.error) {
       setServerError(result.error);
@@ -142,16 +146,24 @@ export default function CadastroPage() {
             {loading ? "Creando cuenta..." : <>Crear cuenta <span className="btn-seta" aria-hidden="true">→</span></>}
           </button>
 
-          <AuthGoogleOption label="Registrarse con Google" />
+          <AuthGoogleOption label="Registrarse con Google" destino={destino || undefined} />
 
           <p className="text-center text-sm" style={{ color: textSub }}>
             ¿Ya tienes una cuenta?{" "}
-            <Link href="/login" className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
+            <Link href={destino ? `/login?redirectTo=${encodeURIComponent(destino)}` : "/login"} className="font-semibold hover:opacity-75" style={{ color: "var(--accent)" }}>
               Iniciar sesión
             </Link>
           </p>
         </form>
       </div>
     </AuthShell>
+  );
+}
+
+export default function CadastroPage() {
+  return (
+    <Suspense>
+      <CadastroForm />
+    </Suspense>
   );
 }

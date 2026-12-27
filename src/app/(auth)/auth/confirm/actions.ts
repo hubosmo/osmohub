@@ -6,6 +6,7 @@ import { aplicarSessaoUnica } from "@/lib/auth/sessao-unica";
 import { gravarMarcaDeRecuperacao } from "@/lib/auth/marca-recuperacao";
 import { actualizarNombre, sincronizarUsuario } from "@/lib/db/users";
 import { nombreDelAcceso } from "@/lib/db/accesos";
+import { safeInternalPath } from "@/lib/safe-redirect";
 import { destinoDoEnlace } from "./destinos";
 
 // Ação pública: a credencial é o próprio `token_hash` do e-mail, de uso único (ADR 0039).
@@ -34,6 +35,14 @@ export async function confirmarEnlaceAction(tokenHash: string, tipo: string): Pr
         await aplicarSessaoUnica(user, access_token);
         // Sem a marca, `/redefinir-senha` recusa o link como vencido (ADR 0046): recuperação de senha e convite
         if (enlace.destino === "/redefinir-senha") await gravarMarcaDeRecuperacao(user.id);
+
+        // Cadastro feito a partir de uma página (o Planes com o plano da página inicial): volta para lá, uma vez só
+        const inicial = user.user_metadata?.destino_inicial;
+        if (enlace.destino === "/dashboard" && typeof inicial === "string") {
+          await supabase.auth.updateUser({ data: { destino_inicial: null } }).catch(() => null);
+          const seguro = safeInternalPath(inicial, "");
+          if (seguro) return { destino: seguro };
+        }
       }
       return { destino: enlace.destino };
     }

@@ -3,7 +3,8 @@ import { TituloCapa } from "@/components/student/TituloCapa";
 import { MARCA } from "@/lib/brand";
 import { getCotacaoDoReal } from "@/lib/cotacao";
 import { getConteudoPublico } from "@/lib/db/portada";
-import { MontePlano } from "./MontePlano";
+import { mercadoPagoLigado } from "@/lib/pagos/mercadopago";
+import { CarritoDeLaPortada } from "./CarritoDeLaPortada";
 import { materiasDoPlano } from "./montar-materias";
 
 // Preços, direto sobre o fundo: o aluno monta o plano escolhendo as matérias pelas capas. As matérias e as unidades
@@ -22,10 +23,11 @@ export async function SecaoPrecos() {
 
   return (
     <RevelarAoRolar id="precios" className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-8 lg:px-8" aria-label={precos.titulo}>
-      <MontePlano
+      <CarritoDeLaPortada
         precos={precos}
         materias={materias}
         cotacao={cotacao}
+        mercadoPago={mercadoPagoLigado()}
         titulo={MARCA.recursos.tituloCapa ? (
           <TituloCapa como="h2" nome={precos.titulo} className="text-4xl" />
         ) : (

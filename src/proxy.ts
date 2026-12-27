@@ -33,7 +33,9 @@ export async function proxy(request: NextRequest) {
   function redirectToLogin() {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("redirectTo", pathname);
+    // Com a busca junto: o plano escolhido na página inicial (`/planes?materias=…`) sobrevive ao login
+    url.search = "";
+    url.searchParams.set("redirectTo", pathname + request.nextUrl.search);
     if (sessaoEncerrada) url.searchParams.set("motivo", "sesion-cerrada");
     return NextResponse.redirect(url);
   }

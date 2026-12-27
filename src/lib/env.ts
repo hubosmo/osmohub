@@ -19,6 +19,10 @@ const envSchema = z.object({
   // Prova gratuita e bloqueio de conteúdo (ADR 0050). Sem "1", ninguém é bloqueado
   PRUEBA_GRATIS: z.enum(["1"]).optional(),
 
+  // Mercado Pago (ADR 0051): token da aplicação (de teste ou de produção) e a chave secreta dos avisos
+  MERCADOPAGO_ACCESS_TOKEN: z.string().min(1).optional(),
+  MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
+
   // Database
   DATABASE_URL: z.string().min(1),
   DIRECT_URL: z.string().min(1).optional(),

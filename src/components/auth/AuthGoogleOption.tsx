@@ -8,9 +8,25 @@ import { useAuthTheme } from "./useAuthTheme";
 // O botão só aparece com o provedor Google ligado no Supabase daquele deploy (ADR 0042)
 const LIGADO = process.env.NEXT_PUBLIC_LOGIN_GOOGLE === "1";
 
+const ERRO = "No pudimos abrir Google. Intenta nuevamente.";
+
+// Leva ao Google; devolve false se não deu para abrir. `destino`: para onde ir depois de entrar
+async function abrirGoogle(destino?: string): Promise<boolean> {
+  try {
+    // Carregado só no toque, para não pesar na tela de login
+    const { createClient } = await import("@/lib/supabase/client");
+    const volta = `${window.location.origin}/auth/callback?origen=google${destino ? `&next=${encodeURIComponent(destino)}` : ""}`;
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: volta } });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 // Divisor "o" + botão do Google, igual no login e no cadastro. No primeiro acesso o Supabase cria a conta,
 // então o mesmo botão serve para entrar e para se cadastrar.
-export function AuthGoogleOption({ label }: { label: string }) {
+// `destino`: para onde ir depois de entrar (já conferido por quem chama; o /auth/callback confere de novo)
+export function AuthGoogleOption({ label, destino }: { label: string; destino?: string }) {
   const { isDark, dividerColor, textMain, textSub } = useAuthTheme();
   const [abrindo, setAbrindo] = useState(false);
   const [erro, setErro] = useState("");
@@ -18,18 +34,8 @@ export function AuthGoogleOption({ label }: { label: string }) {
   async function entrar() {
     setErro("");
     setAbrindo(true);
-    try {
-      // Carregado só no toque, para não pesar na tela de login
-      const { createClient } = await import("@/lib/supabase/client");
-      const { error } = await createClient().auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback?origen=google` },
-      });
-      if (!error) return; // o navegador já está indo para o Google
-    } catch {
-      // cai na mensagem abaixo
-    }
-    setErro("No pudimos abrir Google. Intenta nuevamente.");
+    if (await abrirGoogle(destino)) return; // o navegador já está indo para o Google
+    setErro(ERRO);
     setAbrindo(false);
   }
 
@@ -46,7 +52,12 @@ export function AuthGoogleOption({ label }: { label: string }) {
     if (!LIGADO || new URLSearchParams(window.location.search).get("con") !== "google") return;
     const relogio = setTimeout(() => {
       window.history.replaceState(null, "", window.location.pathname);
-      void entrar();
+      setAbrindo(true);
+      void abrirGoogle().then((indo) => {
+        if (indo) return;
+        setErro(ERRO);
+        setAbrindo(false);
+      });
     }, 0);
     return () => clearTimeout(relogio);
   }, []);

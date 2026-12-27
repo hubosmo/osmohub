@@ -1,0 +1,63 @@
+// Mercado Pago (Argentina, pesos), por REST (ADR 0051). Só no servidor.
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { env } from "@/lib/env";
+
+const API = "https://api.mercadopago.com";
+
+export const mercadoPagoLigado = (): boolean => !!env.MERCADOPAGO_ACCESS_TOKEN;
+
+async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
+  const resposta = await fetch(`${API}${caminho}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${env.MERCADOPAGO_ACCESS_TOKEN}`, "Content-Type": "application/json", ...init?.headers },
+    signal: AbortSignal.timeout(15_000),
+    cache: "no-store",
+  });
+  if (!resposta.ok) throw new Error(`Mercado Pago ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
+  return (await resposta.json()) as T;
+}
+
+// Os endereços de volta e de aviso só valem em HTTPS: no computador de quem desenvolve ficam de fora
+const seguro = (url: string | undefined) => (url?.startsWith("https://") ? url.replace(/\/$/, "") : null);
+
+export type Preferencia = { pagoId: string; titulo: string; valor: number; email: string };
+
+// Pagamento único (Checkout Pro). Devolve o endereço para onde mandar o aluno
+export async function criarPreferencia({ pagoId, titulo, valor, email }: Preferencia): Promise<{ id: string; url: string }> {
+  const site = seguro(env.NEXT_PUBLIC_APP_URL);
+  const volta = site ? `${site}/planes/pago?pago=${pagoId}` : null;
+  const r = await chamar<{ id: string; init_point: string }>("/checkout/preferences", {
+    method: "POST",
+    headers: { "X-Idempotency-Key": pagoId },
+    body: JSON.stringify({
+      items: [{ id: pagoId, title: titulo.slice(0, 250), quantity: 1, unit_price: valor, currency_id: "ARS" }],
+      payer: { email },
+      external_reference: pagoId,
+      metadata: { pago_id: pagoId },
+      statement_descriptor: "OXIGENO",
+      ...(volta ? { back_urls: { success: volta, pending: volta, failure: volta }, auto_return: "approved" } : {}),
+      ...(site ? { notification_url: `${site}/api/pagos/mercadopago` } : {}),
+    }),
+  });
+  return { id: r.id, url: r.init_point };
+}
+
+export type PagamentoMP = { id: number; status: string; external_reference: string | null; transaction_amount: number; currency_id: string };
+
+export const buscarPagamento = (id: string) => chamar<PagamentoMP>(`/v1/payments/${encodeURIComponent(id)}`);
+
+// Assinatura do aviso: HMAC-SHA256 do modelo «id:<data.id>;request-id:<x-request-id>;ts:<ts>;» com a chave secreta.
+// Sem a chave configurada, deixa passar: o pagamento é sempre conferido de novo na API, com o nosso token
+export function avisoAutentico(cabecalhos: Headers, dataId: string | null): boolean {
+  const segredo = env.MERCADOPAGO_WEBHOOK_SECRET;
+  if (!segredo) return true;
+  const partes = Object.fromEntries((cabecalhos.get("x-signature") ?? "").split(",").map((p) => p.trim().split("=", 2)));
+  const { ts, v1 } = partes as Record<string, string | undefined>;
+  if (!ts || !v1) return false;
+  const pedido = cabecalhos.get("x-request-id");
+  const id = dataId && /^[a-z0-9]+$/i.test(dataId) ? dataId.toLowerCase() : dataId;
+  const modelo = `${id ? `id:${id};` : ""}${pedido ? `request-id:${pedido};` : ""}ts:${ts};`;
+  const certo = Buffer.from(createHmac("sha256", segredo).update(modelo).digest("hex"));
+  const recebido = Buffer.from(v1);
+  return certo.length === recebido.length && timingSafeEqual(certo, recebido);
+}

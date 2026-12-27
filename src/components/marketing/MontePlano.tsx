@@ -11,17 +11,34 @@ import { ResumoDoPlano } from "./ResumoDoPlano";
 
 export type Periodo = Plazo;
 export type Moeda = "pesos" | "reales";
-export type MateriaDoPlano = { nome: string; detalle: string; disponivel: boolean; capa_url: string | null; capa_url_light: string | null };
+export type MateriaDoPlano = { slug?: string; nome: string; detalle: string; disponivel: boolean; capa_url: string | null; capa_url_light: string | null };
 
 // O carrinho do plano: o aluno começa sem nada, põe as matérias tocando nas capas (uma cópia voa até o carrinho),
 // escolhe mensal, semestral ou anual e a moeda, e o preço acompanha
-// Sem `enlaceDeCompra`, «Comprar» leva ao cadastro; com ele (aluno logado), abre o pedido
-export type EnlaceDeCompra = (escolhidas: string[], periodo: Periodo, valor: string) => string | null;
+// Sem `compra` (ou se ela não tem o que oferecer), «Comprar» leva ao cadastro. Com ela: abre um link fora (o pedido
+// pelo WhatsApp), vai a uma página do site (da página inicial ao Planes, para pagar) ou paga agora
+export type PedidoDeCompra = { materias: string[]; periodo: Periodo; moeda: Moeda; valor: string };
+export type AcaoDeCompra = { href: string } | { ir: string; meio: string } | { pagar: () => Promise<{ url?: string; erro?: string }>; meio: string };
+export type Compra = (pedido: PedidoDeCompra) => AcaoDeCompra | null;
+// O plano com que o carrinho abre (o que o aluno montou na página inicial antes de entrar)
+export type PlanoInicial = { materias: string[]; periodo: Periodo; moeda: Moeda };
 
-export function MontePlano({ precos, materias, cotacao, titulo, enlaceDeCompra }: { precos: PrecosDaPortada; materias: MateriaDoPlano[]; cotacao: number | null; titulo: ReactNode; enlaceDeCompra?: EnlaceDeCompra }) {
-  const [periodo, setPeriodo] = useState<Periodo>("mensual");
-  const [moeda, setMoeda] = useState<Moeda>("pesos");
-  const [cartas, setCartas] = useState<CartaNaMao[]>([]);
+interface Props {
+  precos: PrecosDaPortada;
+  materias: MateriaDoPlano[];
+  cotacao: number | null;
+  titulo: ReactNode;
+  compra?: Compra;
+  inicial?: PlanoInicial | null;
+}
+
+export function MontePlano({ precos, materias, cotacao, titulo, compra, inicial }: Props) {
+  const [periodo, setPeriodo] = useState<Periodo>(inicial?.periodo ?? "mensual");
+  const [moeda, setMoeda] = useState<Moeda>(inicial?.moeda === "reales" && cotacao ? "reales" : "pesos");
+  const [cartas, setCartas] = useState<CartaNaMao[]>(() =>
+    materias.filter((m) => m.disponivel && inicial?.materias.includes(m.nome)).slice(0, precos.todas ? materias.length : 2)
+      .map((materia) => ({ materia, origem: null, saindo: false })),
+  );
   // Sem preço para «todas», não dá para somar uma terceira: ela entra no lugar da mais antiga
   const maximo = precos.todas ? materias.length : 2;
   const escolhidas = cartas.filter((c) => !c.saindo).map((c) => c.materia.nome);
@@ -63,11 +80,11 @@ export function MontePlano({ precos, materias, cotacao, titulo, enlaceDeCompra }
           <FileiraDeMaterias materias={materias} escolhidas={escolhidas} onAlternar={alternar} />
         </div>
 
-        <ResumoDoPlano enlaceDeCompra={enlaceDeCompra} precos={precos} escolhidas={escolhidas} periodo={periodo} moeda={moeda} cotacao={cotacao} mao={<MaoDeCartas cartas={cartas} onSaiu={tirar} />} />
+        <ResumoDoPlano compra={compra} precos={precos} escolhidas={escolhidas} periodo={periodo} moeda={moeda} cotacao={cotacao} mao={<MaoDeCartas cartas={cartas} onSaiu={tirar} />} />
       </div>
 
       <p className="max-w-xl text-center text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-        {precos.incluye} {moeda === "reales" ? "Valor aproximado, según la cotización del día." : enlaceDeCompra ? "Activamos tu acceso cuando se confirme el pago." : "Argentina: Mercado Pago · Brasil: Pix."}
+        {precos.incluye} {moeda === "reales" ? "Valor aproximado, según la cotización del día." : compra ? "Activamos tu acceso cuando se confirme el pago." : "Argentina: Mercado Pago · Brasil: Pix."}
       </p>
     </div>
   );
