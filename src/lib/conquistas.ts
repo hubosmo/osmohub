@@ -1,7 +1,7 @@
 // Catálogo das conquistas do aluno (ADR 0048). Fica no código, sem cadastro no admin, e vale para as duas marcas.
 // Módulo puro: usado no servidor (o que foi alcançado) e no cliente (só os tipos).
 import { MARCA, nomeDoNivel } from "@/lib/brand";
-import { VISUAL_DO_NIVEL, indicePorTemas } from "@/lib/niveis-aluno";
+import { LIMIARES, VISUAL_DO_NIVEL, indicePorTemas } from "@/lib/niveis-aluno";
 
 export type IconeConquista = "video" | "lectura" | "cuestionario" | "perfecto" | "tema" | "racha" | "up" | "nivel";
 
@@ -46,12 +46,18 @@ const CATALOGO: Regra[] = [
   regra("cuestionarios-10", "10 cuestionarios aprobados", "Ya aprobaste diez cuestionarios.", "racha", "dominio", 10, (m) => m.cuestionariosAprobados, true),
   regra("temas-10", "10 temas completos", "Diez temas completos. ¡Vas con todo!", "racha", "dominio", 10, (m) => m.temas, true),
   regra("temas-50", "50 temas completos", "Cincuenta temas completos. ¡Enorme!", "racha", "hito", 50, (m) => m.temas, true),
+  regra("cuestionarios-50", "50 cuestionarios aprobados", "Ya aprobaste cincuenta cuestionarios.", "racha", "dominio", 50, (m) => m.cuestionariosAprobados, true),
+  regra("temas-100", "100 temas completos", "Cien temas completos. ¡Imparable!", "racha", "hito", 100, (m) => m.temas, true),
+  regra("temas-200", "200 temas completos", "Doscientos temas completos. ¡Leyenda!", "racha", "hito", 200, (m) => m.temas, true),
 ];
 
 const PREFIXO_UP = "up:";
 const PREFIXO_NIVEL = "nivel:";
+const PREFIXO_CURSO = "curso:";
+// Último nível (Integrador): na galeria tem um card próprio
+const ULTIMO_NIVEL = LIMIARES.length - 1;
 
-const upCompleta = (u: MedidasDoAluno["ups"][number]) => u.total > 0 && u.completos >= u.total;
+const upCompleta = (u: { completos: number; total: number }) => u.total > 0 && u.completos >= u.total;
 
 function conquistaDeUp(chave: string, nome: string | null): Conquista {
   const nivel = nomeDoNivel("disciplina", { minusculo: true });
@@ -59,6 +65,20 @@ function conquistaDeUp(chave: string, nome: string | null): Conquista {
     chave: PREFIXO_UP + chave,
     titulo: `¡${nomeDoNivel("disciplina")} completa!`,
     descricao: nome ? `Completaste todos los temas de «${nome}».` : `Completaste todos los temas de una ${nivel}.`,
+    icone: "up",
+    nivel: "hito",
+    marco: true,
+  };
+}
+
+// Curso (na Oxígeno, disciplina) com todos os temas completos
+function conquistaDeCurso(slug: string, nome: string | null): Conquista {
+  const { singular, feminino } = MARCA.niveis.curso;
+  const completo = feminino ? "completa" : "completo";
+  return {
+    chave: PREFIXO_CURSO + slug,
+    titulo: `¡${singular} ${completo}!`,
+    descricao: nome ? `Completaste todos los temas de ${nome}.` : `Completaste todos los temas de ${feminino ? "una" : "un"} ${singular.toLowerCase()}.`,
     icone: "up",
     nivel: "hito",
     marco: true,
@@ -89,6 +109,7 @@ export function chavesAlcancadas(m: MedidasDoAluno): string[] {
   return [
     ...CATALOGO.filter((c) => c.medida(m) >= c.meta).map((c) => c.chave),
     ...m.ups.filter(upCompleta).map((u) => PREFIXO_UP + u.chave),
+    ...m.cursos.filter(upCompleta).map((c) => PREFIXO_CURSO + c.slug),
     ...m.cursos.flatMap((c) =>
       Array.from({ length: indicePorTemas(c.completos, c.total) }, (_, i) => `${PREFIXO_NIVEL}${c.slug}:${i + 1}`),
     ),
@@ -101,6 +122,10 @@ export function conquistaPorChave(chave: string, m: Pick<MedidasDoAluno, "ups" |
     const id = chave.slice(PREFIXO_UP.length);
     return conquistaDeUp(id, m.ups.find((u) => u.chave === id)?.nome ?? null);
   }
+  if (chave.startsWith(PREFIXO_CURSO)) {
+    const slug = chave.slice(PREFIXO_CURSO.length);
+    return conquistaDeCurso(slug, m.cursos.find((c) => c.slug === slug)?.nome ?? null);
+  }
   if (chave.startsWith(PREFIXO_NIVEL)) {
     const [slug, indice] = chave.slice(PREFIXO_NIVEL.length).split(":");
     const i = Number(indice);
@@ -112,20 +137,55 @@ export function conquistaPorChave(chave: string, m: Pick<MedidasDoAluno, "ups" |
   return { chave: r.chave, titulo: r.titulo, descricao: r.descricao, icone: r.icone, nivel: r.nivel, marco: r.marco };
 }
 
-// Todas as conquistas do catálogo, mais uma por UP completa. Os níveis ficam no cartão de nível, não aqui.
+// Uma por UP ou curso fechado; sem nenhum, o card bloqueado mostra o mais adiantado
+function porGrupo<T extends { completos: number; total: number }>(
+  grupos: T[], ganho: (g: T) => boolean, conquista: (g: T) => Conquista, bloqueada: (g: T) => Pick<Conquista, "titulo" | "descricao">,
+): ConquistaDaGaleria[] {
+  const ganhos = grupos.filter(ganho).map((g) => ({ ...conquista(g), ganha: true, atual: g.total, meta: g.total }));
+  if (ganhos.length > 0) return ganhos;
+  const perto = grupos.filter((g) => g.total > 0).sort((a, b) => b.completos / b.total - a.completos / a.total)[0];
+  return perto ? [{ ...conquista(perto), ...bloqueada(perto), ganha: false, atual: perto.completos, meta: perto.total }] : [];
+}
+
+// Card do último nível: o curso em que o aluno está mais perto dele
+function cardIntegrador(m: MedidasDoAluno, gravadas: ReadonlySet<string>): ConquistaDaGaleria[] {
+  const perto = m.cursos.filter((c) => c.total > 0).sort((a, b) => b.completos / b.total - a.completos / a.total)[0];
+  if (!perto) return [];
+  const meta = Math.ceil((LIMIARES[ULTIMO_NIVEL] * perto.total) / 100);
+  const ganha = [...gravadas].some((c) => c.startsWith(PREFIXO_NIVEL) && c.endsWith(`:${ULTIMO_NIVEL}`)) || perto.completos >= meta;
+  const nome = MARCA.nomesDeNivel[ULTIMO_NIVEL];
+  return [{
+    chave: "integrador",
+    titulo: nome,
+    descricao: `Llega al nivel ${nome} en ${perto.nome}.`,
+    icone: "nivel",
+    nivel: "hito",
+    marco: true,
+    ganha,
+    meta,
+    atual: ganha ? meta : perto.completos,
+  }];
+}
+
+// Todas as conquistas do catálogo, o último nível, e as de UP e de curso completos
 export function montarGaleria(m: MedidasDoAluno, gravadas: ReadonlySet<string>): ConquistaDaGaleria[] {
   const fixas = CATALOGO.map((r) => {
     const ganha = gravadas.has(r.chave) || r.medida(m) >= r.meta;
     const { medida, meta, ...conquista } = r;
     return { ...conquista, ganha, meta, atual: ganha ? meta : Math.min(medida(m), meta) };
   });
-  const ups = m.ups.filter((u) => gravadas.has(PREFIXO_UP + u.chave) || upCompleta(u))
-    .map((u) => ({ ...conquistaDeUp(u.chave, u.nome), ganha: true, atual: u.total, meta: u.total }));
-  if (ups.length > 0) return [...fixas, ...ups];
-
-  // Nenhuma UP fechada: o card bloqueado mostra a mais adiantada
-  const perto = [...m.ups].sort((a, b) => b.completos / (b.total || 1) - a.completos / (a.total || 1))[0];
-  if (!perto) return fixas;
-  const bloqueada = { ...conquistaDeUp(perto.chave, null), titulo: `${nomeDoNivel("disciplina")} completa`, descricao: `Completa todos los temas de «${perto.nome}».` };
-  return [...fixas, { ...bloqueada, ganha: false, atual: perto.completos, meta: perto.total }];
+  const ups = porGrupo(
+    m.ups,
+    (u) => gravadas.has(PREFIXO_UP + u.chave) || upCompleta(u),
+    (u) => conquistaDeUp(u.chave, u.nome),
+    (u) => ({ titulo: `${nomeDoNivel("disciplina")} completa`, descricao: `Completa todos los temas de «${u.nome}».` }),
+  );
+  const { singular, feminino } = MARCA.niveis.curso;
+  const cursos = porGrupo(
+    m.cursos,
+    (c) => gravadas.has(PREFIXO_CURSO + c.slug) || upCompleta(c),
+    (c) => conquistaDeCurso(c.slug, c.nome),
+    (c) => ({ titulo: `${singular} ${feminino ? "completa" : "completo"}`, descricao: `Completa todos los temas de ${c.nome}.` }),
+  );
+  return [...fixas, ...ups, ...cursos, ...cardIntegrador(m, gravadas)];
 }

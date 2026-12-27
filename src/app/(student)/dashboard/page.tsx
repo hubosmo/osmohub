@@ -34,12 +34,11 @@ export default async function DashboardPage() {
       <div
         className="border-b"
         style={{
-          minHeight: 108,
           borderColor: "color-mix(in srgb, var(--border) 70%, transparent)",
           ...VIDRO_FOSCO,
         }}
       >
-        <div className="flex min-h-[108px] items-center justify-center px-4 py-3 lg:px-8 max-w-5xl mx-auto w-full">
+        <div className="flex min-h-[76px] items-center justify-center px-3 py-2 sm:min-h-[108px] sm:px-4 sm:py-3 lg:px-8 max-w-5xl mx-auto w-full">
           <div className="entra">
             <DashboardWelcome
               nivel={user?.id && (

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { Dica } from "@/components/ui/Dica";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { BarraDeProgresso } from "@/components/student/BarraDeProgresso";
@@ -20,9 +21,14 @@ export function GaleriaDeConquistas({ galeria }: { galeria: ConquistaDaGaleria[]
             <li key={c.chave} className="flex">
               <Dica texto={c.descricao} className="flex w-full">
                 <span
-                  className="flex w-full flex-col items-center rounded-xl px-1.5 py-2 text-center"
+                  className="relative flex w-full flex-col items-center rounded-xl px-1.5 py-2 text-center"
                   style={{ ...VIDRO_FOSCO, border: `1px solid ${c.ganha ? `color-mix(in srgb, ${v.cor} 55%, var(--border))` : "var(--border)"}` }}
                 >
+                  {c.ganha && (
+                    <span aria-hidden="true" className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full" style={{ backgroundColor: v.cor, color: `color-mix(in srgb, ${v.escura} 50%, black)` }}>
+                      <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                    </span>
+                  )}
                   <span style={c.ganha ? undefined : { filter: "grayscale(1)", opacity: 0.4 }}>
                     <SeloDeConquista icone={c.icone} nivel={c.nivel} tamanho={34} parado />
                   </span>

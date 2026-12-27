@@ -23,6 +23,10 @@ Queremos que o avanço do aluno seja visível e gratificante, como num jogo: con
 - **Nível conquistado não se perde:** a subida é gravada como conquista `nivel:<curso>:<n>` e vale como piso.
 - Aparece ao lado do nome nas boas-vindas (curso do último tema visto) e em «Mi progreso», junto da galeria «Mis logros».
 
+## Metas de longo prazo
+
+Para a galeria não se esgotar antes dos níveis altos: 100 e 200 temas, 50 cuestionarios, curso completo (um por curso, `curso:<slug>`) e o card do último nível.
+
 ## Alternativas descartadas
 
 - **Calcular sempre, sem gravar** (como o calendário, ADR 0047): o aluno perderia conquistas quando o conteúdo crescesse e a comemoração repetiria.

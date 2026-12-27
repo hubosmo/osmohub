@@ -1307,6 +1307,7 @@
         "src/components/student/conquistas/NivelDoAluno.tsx",
         "src/components/student/conquistas/GaleriaDeConquistas.tsx",
         "src/components/student/conquistas/NivelNaSaudacao.tsx",
+        "src/components/student/conquistas/SeloDoNivel.tsx",
         "src/lib/niveis-aluno.ts"
       ],
       "depends_on": [],
