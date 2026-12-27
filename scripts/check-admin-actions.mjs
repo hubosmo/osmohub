@@ -11,6 +11,7 @@ const PUBLIC_ACTION_FILES = new Set([
   "search.ts", // busca de tópicos publicados
   "content-ultimo-topico.ts", // grava o último tópico do usuário da sessão
   "quiz-tentativas.ts", // grava a tentativa de quiz do usuário da sessão; a pontuação é calculada no servidor
+  "conquistas.ts", // confere e marca como vistas as conquistas do usuário da sessão
   "progresso.ts", // marca o artigo lido e o vídeo assistido para o usuário da sessão
   "novedades.ts", // grava quando o aluno da sessão abriu o sino de novedades
   "cuenta.ts", // nome para mostrar do usuário da sessão

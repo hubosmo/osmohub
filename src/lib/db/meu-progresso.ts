@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/db/prisma";
 import { montarPartes } from "@/lib/db/progresso";
 import { PONTUACAO_APROVACAO, calcularStatusTopico, resumoProgresso, type StatusTopico } from "@/lib/progresso";
@@ -22,7 +23,8 @@ const MAXIMO_REPASAR = 6;
 // Progresso do aluno por curso → UP → matéria, com a mesma regra de «tema completo» da página do tema.
 // Com `cursoSlug`, só calcula esse curso (o painel precisa de um só) e o devolve apenas se tiver temas mensuráveis;
 // sem ele (página «Mi progreso»), devolve todos os cursos publicados, mesmo os ainda sem temas.
-export async function getMeuProgresso(usuarioId: string, cursoSlug?: string): Promise<ProgressoCurso[]> {
+// `cache`: o painel pede o mesmo curso em dois lugares (selo do nível e card de progresso) na mesma requisição
+export const getMeuProgresso = cache(async function getMeuProgresso(usuarioId: string, cursoSlug?: string): Promise<ProgressoCurso[]> {
   // Em paralelo: a árvore do curso e, só com o usuário (sem esperar pelos ids dos temas), o que ele já fez e as suas notas
   const [cursos, progresso, melhores] = await Promise.all([
     prisma.curso.findMany({
@@ -128,4 +130,4 @@ export async function getMeuProgresso(usuarioId: string, cursoSlug?: string): Pr
       repasar: repasar.slice(0, MAXIMO_REPASAR),
     };
   }).filter((c) => cursoSlug !== undefined ? c.total > 0 : true);
-}
+});

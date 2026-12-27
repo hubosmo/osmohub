@@ -7,6 +7,7 @@ import { OPCIONES_TIEMPO } from "@/lib/practica";
 import { useSom } from "@/hooks/useSom";
 import { tocarSom } from "@/lib/sons";
 import { registrarTentativaQuiz } from "@/lib/actions/quiz-tentativas";
+import { avisarProgresso, marcarOcupado } from "@/lib/conquistas-cliente";
 import { ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -123,6 +124,12 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
     return () => clearInterval(id);
   }, [phase, selectedTime.value]);
 
+  // Nenhuma comemoração no meio das perguntas
+  useEffect(() => {
+    marcarOcupado("quiz", phase === "playing");
+    return () => marcarOcupado("quiz", false);
+  }, [phase]);
+
   // Grava a tentativa uma única vez ao terminar, qualquer que seja o motivo. Falha aqui não atrapalha o resultado.
   useEffect(() => {
     if (practica || phase !== "finished" || savedRef.current || questions.length === 0) return;
@@ -132,7 +139,7 @@ export function QuizPlayer({ quiz, backUrl, initialTime, initialExclude, initial
       questaoIds: questions.map((q) => q.id),
       respostas: [...answersRef.current].map(([questaoId, r]) => ({ questaoId, ...r })),
       tempoSeg: totalTime,
-    }).catch(() => {});
+    }).then(avisarProgresso).catch(() => {});
   }, [phase, questions, quiz.id, totalTime, practica]);
 
   function startSession() {

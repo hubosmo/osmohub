@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 
 // Tudo o que guardamos ligado ao aluno, para «Descargar mis datos» (ADR 0046). Sempre filtrado pelo id da sessão.
 export async function getMisDatos(userId: string) {
-  const [cuenta, progreso, cuestionarios, carpetas, calendario] = await Promise.all([
+  const [cuenta, progreso, cuestionarios, carpetas, calendario, logros] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { email: true, nome: true, avatar_url: true, criado_em: true } }),
     prisma.progressoTopico.findMany({
       where: { usuario_id: userId },
@@ -22,6 +22,7 @@ export async function getMisDatos(userId: string) {
       orderBy: { fecha: "asc" },
       select: { tipo: true, titulo: true, fecha: true, hora: true, enfasis: true, criado_em: true },
     }),
+    prisma.conquistaAlumno.findMany({ where: { usuario_id: userId }, orderBy: { criado_em: "asc" }, select: { chave: true, criado_em: true } }),
   ]);
-  return { cuenta, progreso, cuestionarios, carpetas, calendario };
+  return { cuenta, progreso, cuestionarios, carpetas, calendario, logros };
 }

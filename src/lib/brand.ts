@@ -101,6 +101,8 @@ export interface Marca {
     area: NomeDoNivel;
     topico: NomeDoNivel;
   };
+  // Níveis do aluno em cada curso, do primeiro ao último (lib/niveis-aluno.ts)
+  nomesDeNivel: [string, string, string, string, string];
   // Página inicial pública (components/marketing). `titulo` são as duas linhas da chamada, a segunda em destaque;
   // `atomo` são os recursos mostrados como elétrons ao lado (vazio = sem átomo); `aviso` vai no rodapé
   portada: {
@@ -185,6 +187,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Unidad", plural: "Unidades", feminino: true },
       topico: { singular: "Tópico", plural: "Tópicos", feminino: false },
     },
+    nomesDeNivel: ["Explorador", "Descubridor", "Investigador", "Científico", "Integrador"],
     portada: {
       disciplinas: null,
       titulo: ["Ciencias", "que conectan"],
@@ -236,6 +239,7 @@ const MARCAS: Record<MarcaId, Marca> = {
       area: { singular: "Área", plural: "Áreas", feminino: true },
       topico: { singular: "Tema", plural: "Temas", feminino: false },
     },
+    nomesDeNivel: ["Explorador", "Descubridor", "Anatomista", "Científico", "Integrador"],
     portada: {
       disciplinas: { nomes: ["Crecimiento y Desarrollo", "Nutrición"], ano: "1er año" },
       titulo: ["Medicina UNR,", "UP por UP"],

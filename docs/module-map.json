@@ -1289,6 +1289,30 @@
       ],
       "notes": "sincronizarUsuario não lança erro: se falhar no cadastro, o primeiro login cria a linha."
     },
+    "student.conquistas": {
+      "status": "in_progress",
+      "description": "Conquistas do aluno com aviso e popup de comemoração (ADR 0048)",
+      "files": [
+        "src/lib/conquistas.ts",
+        "src/lib/conquistas-cliente.ts",
+        "src/lib/db/conquistas.ts",
+        "src/lib/actions/conquistas.ts",
+        "src/components/student/conquistas/Celebrador.tsx",
+        "src/components/student/conquistas/AvisoDeConquista.tsx",
+        "src/components/student/conquistas/PopupDeConquista.tsx",
+        "src/components/student/conquistas/TrofeuAnimado.tsx",
+        "src/components/student/conquistas/EfeitosDeVitoria.tsx",
+        "src/components/student/conquistas/SeloDeConquista.tsx",
+        "src/components/student/conquistas/niveis.ts",
+        "src/components/student/conquistas/NivelDoAluno.tsx",
+        "src/components/student/conquistas/GaleriaDeConquistas.tsx",
+        "src/components/student/conquistas/NivelNaSaudacao.tsx",
+        "src/lib/niveis-aluno.ts"
+      ],
+      "depends_on": [],
+      "used_by": ["layout.student"],
+      "notes": "Pendente: sequência de dias."
+    },
     "tooling.checks": {
       "status": "done",
       "description": "Verificações automáticas do projeto (npm run check)",

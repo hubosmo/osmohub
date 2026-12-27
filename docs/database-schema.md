@@ -473,6 +473,10 @@ Contagem de senhas erradas no login ([ADR 0044](decisions/0044-limite-de-senhas-
 | `tentativas` | inteiro | tentativas na janela atual |
 | `expira_em` | data (UTC) | fim da janela ou do bloqueio |
 
+## conquistas_alumno (`ConquistaAlumno`)
+
+Conquistas ganhas pelo aluno ([ADR 0048](decisions/0048-conquistas-do-aluno.md)). Chave primária `(usuario_id, chave)`; `chave` aponta para o catálogo em `lib/conquistas.ts` (`up:curso/up` para UP completa); `criado_em`; `vista_em` nulo = ainda não comemorada. Cai em cascata com o usuário. RLS ligado, sem políticas.
+
 ## eventos_estudio (`EventoEstudio`)
 
 Datas do calendário de «Mi plan» ([ADR 0047](decisions/0047-calendario-e-plano-de-estudo.md)). Só o servidor acessa (RLS sem políticas). Migration `20261225230000_calendario`, que também remove `perfiles_estudio`.

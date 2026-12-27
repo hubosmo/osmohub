@@ -3,6 +3,11 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getMeuProgresso } from "@/lib/db/meu-progresso";
 import { getUltimoTopico } from "@/lib/db/topicos";
 import { MiProgresoVista } from "@/components/student/MiProgresoVista";
+import { NivelDoAluno } from "@/components/student/conquistas/NivelDoAluno";
+import { GaleriaDeConquistas } from "@/components/student/conquistas/GaleriaDeConquistas";
+import { getGaleriaDeConquistas } from "@/lib/db/conquistas";
+import { nivelGravado } from "@/lib/conquistas";
+import { nivelDoAluno } from "@/lib/niveis-aluno";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
 import { cascata } from "@/lib/motion";
 import Link from "next/link";
@@ -29,12 +34,16 @@ export default async function MiProgresoPage({ searchParams }: PageProps) {
   const doUltimo = actual && partesUltimo?.[2] === actual.slug ? actual.ups.find((u) => u.slug === partesUltimo[3])?.slug : undefined;
   const upInicial = doUltimo ?? actual?.ups.find((u) => u.completos > 0 && u.completos < u.total)?.slug ?? actual?.ups[0]?.slug;
 
+  // Se a leitura das conquistas falhar, o progresso aparece sem a galeria
+  const conquistas = user && actual ? await getGaleriaDeConquistas(user.id, cursos).catch(() => null) : null;
+  const nivel = actual && actual.total > 0 ? nivelDoAluno(actual.completos, actual.total, nivelGravado(conquistas?.chaves ?? [], actual.slug)) : null;
+
   return (
     <div className="mx-auto max-w-5xl py-4">
       <h1 className="entra mb-1 text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Mi progreso</h1>
       <p className="entra mb-6 text-sm" style={{ color: "var(--text-muted)", ...cascata(1) }}>Mira cómo vas y qué te conviene repasar.</p>
       {actual ? (
-        <MiProgresoVista cursos={cursos} actual={actual} upInicial={upInicial} upDelUltimo={doUltimo} continuar={ultimo && partesUltimo?.[2] === actual.slug ? { path: ultimo.path, titulo: ultimo.titulo } : undefined} />
+        <MiProgresoVista nivel={nivel && actual && <NivelDoAluno nivel={nivel} curso={actual.nome} />} logros={conquistas && <GaleriaDeConquistas galeria={conquistas.galeria} />} cursos={cursos} actual={actual} upInicial={upInicial} upDelUltimo={doUltimo} continuar={ultimo && partesUltimo?.[2] === actual.slug ? { path: ultimo.path, titulo: ultimo.titulo } : undefined} />
       ) : (
         <EstadoVazio
           selo={["muy", "pronto"]}

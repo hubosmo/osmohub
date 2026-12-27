@@ -416,6 +416,13 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 
 ---
 
+### 13.5 Conquistas ([ADR 0048](decisions/0048-conquistas-do-aluno.md))
+- [x] Conquistas gravadas, com aviso e popup de comemoração
+- [x] Nível por curso (selo nas boas-vindas, cartão em «Mi progreso») e galeria de conquistas
+- [ ] Sequência de dias de estudo
+
+---
+
 ## Fase 14 — Site público e venda ([proposta](site-publico.md), [ADR 0029](decisions/0029-venda-da-oxigeno-planos-e-pagamento.md))
 
 - [x] Definir planos e meios de pagamento

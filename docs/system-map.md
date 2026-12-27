@@ -582,3 +582,19 @@ Guia de operação (deploys, migrations nos dois bancos, e-mails): [oxigeno.md](
 - Cabeçalho: **Publicado / Borrador** do tema (`alternarPublicacaoTema`); o aluno só vê seções de tema publicado
 - Cada card de conteúdo: **Visible / Oculto**. Cuestionarios e Atlas 3D usam o «publicado» do próprio item, que vale para todos os temas
 - Componentes: `components/admin/VisibilidadeDoTema.tsx`, `SectionToggle.tsx`, `PildoraVisibilidad.tsx`
+
+## Telas de erro
+
+`app/not-found.tsx` e `app/error.tsx` (tela inteira), os mesmos dentro de `app/(student)/` (com o menu) e `app/global-error.tsx` (falha no layout raiz). Visual em `components/layout/erro/`.
+
+## Conquistas do aluno (ADR 0048)
+
+```
+lib/conquistas.ts                  → catálogo e textos (puro)
+lib/conquistas-cliente.ts          → avisarProgresso / marcarOcupado (vídeo e cuestionario)
+lib/db/conquistas.ts               → mede o aluno, grava o que é novo, marca como visto
+lib/actions/conquistas.ts          → revisarConquistas / marcarConquistasVistas (sessão)
+components/student/conquistas/     → Celebrador (no StudentLayout), AvisoDeConquista, PopupDeConquista, SeloDeConquista
+```
+
+Nível e galeria (fase 2): `lib/niveis-aluno.ts` (limiares e cálculo), `conquistas/NivelNaSaudacao` (boas-vindas do `/dashboard`), `conquistas/NivelDoAluno` e `GaleriaDeConquistas` (`/mi-progreso`).

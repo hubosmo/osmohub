@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { guardarPosicaoVideo, marcarVideoAssistido } from "@/lib/actions/progresso";
 import { FRACAO_VIDEO_ASSISTIDO } from "@/lib/progresso";
+import { avisarProgresso, marcarOcupado } from "@/lib/conquistas-cliente";
 import type { ProvedorVideo } from "@/lib/video/provedor";
 
 // Intervalo máximo entre duas leituras de tempo para contar como reprodução contínua; saltos maiores (o aluno
@@ -55,9 +56,12 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
   // Enquanto o aluno não dá play, a capa fica à mostra com a barra do ponto em que parou por cima
   const [iniciado, setIniciado] = useState(false);
 
+  // Só ao sair da tela: o efeito abaixo reinicia com o vídeo ainda tocando (quando ele passa a «assistido»)
+  useEffect(() => () => marcarOcupado("video", false), []);
+
   useEffect(() => {
     const iframe = ref.current?.parentElement?.querySelector("iframe");
-    if (!iframe || (jaAssistido && !guardarPosicao)) return;
+    if (!iframe) return;
 
     let origem: string;
     try {
@@ -94,7 +98,7 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
       if (tocando && Date.now() - ultimoEnvio >= INTERVALO_GRAVAR_MS) gravarAgora();
       if (!concluido && duracao && duracao > 0 && assistido >= duracao * FRACAO_VIDEO_ASSISTIDO) {
         concluido = true;
-        void marcarVideoAssistido(topicoId).then((ok) => { if (ok) router.refresh(); });
+        void marcarVideoAssistido(topicoId).then((ok) => { if (ok) { avisarProgresso(); router.refresh(); } });
       }
     }
 
@@ -140,6 +144,8 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
         // playerState 1 = reproduzindo, 2 = pausado, 0 = terminou
         const estado = num(info.playerState);
         if (estado === 1) retomar();
+        // Sem comemoração por cima do vídeo: fica ocupado até pausar ou terminar
+        if (estado !== null) marcarOcupado("video", estado === 1 || estado === 3);
         somar(tempo, num(info.duration), estado === null || estado === 1);
         if (estado === 2) gravarAgora();
         if (estado === 0) gravar(0);
@@ -147,14 +153,17 @@ export function VideoAssistidoTracker({ topicoId, provedor, jaAssistido, posicao
       }
 
       if (msg.event === "play") {
+        marcarOcupado("video", true);
         retomar();
         return;
       }
       if (msg.event === "pause") {
+        marcarOcupado("video", false);
         gravarAgora();
         return;
       }
       if (msg.event === "ended") {
+        marcarOcupado("video", false);
         gravar(0);
         return;
       }

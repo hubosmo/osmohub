@@ -1,4 +1,5 @@
 import { Dica } from "@/components/ui/Dica";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, ClipboardCheck } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
@@ -16,7 +17,7 @@ import type { ProgressoCurso } from "@/lib/db/meu-progresso";
 const pct = (completos: number, total: number) => (total > 0 ? Math.round((completos / total) * 100) : 0);
 
 // «Mi progreso»: temas completos por UP y materia, y los cuestionarios que conviene repasar
-export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, continuar }: { cursos: ProgressoCurso[]; actual: ProgressoCurso; upInicial?: string; upDelUltimo?: string; continuar?: { path: string; titulo: string } }) {
+export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, continuar, nivel, logros }: { cursos: ProgressoCurso[]; actual: ProgressoCurso; upInicial?: string; upDelUltimo?: string; continuar?: { path: string; titulo: string }; nivel?: ReactNode; logros?: ReactNode }) {
   const abas = cursos.length > 1 && (
     <nav aria-label="Curso" className="entra mb-5 flex flex-wrap gap-2" style={cascata(1)}>
       {cursos.map((c) => {
@@ -53,6 +54,8 @@ export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, contin
   return (
     <>
       {abas}
+
+      {nivel}
 
       {/* Resumo estreito à esquerda e, ao lado, os cuestionarios para repasar (no celular, um abaixo do outro) */}
       <div className="entra mb-8 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" style={cascata(2)}>
@@ -136,6 +139,8 @@ export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, contin
         <h2 id="progreso-ups" className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>Por unidad y materia</h2>
         <UpsDoCurso ups={actual.ups} inicial={upInicial} aquiVas={upDelUltimo} />
       </section>
+
+      {logros}
     </>
   );
 }

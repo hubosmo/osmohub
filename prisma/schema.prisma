@@ -27,6 +27,7 @@ model User {
   pastas           Pasta[]
   novedades_vistas NovedadVista?
   eventos_estudio  EventoEstudio[]
+  conquistas       ConquistaAlumno[]
 
   @@map("users")
 }
@@ -600,4 +601,18 @@ model EventoEstudio {
 
   @@index([usuario_id, fecha])
   @@map("eventos_estudio")
+}
+
+// Conquistas ganhas pelo aluno (ADR 0048). O catálogo fica no código (lib/conquistas.ts); aqui só a chave. Uma vez
+// gravada, não é retirada, mesmo que a porcentagem caia com conteúdo novo. `vista_em` null = ainda não comemorada.
+model ConquistaAlumno {
+  usuario_id String
+  chave      String
+  criado_em  DateTime  @default(now())
+  vista_em   DateTime?
+
+  usuario User @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([usuario_id, chave])
+  @@map("conquistas_alumno")
 }

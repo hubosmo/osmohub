@@ -90,3 +90,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0045](0045-mi-cuenta-nome-e-foto.md) | Página «Mi cuenta», nome escolhido pelo aluno e foto do Google | Aceita |
 | [0046](0046-mi-cuenta-foto-senha-e-dados.md) | «Mi cuenta»: foto própria, senha atual obrigatória e download dos dados | Aceita |
 | [0047](0047-calendario-e-plano-de-estudo.md) | Calendário em «Mi plan» e plano de estudo calculado | Aceita |
+| [0048](0048-conquistas-do-aluno.md) | Conquistas do aluno: catálogo no código, gravadas e comemoradas sem interromper | Aceita |

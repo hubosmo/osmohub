@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { marcarArtigoLido } from "@/lib/actions/progresso";
+import { avisarProgresso } from "@/lib/conquistas-cliente";
 
 // O fim do artigo precisa ficar visível por este tempo, para um artigo curto não contar como lido só por abrir a página
 const TEMPO_VISIVEL_MS = 2000;
@@ -21,7 +22,9 @@ export function ArtigoLidoTracker({ topicoId, jaLido }: { topicoId: string; jaLi
       if (entry.isIntersecting && !timer) {
         timer = setTimeout(async () => {
           observer.disconnect();
-          if (await marcarArtigoLido(topicoId)) router.refresh();
+          if (!(await marcarArtigoLido(topicoId))) return;
+          avisarProgresso();
+          router.refresh();
         }, TEMPO_VISIVEL_MS);
       } else if (!entry.isIntersecting && timer) {
         clearTimeout(timer);

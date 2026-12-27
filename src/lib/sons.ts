@@ -1,7 +1,9 @@
-// Sons do sistema, gerados por código (Web Audio): sem arquivos para baixar nem licença. Só no navegador.
+// Sons do sistema, gerados por código (Web Audio). Só as comemorações de conquista usam arquivo (CC0, ver
+// public/sons/LICENCAS.md), baixado na primeira vez que toca. Só no navegador.
 export const CHAVE_SOM = "osmo_som"; // "off" desliga; qualquer outro valor (ou nenhum) deixa ligado
 
-export type Som = "clique" | "cartao" | "selecao" | "certo" | "errado" | "salvo" | "concluido" | "aprovado" | "premio" | "transicao";
+export type Som = "clique" | "cartao" | "selecao" | "certo" | "errado" | "salvo" | "concluido" | "aprovado" | "premio" | "transicao" | SomDeArquivo;
+type SomDeArquivo = "vitoria" | "logro";
 
 // inicio e duracao em segundos; ate = frequência final, para a nota deslizar
 type Nota = { freq: number; inicio: number; duracao: number; volume: number; tipo?: OscillatorType; ate?: number };
@@ -9,7 +11,12 @@ type Nota = { freq: number; inicio: number; duracao: number; volume: number; tip
 const nota = (freq: number, inicio: number, duracao: number, volume: number, tipo: OscillatorType = "sine"): Nota =>
   ({ freq, inicio, duracao, volume, tipo });
 
-const SONS: Record<Exclude<Som, "transicao">, Nota[]> = {
+const ARQUIVOS: Record<SomDeArquivo, { url: string; volume: number }> = {
+  vitoria: { url: "/sons/vitoria.mp3", volume: 0.5 },
+  logro: { url: "/sons/logro.mp3", volume: 0.45 },
+};
+
+const SONS: Record<Exclude<Som, "transicao" | SomDeArquivo>, Nota[]> = {
   clique: [{ freq: 320, ate: 950, inicio: 0, duracao: 0.09, volume: 0.13 }], // bolha de ar (oxigênio)
   cartao: [
     { freq: 300, ate: 700, inicio: 0, duracao: 0.07, volume: 0.11 },
@@ -64,6 +71,27 @@ function soprar(ctx: AudioContext): void {
   ruido.stop(t + duracao);
 }
 
+const decodificados = new Map<string, Promise<AudioBuffer>>();
+
+async function tocarArquivo(ctx: AudioContext, { url, volume }: { url: string; volume: number }): Promise<void> {
+  let audio = decodificados.get(url);
+  if (!audio) {
+    audio = fetch(url).then((r) => r.arrayBuffer()).then((dados) => ctx.decodeAudioData(dados));
+    decodificados.set(url, audio);
+  }
+  try {
+    const fonte = ctx.createBufferSource();
+    const ganho = ctx.createGain();
+    fonte.buffer = await audio;
+    ganho.gain.value = volume;
+    fonte.connect(ganho);
+    ganho.connect(ctx.destination);
+    fonte.start();
+  } catch {
+    decodificados.delete(url); // falhou ao baixar: tenta de novo na próxima
+  }
+}
+
 export function somLigado(): boolean {
   try {
     return window.localStorage.getItem(CHAVE_SOM) !== "off";
@@ -79,6 +107,7 @@ export function tocarSom(som: Som): void {
     contexto ??= new AudioContext();
     if (contexto.state === "suspended") void contexto.resume();
     if (som === "transicao") return soprar(contexto);
+    if (som === "vitoria" || som === "logro") return void tocarArquivo(contexto, ARQUIVOS[som]);
 
     for (const n of SONS[som]) {
       const osc = contexto.createOscillator();
@@ -95,4 +124,21 @@ export function tocarSom(som: Som): void {
       osc.stop(t + n.duracao);
     }
   } catch {}
+}
+
+// Para sons que não podem se perder: sem nenhuma interação ainda (página recém-aberta), o navegador bloqueia o áudio,
+// então toca no primeiro clique ou tecla. Devolve a função que cancela a espera (ex.: o aviso já saiu da tela).
+export function tocarSomQuandoPuder(som: Som): () => void {
+  if (navigator.userActivation?.hasBeenActive !== false) {
+    tocarSom(som);
+    return () => {};
+  }
+  const eventos = ["pointerup", "keydown"] as const;
+  const cancelar = () => eventos.forEach((e) => window.removeEventListener(e, tocar, true));
+  function tocar() {
+    cancelar();
+    tocarSom(som);
+  }
+  eventos.forEach((e) => window.addEventListener(e, tocar, true));
+  return cancelar;
 }

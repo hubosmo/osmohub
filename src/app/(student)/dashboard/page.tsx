@@ -3,6 +3,7 @@ import { getDashboardCursos } from "@/lib/db/cursos";
 import { getContinuarEstudio } from "@/lib/db/continuar";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardWelcome } from "@/components/student/DashboardWelcome";
+import { NivelNaSaudacao } from "@/components/student/conquistas/NivelNaSaudacao";
 import { DashboardCursos } from "@/components/student/DashboardCursos";
 import { AvisoDoCalendario } from "@/components/student/calendario/AvisoDoCalendario";
 import { TopicSearch } from "@/components/student/TopicSearch";
@@ -33,14 +34,20 @@ export default async function DashboardPage() {
       <div
         className="border-b"
         style={{
-          height: 108,
+          minHeight: 108,
           borderColor: "color-mix(in srgb, var(--border) 70%, transparent)",
           ...VIDRO_FOSCO,
         }}
       >
-        <div className="flex items-center justify-center h-full px-4 lg:px-8 max-w-5xl mx-auto w-full">
+        <div className="flex min-h-[108px] items-center justify-center px-4 py-3 lg:px-8 max-w-5xl mx-auto w-full">
           <div className="entra">
-            <DashboardWelcome />
+            <DashboardWelcome
+              nivel={user?.id && (
+                <Suspense fallback={null}>
+                  <NivelNaSaudacao userId={user.id} cursoSlug={cursoDoUltimo} />
+                </Suspense>
+              )}
+            />
           </div>
         </div>
       </div>
