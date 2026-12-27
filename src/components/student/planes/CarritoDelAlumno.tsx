@@ -34,7 +34,7 @@ export function CarritoDelAlumno({ precos, materias, cotacao, correo, comoCapa, 
       const slugs = nomes.flatMap((n) => materias.find((m) => m.nome === n)?.slug ?? []);
       if (periodo === "mensual") {
         return {
-          pagar: async () => { setUsado(true); setMensual({ slugs, nomes, valor }); return {}; },
+          pagar: async () => { setUsado(true); setMensual({ slugs, materias: materias.filter((m) => nomes.includes(m.nome)), valor }); return {}; },
           meio: "Mercado Pago",
         };
       }

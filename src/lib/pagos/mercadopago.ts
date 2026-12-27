@@ -84,9 +84,18 @@ export type CobrancaMP = {
 export const buscarAssinatura = (id: string) => chamar<AssinaturaMP>(`/preapproval/${encodeURIComponent(id)}`);
 export const buscarCobranca = (id: string) => chamar<CobrancaMP>(`/authorized_payments/${encodeURIComponent(id)}`);
 
+// Todas as cobranças da assinatura, em páginas no tamanho padrão do Mercado Pago (ele recusa `limit` grande)
 export async function cobrancasDaAssinatura(id: string): Promise<CobrancaMP[]> {
-  const r = await chamar<{ results?: CobrancaMP[] }>(`/authorized_payments/search?preapproval_id=${encodeURIComponent(id)}&limit=100`);
-  return r.results ?? [];
+  const todas: CobrancaMP[] = [];
+  for (let pagina = 0; pagina < 50; pagina++) {
+    const r = await chamar<{ results?: CobrancaMP[]; paging?: { total?: number } }>(
+      `/authorized_payments/search?preapproval_id=${encodeURIComponent(id)}&offset=${todas.length}`,
+    );
+    const lote = r.results ?? [];
+    todas.push(...lote);
+    if (lote.length === 0 || todas.length >= (r.paging?.total ?? 0)) break;
+  }
+  return todas;
 }
 
 export async function cancelarAssinatura(id: string): Promise<void> {

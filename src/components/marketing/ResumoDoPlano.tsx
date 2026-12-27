@@ -104,7 +104,7 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
         {quantas === 0 ? (
           <button type="button" disabled className={`${BOTAO} opacity-40`} style={{ backgroundColor: "var(--accent)" }}>Comprar</button>
         ) : acao && "pagar" in acao ? (
-          <LoadingButton loading={pagando} loadingText="Abriendo el pago…" onClick={() => void pagar(acao.pagar)} className={`${BOTAO} !rounded-xl !py-2`}>Pagar</LoadingButton>
+          <LoadingButton loading={pagando} loadingText="Abriendo…" onClick={() => void pagar(acao.pagar)} className={`${BOTAO} !rounded-xl !py-2`}>Pagar</LoadingButton>
         ) : acao && "ir" in acao ? (
           <Link href={acao.ir} data-som="clique" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>{acao.meio ? "Pagar" : "Comprar"}</Link>
         ) : acao ? (

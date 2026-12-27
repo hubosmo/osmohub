@@ -32,7 +32,9 @@ const UUID = z.string().uuid();
 
 // Volta do Mercado Pago. Confere o pagamento na API (não confia nos parâmetros da URL) e mostra como ficou
 export default async function PagoPage({ searchParams }: Props) {
-  const { pago: pagoId, payment_id, suscripcion: suscripcionId } = await searchParams;
+  const { pago: pagoId, payment_id, suscripcion } = await searchParams;
+  // O Mercado Pago acrescenta «?preapproval_id=…» a um endereço que já tem «?»: o que vem depois do segundo «?» sai
+  const suscripcionId = suscripcion?.split("?")[0];
   const user = await getSessionUser();
 
   // Débito automático: sincroniza com o Mercado Pago (a assinatura e as cobranças) e mostra como ficou
