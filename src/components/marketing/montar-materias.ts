@@ -1,4 +1,5 @@
 import { provedorDoVideo } from "@/lib/video/provedor";
+import { nomeDoNivel } from "@/lib/brand";
 import type { CursoPublico, UnidadePublica } from "@/lib/db/portada";
 
 export type UnidadeDaPortada = {
@@ -50,4 +51,24 @@ export function montarMaterias(cursos: CursoPublico[]): MateriaDaPortada[] {
     .map((curso) => ({ nome: curso.nome, cor: curso.cor_destaque, unidades: curso.disciplinas.map(montarUnidade) }))
     // As que já têm unidades vêm primeiro (é a primeira que abre escolhida); a ordem do admin vale em cada grupo
     .sort((a, b) => Number(b.unidades.length > 0) - Number(a.unidades.length > 0));
+}
+
+// As matérias que o carrinho oferece: as publicadas e as anunciadas pela marca. Sem unidade pronta, «próximamente»
+export function materiasDoPlano(cursos: CursoPublico[], anunciadas: string[], liberarTodas = false) {
+  const materias = cursos.map((curso) => {
+    const publicada = curso.disciplinas.some(estaPronta);
+    return {
+      nome: curso.nome,
+      detalle: publicada ? `${curso.disciplinas.length} ${nomeDoNivel("disciplina", { quantidade: curso.disciplinas.length })}` : "próximamente",
+      disponivel: publicada || liberarTodas,
+      capa_url: curso.capa_url,
+      capa_url_light: curso.capa_url_light,
+    };
+  });
+  for (const nome of anunciadas) {
+    if (!materias.some((materia) => materia.nome === nome)) materias.push({ nome, detalle: "próximamente", disponivel: liberarTodas, capa_url: null, capa_url_light: null });
+  }
+  // As que já têm o que estudar vêm primeiro (a ordem do admin vale dentro de cada grupo)
+  const comUnidade = (materia: { detalle: string }) => Number(materia.detalle !== "próximamente");
+  return materias.sort((a, b) => comUnidade(b) - comUnidade(a));
 }

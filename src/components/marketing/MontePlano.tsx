@@ -15,7 +15,10 @@ export type MateriaDoPlano = { nome: string; detalle: string; disponivel: boolea
 
 // O carrinho do plano: o aluno começa sem nada, põe as matérias tocando nas capas (uma cópia voa até o carrinho),
 // escolhe mensal, semestral ou anual e a moeda, e o preço acompanha
-export function MontePlano({ precos, materias, cotacao, titulo }: { precos: PrecosDaPortada; materias: MateriaDoPlano[]; cotacao: number | null; titulo: ReactNode }) {
+// Sem `enlaceDeCompra`, «Comprar» leva ao cadastro; com ele (aluno logado), abre o pedido
+export type EnlaceDeCompra = (escolhidas: string[], periodo: Periodo, valor: string) => string | null;
+
+export function MontePlano({ precos, materias, cotacao, titulo, enlaceDeCompra }: { precos: PrecosDaPortada; materias: MateriaDoPlano[]; cotacao: number | null; titulo: ReactNode; enlaceDeCompra?: EnlaceDeCompra }) {
   const [periodo, setPeriodo] = useState<Periodo>("mensual");
   const [moeda, setMoeda] = useState<Moeda>("pesos");
   const [cartas, setCartas] = useState<CartaNaMao[]>([]);
@@ -45,9 +48,9 @@ export function MontePlano({ precos, materias, cotacao, titulo }: { precos: Prec
     <div className="flex flex-col items-center gap-3">
       {titulo}
 
-      <div className="entra flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row [&>*]:min-w-0">
+      <div className="entra flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row sm:gap-3 [&>*]:min-w-0">
         <ChaveDeOpcoes rotulo="Forma de pago" valor={periodo} onMudar={setPeriodo} opcoes={[{ id: "mensual", nome: "Mensual" }, { id: "semestral", nome: "Semestral", selo: selo("semestral") }, { id: "anual", nome: "Anual", selo: selo("anual") }]} />
-        {cotacao && <ChaveDeOpcoes rotulo="Moneda" valor={moeda} onMudar={setMoeda} opcoes={[{ id: "pesos", nome: "Pesos" }, { id: "reales", nome: "Reales (Pix)" }]} />}
+        {cotacao && <ChaveDeOpcoes rotulo="Moneda" valor={moeda} onMudar={setMoeda} opcoes={[{ id: "pesos", nome: "Pesos", bandeira: "/bandeiras/ar.svg" }, { id: "reales", nome: "Reales (Pix)", bandeira: "/bandeiras/br.svg" }]} />}
       </div>
 
       <p className="entra text-center text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>
@@ -60,11 +63,11 @@ export function MontePlano({ precos, materias, cotacao, titulo }: { precos: Prec
           <FileiraDeMaterias materias={materias} escolhidas={escolhidas} onAlternar={alternar} />
         </div>
 
-        <ResumoDoPlano precos={precos} escolhidas={escolhidas} periodo={periodo} moeda={moeda} cotacao={cotacao} mao={<MaoDeCartas cartas={cartas} onSaiu={tirar} />} />
+        <ResumoDoPlano enlaceDeCompra={enlaceDeCompra} precos={precos} escolhidas={escolhidas} periodo={periodo} moeda={moeda} cotacao={cotacao} mao={<MaoDeCartas cartas={cartas} onSaiu={tirar} />} />
       </div>
 
       <p className="max-w-xl text-center text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-        {precos.incluye} {moeda === "reales" ? "Valor aproximado, según la cotización del día." : "Argentina: Mercado Pago · Brasil: Pix."}
+        {precos.incluye} {moeda === "reales" ? "Valor aproximado, según la cotización del día." : enlaceDeCompra ? "Activamos tu acceso cuando se confirme el pago." : "Argentina: Mercado Pago · Brasil: Pix."}
       </p>
     </div>
   );

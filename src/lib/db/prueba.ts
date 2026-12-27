@@ -61,3 +61,13 @@ export async function cursosDosQuizzes(ids: string[]): Promise<string[]> {
   const ligacoes = await prisma.topicoQuiz.findMany({ where: { quiz_id: { in: ids } }, select: { topico_id: true } });
   return cursosDosTopicos(ligacoes.map((l) => l.topico_id));
 }
+
+// Liberações e renovações dos últimos 14 dias que ainda valem: são as que merecem parabéns
+export async function accesosRecientes(email: string, agora = new Date()): Promise<{ curso: string; nome: string; venceEm: Date }[]> {
+  const linhas = await prisma.acceso.findMany({
+    where: { email, vence_em: { gt: agora }, atualizado_em: { gt: new Date(agora.getTime() - 14 * DIA_MS) } },
+    select: { vence_em: true, curso: { select: { slug: true, nome: true } } },
+    orderBy: { curso: { ordem: "asc" } },
+  });
+  return linhas.map((a) => ({ curso: a.curso.slug, nome: a.curso.nome, venceEm: a.vence_em }));
+}

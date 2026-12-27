@@ -940,6 +940,13 @@ html[data-splash="visto"] .osmo-splash {
   }
   .emblema-gira { animation: emblema-gira 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.2s backwards; }
 }
+/* Desconto do prazo escolhido: a bolha cresce, balança e fica um pouco maior, com um anel que se abre */
+@keyframes desconto-chama { 0% { scale: 0.6; rotate: 0deg; } 25% { scale: 1.55; rotate: -12deg; } 45% { rotate: 10deg; } 65% { scale: 1.25; rotate: -6deg; } 80% { rotate: 3deg; } }
+@keyframes desconto-anel { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 10px transparent; } }
+.desconto-ativo { scale: 1.15; }
+@media (prefers-reduced-motion: no-preference) {
+  .desconto-ativo { animation: desconto-chama 0.75s cubic-bezier(0.23, 1, 0.32, 1), desconto-anel 0.8s ease-out 0.2s 2; }
+}
 /* Data de hoje ou de amanhã no painel: o quadrinho treme ao entrar */
 @keyframes alerta-data { 0%, 45%, 100% { rotate: 0deg; } 8%, 24% { rotate: -7deg; } 16%, 32% { rotate: 7deg; } 38% { rotate: -3deg; } }
 @media (prefers-reduced-motion: no-preference) {

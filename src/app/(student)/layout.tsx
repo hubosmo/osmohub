@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { exigirSessao } from "@/lib/auth/session";
 import { isAdminUser } from "@/lib/auth/admin";
 import { getNavData } from "@/lib/db/cursos";
@@ -7,6 +8,7 @@ import { fotoDelUsuario, nombreDelUsuario } from "@/lib/perfil";
 import { iniciarRelogio, medir } from "@/lib/perf-log";
 import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
 import { PruebaGratis } from "@/components/student/prueba/PruebaGratis";
+import { AccesoNuevo } from "@/components/student/planes/AccesoNuevo";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const fimLayout = iniciarRelogio();
@@ -31,6 +33,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return (
     <StudentLayout userName={userName} userFoto={userFoto} userEmail={userEmail} isAdmin={isAdmin} navData={navData} novedades={novedades}>
       {children}
+      <Suspense>
+        <AccesoNuevo />
+      </Suspense>
       {acesso.modo === "prueba" && <PruebaGratis inicial={acesso.restante} />}
     </StudentLayout>
   );

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, ChevronDown, ChevronRight, LayoutDashboard } from "lucide-react";
+import { X, ChevronDown, ChevronRight, LayoutDashboard, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "../ThemeToggle";
 import { SomToggle } from "../SomToggle";
@@ -13,7 +13,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import type { NavCurso } from "@/types/nav";
 import { OVERLAY, SMOOTH, ACCORDION_OPEN, ACCORDION_CLOSE, ACCORDION_STYLE, STANDARD } from "@/lib/motion";
 import { OTHER_NAV, isCursosActive, isPathActive } from "./nav-links";
-import { nomeDoNivel } from "@/lib/brand";
+import { MARCA, nomeDoNivel } from "@/lib/brand";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 interface MobileDrawerProps {
@@ -210,6 +210,11 @@ export function MobileDrawer({ open, onClose, cursos, userName, userEmail, isAdm
                 )}
               </div>
             </Link>
+            {MARCA.recursos.controleDeAcesso && (
+              <Link href="/planes" onClick={onClose} className="canto-pilula mb-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] py-2 text-sm font-medium no-underline" style={{ color: "var(--text-primary)" }}>
+                <Gem className="h-4 w-4" aria-hidden="true" /> Planes y suscripción
+              </Link>
+            )}
             <button
               disabled={pending}
               onClick={() => { onClose(); startTransition(() => logoutAction()); }}

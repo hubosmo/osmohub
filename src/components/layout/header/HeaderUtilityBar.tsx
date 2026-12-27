@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronDown, LayoutDashboard } from "lucide-react";
+import { ChevronDown, Gem, LayoutDashboard } from "lucide-react";
+import { MARCA } from "@/lib/brand";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "../ThemeToggle";
 import { SomToggle } from "../SomToggle";
@@ -35,6 +36,13 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, userFoto, noved
       <div className="relative flex items-center justify-end gap-2 h-full px-4 lg:px-8 max-w-5xl mx-auto">
       <ThemeToggle conTexto />
       <SomToggle conTexto />
+
+      {MARCA.recursos.controleDeAcesso && (
+        <Link href="/planes" data-som="clique" className="canto-pilula flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium no-underline" style={{ color: "var(--text-secondary)" }}>
+          <Gem className="h-3.5 w-3.5" aria-hidden="true" />
+          Suscripción
+        </Link>
+      )}
 
       {/* Novedades */}
       <NovedadesBell resumen={novedades} conTexto />
@@ -97,6 +105,12 @@ export function HeaderUtilityBar({ userName, userEmail, isAdmin, userFoto, noved
               >
                 Mi cuenta
               </Link>
+
+              {MARCA.recursos.controleDeAcesso && (
+                <Link href="/planes" onClick={closeAll} className="block w-full px-3 py-2 text-xs transition-colors hover:bg-bg-subtle" style={{ color: "var(--text-secondary)" }}>
+                  Planes
+                </Link>
+              )}
 
               <div className="my-1 border-t" style={{ borderColor: "var(--border)" }} />
 

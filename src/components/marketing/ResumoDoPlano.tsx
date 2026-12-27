@@ -7,7 +7,7 @@ import { MESES } from "@/lib/planes";
 import { ValorAnimado } from "./ValorAnimado";
 import { useFusao } from "./useFusao";
 import { MoleculaDoPlano } from "./MoleculaDoPlano";
-import type { Moeda, Periodo } from "./MontePlano";
+import type { EnlaceDeCompra, Moeda, Periodo } from "./MontePlano";
 
 const numero = new Intl.NumberFormat("es-AR");
 const FORMATOS: Record<Moeda, (n: number) => string> = { pesos: (n) => `$${numero.format(n)}`, reales: (n) => `R$ ${numero.format(n)}` };
@@ -28,10 +28,11 @@ interface Props {
   moeda: Moeda;
   cotacao: number | null;
   mao: ReactNode;
+  enlaceDeCompra?: EnlaceDeCompra;
 }
 
 // O carrinho: a molécula, a mão de cartas, o preço e o botão. «Comprar» leva ao cadastro enquanto não há pagamento
-export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao }: Props) {
+export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao, enlaceDeCompra }: Props) {
   const quantas = escolhidas.length;
   const formatar = FORMATOS[moeda];
   const caixa = useFusao(quantas);
@@ -87,11 +88,13 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
       <div className="col-span-2">
         {quantas === 0 ? (
           <button type="button" disabled className={`${BOTAO} opacity-40`} style={{ backgroundColor: "var(--accent)" }}>Comprar</button>
+        ) : enlaceDeCompra ? (
+          <a href={enlaceDeCompra(escolhidas, periodo, formatar(valor)) ?? undefined} target="_blank" rel="noopener noreferrer" data-som="clique" className={`btn-capa ${BOTAO} no-underline`} style={{ backgroundColor: "var(--accent)" }}>Comprar</a>
         ) : (
           <Link href="/cadastro" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>Comprar</Link>
         )}
       </div>
-      <p className="col-span-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{COMO_PAGA[moeda][periodo]}</p>
+      <p className="col-span-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{enlaceDeCompra ? "Se abre WhatsApp con tu pedido" : COMO_PAGA[moeda][periodo]}</p>
     </div>
   );
 }

@@ -1,44 +1,51 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SelectorDePlanes } from "@/components/student/planes/SelectorDePlanes";
+import { CarritoDelAlumno } from "@/components/student/planes/CarritoDelAlumno";
+import { MiSuscripcion } from "@/components/student/planes/MiSuscripcion";
+import { materiasDoPlano } from "@/components/marketing/montar-materias";
+import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
 import { getSessionUser } from "@/lib/auth/session";
 import { getConteudoPublico } from "@/lib/db/portada";
-import { estaPronta } from "@/components/marketing/montar-materias";
 import { accesosDoCorreo } from "@/lib/db/prueba";
-import { formatarVencimento } from "@/lib/accesos";
+import { getCotacaoDoReal } from "@/lib/cotacao";
 import { MARCA } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Planes" };
 
-// O aluno escolhe as matérias e o prazo; o pagamento é combinado pelo WhatsApp até o Mercado Pago entrar (ADR 0029)
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+// A assinatura do aluno e o carrinho para comprar. O pagamento é combinado pelo WhatsApp até o Mercado Pago (ADR 0029)
 export default async function PlanesPage() {
   const precos = MARCA.portada.precos;
   if (!MARCA.recursos.controleDeAcesso || !precos) notFound();
 
   const user = await getSessionUser();
-  const [cursos, accesos] = await Promise.all([
+  const [cursos, accesos, estado, cotacao] = await Promise.all([
     getConteudoPublico(),
     user?.email ? accesosDoCorreo(user.email).catch(() => []) : [],
+    estadoDeAcesso(),
+    getCotacaoDoReal(),
   ]);
-  // A mesma regra da página inicial: só se vende a matéria com alguma unidade pronta
-  const materias = cursos.map((c) => ({ slug: c.slug, nome: c.nome, disponivel: c.disciplinas.some(estaPronta) }));
   const agora = new Date();
-  const vigentes = accesos.filter((a) => a.venceEm > agora);
+  const meus = accesos.map((a) => {
+    const curso = cursos.find((c) => c.slug === a.curso);
+    return { curso: a.curso, nome: curso?.nome ?? a.curso, capa: curso?.capa_url ?? null, venceEm: a.venceEm, dias: Math.max(Math.ceil((a.venceEm.getTime() - agora.getTime()) / DIA_MS), 0) };
+  });
 
   return (
-    <div className="mx-auto max-w-2xl py-4">
-      <h1 className="entra mb-1 text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Planes</h1>
-      <p className="entra mb-5 text-sm" style={{ color: "var(--text-secondary)" }}>{precos.incluye}</p>
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 py-4">
+      <section aria-labelledby="suscripcion">
+        <h1 id="suscripcion" className="entra mb-3 text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Tu suscripción</h1>
+        <MiSuscripcion
+          accesos={meus}
+          prueba={estado.modo === "prueba" ? { restante: estado.restante } : null}
+          pruebaTerminada={estado.modo === "bloqueado" && estado.motivo === "prueba"}
+        />
+      </section>
 
-      {vigentes.length > 0 && (
-        <ul className="mb-5 rounded-xl border border-[var(--success)] bg-[var(--bg-surface)] px-4 py-3 text-sm" style={{ color: "var(--text-primary)" }}>
-          {vigentes.map((a) => (
-            <li key={a.curso}>Ya tienes acceso a <strong>{cursos.find((c) => c.slug === a.curso)?.nome ?? a.curso}</strong> hasta el {formatarVencimento(a.venceEm)}.</li>
-          ))}
-        </ul>
-      )}
-
-      <SelectorDePlanes cursos={materias} precos={precos} correo={user?.email ?? ""} />
+      <section aria-label={precos.titulo}>
+        <CarritoDelAlumno precos={precos} materias={materiasDoPlano(cursos, MARCA.portada.disciplinas?.nomes ?? [])} cotacao={cotacao} correo={user?.email ?? ""} comoCapa={MARCA.recursos.tituloCapa} />
+      </section>
     </div>
   );
 }
