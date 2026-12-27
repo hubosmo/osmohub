@@ -321,6 +321,7 @@
         "src/components/student/cuenta/Linha.tsx",
         "src/app/(auth)/cadastro/page.tsx",
         "src/app/(auth)/verificar-email/page.tsx",
+        "src/app/(auth)/cuenta-eliminada/page.tsx",
         "src/app/auth/callback/route.ts",
         "src/components/auth/AuthShell.tsx",
         "src/components/auth/AuthInput.tsx",

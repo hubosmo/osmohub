@@ -49,6 +49,7 @@
 ├── /login
 ├── /cadastro
 ├── /verificar-email
+├── /cuenta-eliminada        (despedida depois de eliminar a conta)
 ├── /recuperar-senha                     ← pede o link de nova senha (e-mail via Supabase Auth)
 ├── /redefinir-senha                     ← cria a senha nova (chega pelo link: /auth/confirm, ADR 0039)
 │
@@ -379,7 +380,7 @@ src/lib/actions/
   cuenta.ts                  → guardarNombreAction: nome para mostrar do usuário da sessão (ADR 0045)
   cuenta-foto.ts             → subirFotoAction / quitarFotoAction: foto de perfil em `capas/avatares/` (ADR 0046)
   calendario.ts              → guardarEventoAction / eliminarEventoAction: datas do calendário do aluno (ADR 0047)
-  cuenta-excluir.ts          → eliminarCuentaAction: o aluno apaga a própria conta (ADR 0046)
+  cuenta-excluir.ts          → eliminarCuentaAction: o aluno apaga a própria conta (ADR 0046); cancela antes o débito automático (sem confirmação do Mercado Pago, não apaga) e leva a /cuenta-eliminada
   cuenta-contrasena.ts       → cambiarContrasenaAction: exige a senha atual; `/redefinir-senha` só vale depois do link de recuperação (ADR 0046)
   quiz-tentativas.ts         → registrarTentativaQuiz (ação do aluno: grava a tentativa; pontuação calculada no servidor)
   content-quizzes.ts         → quiz, questões, opções, vínculo com tópico, alternarPublicacaoQuiz (botão Visible/Oculto no painel do tema, via PildoraVisibilidad)

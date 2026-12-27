@@ -48,6 +48,7 @@ export function EliminarCuenta({ tienePassword }: { tienePassword: boolean }) {
             <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>¿Eliminar tu cuenta?</h2>
             <div className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
               <p>Se borrarán para siempre tu perfil y foto, tu progreso, tus cuestionarios, tus carpetas y tu calendario de Mi plan.</p>
+              <p className="mt-2">Si tienes un plan, pierdes el acceso y se cancela el débito automático.</p>
               <p className="mt-2 font-semibold" style={{ color: "var(--error)" }}>Esta acción no se puede deshacer.</p>
             </div>
             {tienePassword ? (
