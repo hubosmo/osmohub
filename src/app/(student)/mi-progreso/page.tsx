@@ -29,10 +29,9 @@ export default async function MiProgresoPage({ searchParams }: PageProps) {
   const slugDoUltimo = ultimo?.path.split("/")[2];
   const actual = cursos.find((c) => c.slug === cursoPedido) ?? cursos.find((c) => c.slug === slugDoUltimo) ?? cursos.find((c) => c.total > 0) ?? cursos[0];
 
-  // UP que já nasce aberta: a do último tema visto (se for deste curso), senão a primeira em curso, senão a primeira
+  // UP do último tema visto, se for deste curso: leva o selo «Aquí vas»
   const partesUltimo = ultimo?.path.split("/");
   const doUltimo = actual && partesUltimo?.[2] === actual.slug ? actual.ups.find((u) => u.slug === partesUltimo[3])?.slug : undefined;
-  const upInicial = doUltimo ?? actual?.ups.find((u) => u.completos > 0 && u.completos < u.total)?.slug ?? actual?.ups[0]?.slug;
 
   // Se a leitura das conquistas falhar, o progresso aparece sem a galeria
   const conquistas = user && actual ? await getGaleriaDeConquistas(user.id, cursos).catch(() => null) : null;
@@ -43,7 +42,7 @@ export default async function MiProgresoPage({ searchParams }: PageProps) {
       <h1 className="entra mb-1 text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Mi progreso</h1>
       <p className="entra mb-6 text-sm" style={{ color: "var(--text-muted)", ...cascata(1) }}>Mira cómo vas y qué te conviene repasar.</p>
       {actual ? (
-        <MiProgresoVista nivel={nivel && actual && <NivelDoAluno nivel={nivel} curso={actual.nome} />} logros={conquistas && <GaleriaDeConquistas galeria={conquistas.galeria} />} cursos={cursos} actual={actual} upInicial={upInicial} upDelUltimo={doUltimo} continuar={ultimo && partesUltimo?.[2] === actual.slug ? { path: ultimo.path, titulo: ultimo.titulo } : undefined} />
+        <MiProgresoVista nivel={nivel && actual && <NivelDoAluno nivel={nivel} curso={actual.nome} />} logros={conquistas && <GaleriaDeConquistas galeria={conquistas.galeria} />} cursos={cursos} actual={actual} upDelUltimo={doUltimo} continuar={ultimo && partesUltimo?.[2] === actual.slug ? { path: ultimo.path, titulo: ultimo.titulo } : undefined} />
       ) : (
         <EstadoVazio
           selo={["muy", "pronto"]}

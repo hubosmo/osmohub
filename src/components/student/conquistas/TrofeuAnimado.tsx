@@ -42,14 +42,14 @@ const estrela = (x: number, y: number, r: number) =>
 
 // A taça evolui com o nível: bronze simples com uma estrela; prata com alças, átomo e louros; ouro ainda com três
 // estrelas no topo.
-export function TrofeuAnimado({ nivel }: { nivel: NivelConquista }) {
+export function TrofeuAnimado({ nivel, compacto = false }: { nivel: NivelConquista; compacto?: boolean }) {
   const v = NIVEIS[nivel];
   const simples = nivel === "paso";
   const animar = !useReducedMotion();
   const ouro = useId();
 
   return (
-    <svg viewBox="0 0 240 160" aria-hidden="true" className={`overflow-visible ${nivel === "hito" ? "h-36 w-52 sm:h-44 sm:w-64" : "h-32 w-48 sm:h-40 sm:w-60"}`}>
+    <svg viewBox="0 0 240 160" aria-hidden="true" className={`overflow-visible ${compacto ? "h-16 w-24 sm:h-24 sm:w-36" : nivel === "hito" ? "h-36 w-52 sm:h-44 sm:w-64" : "h-32 w-48 sm:h-40 sm:w-60"}`}>
       <defs>
         <linearGradient id={ouro} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" style={{ stopColor: v.clara }} />

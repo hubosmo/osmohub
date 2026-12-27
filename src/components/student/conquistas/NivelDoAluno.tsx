@@ -11,22 +11,22 @@ export function NivelDoAluno({ nivel, curso }: { nivel: NivelDoAlunoNoCurso; cur
     <section aria-labelledby="progreso-nivel" className="entra mb-8">
       <h2 id="progreso-nivel" className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>Tu nivel en {curso}</h2>
       <div
-        className="sombra-cartao rounded-2xl p-4 sm:p-5"
+        className="sombra-cartao rounded-2xl p-3 sm:p-4"
         style={{ ...VIDRO_FOSCO, border: `1px solid color-mix(in srgb, ${v.cor} 55%, var(--border))` }}
       >
-        <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
-          <div className="shrink-0 pt-3">
-            <TrofeuAnimado nivel={nivel.visual} />
+        <div className="flex items-center gap-3 sm:gap-5">
+          <div className="shrink-0 pt-1">
+            <TrofeuAnimado nivel={nivel.visual} compacto />
           </div>
-          <div className="w-full min-w-0 text-center sm:text-left">
-            <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: `color-mix(in srgb, ${v.cor} 65%, var(--text-primary))` }}>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: `color-mix(in srgb, ${v.cor} 65%, var(--text-primary))` }}>
               Nivel {nivel.indice + 1} de {LIMIARES.length}
             </p>
-            <p className="text-3xl font-extrabold leading-tight" style={{ color: "var(--text-primary)" }}>{nivel.nome}</p>
-            <div className="mt-3 h-3 overflow-hidden rounded-full" role="progressbar" aria-label={`Temas completos en ${curso}`} aria-valuenow={nivel.pct} aria-valuemin={0} aria-valuemax={100} style={{ backgroundColor: "var(--bg-elevated)" }}>
+            <p className="text-xl font-extrabold leading-tight sm:text-2xl" style={{ color: "var(--text-primary)" }}>{nivel.nome}</p>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full" role="progressbar" aria-label={`Temas completos en ${curso}`} aria-valuenow={nivel.pct} aria-valuemin={0} aria-valuemax={100} style={{ backgroundColor: "var(--bg-elevated)" }}>
               <div className="h-full rounded-full" style={{ width: `${nivel.pct}%`, background: `linear-gradient(90deg, ${v.escura}, ${v.cor})` }} />
             </div>
-            <p className="mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
               <strong style={{ color: "var(--text-primary)" }}>{nivel.pct} % completado</strong>
               {nivel.proximo
                 ? ` · ${nivel.proximo.faltan === 1 ? "falta 1 tema" : `faltan ${nivel.proximo.faltan} temas`} para ser ${nivel.proximo.nome}`
@@ -35,7 +35,7 @@ export function NivelDoAluno({ nivel, curso }: { nivel: NivelDoAlunoNoCurso; cur
           </div>
         </div>
 
-        <ol className="mt-4 grid grid-cols-5 gap-1.5">
+        <ol className="mt-3 grid grid-cols-5 gap-1.5">
           {MARCA.nomesDeNivel.map((nome, i) => {
             const alcancado = i <= nivel.indice;
             const cor = NIVEIS[VISUAL_DO_NIVEL[i]].cor;

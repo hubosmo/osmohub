@@ -17,7 +17,7 @@ import type { ProgressoCurso } from "@/lib/db/meu-progresso";
 const pct = (completos: number, total: number) => (total > 0 ? Math.round((completos / total) * 100) : 0);
 
 // «Mi progreso»: temas completos por UP y materia, y los cuestionarios que conviene repasar
-export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, continuar, nivel, logros }: { cursos: ProgressoCurso[]; actual: ProgressoCurso; upInicial?: string; upDelUltimo?: string; continuar?: { path: string; titulo: string }; nivel?: ReactNode; logros?: ReactNode }) {
+export function MiProgresoVista({ cursos, actual, upDelUltimo, continuar, nivel, logros }: { cursos: ProgressoCurso[]; actual: ProgressoCurso; upDelUltimo?: string; continuar?: { path: string; titulo: string }; nivel?: ReactNode; logros?: ReactNode }) {
   const abas = cursos.length > 1 && (
     <nav aria-label="Curso" className="entra mb-5 flex flex-wrap gap-2" style={cascata(1)}>
       {cursos.map((c) => {
@@ -137,7 +137,7 @@ export function MiProgresoVista({ cursos, actual, upInicial, upDelUltimo, contin
 
       <section className="entra mb-8" style={cascata(3)} aria-labelledby="progreso-ups">
         <h2 id="progreso-ups" className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>Por unidad y materia</h2>
-        <UpsDoCurso ups={actual.ups} inicial={upInicial} aquiVas={upDelUltimo} />
+        <UpsDoCurso ups={actual.ups} aquiVas={upDelUltimo} />
       </section>
 
       {logros}

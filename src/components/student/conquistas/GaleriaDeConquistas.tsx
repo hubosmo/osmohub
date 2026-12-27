@@ -1,10 +1,11 @@
+import { Dica } from "@/components/ui/Dica";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { BarraDeProgresso } from "@/components/student/BarraDeProgresso";
 import type { ConquistaDaGaleria } from "@/lib/conquistas";
 import { NIVEIS, emOrdemDeNivel } from "./niveis";
 import { SeloDeConquista } from "./SeloDeConquista";
 
-// «Mis logros»: as ganhas coloridas, as que faltam apagadas e com o quanto falta
+// «Mis logros», compacto: as ganhas coloridas, as que faltam apagadas e com o quanto falta. A descrição sai na dica.
 export function GaleriaDeConquistas({ galeria }: { galeria: ConquistaDaGaleria[] }) {
   const ganhas = galeria.filter((c) => c.ganha).length;
   return (
@@ -12,30 +13,33 @@ export function GaleriaDeConquistas({ galeria }: { galeria: ConquistaDaGaleria[]
       <h2 id="progreso-logros" className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
         Mis logros · {ganhas} de {galeria.length}
       </h2>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
         {emOrdemDeNivel(galeria).map((c) => {
           const v = NIVEIS[c.nivel];
           return (
-            <li
-              key={c.chave}
-              className="flex flex-col items-center rounded-2xl p-3 text-center"
-              style={{ ...VIDRO_FOSCO, border: `1px solid ${c.ganha ? `color-mix(in srgb, ${v.cor} 55%, var(--border))` : "var(--border)"}` }}
-            >
-              <span style={c.ganha ? undefined : { filter: "grayscale(1)", opacity: 0.4 }}>
-                <SeloDeConquista icone={c.icone} nivel={c.nivel} tamanho={52} parado />
-              </span>
-              <p className="mt-2 text-sm font-bold leading-tight" style={{ color: c.ganha ? "var(--text-primary)" : "var(--text-secondary)" }}>{c.titulo}</p>
-              <p className="mt-1 text-[11px]" style={{ color: "var(--text-muted)" }}>{c.descricao}</p>
-              <div className="mt-auto w-full pt-2">
-                {c.ganha ? (
-                  <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: `color-mix(in srgb, ${v.cor} 65%, var(--text-primary))` }}>Conseguido · {v.rotulo}</p>
-                ) : (
-                  <>
-                    <BarraDeProgresso completos={c.atual} total={c.meta} cor="var(--accent)" rotulo={`Avance de ${c.titulo}`} />
-                    <p className="mt-1 text-[11px] tabular-nums" style={{ color: "var(--text-muted)" }}>{c.atual} de {c.meta}</p>
-                  </>
-                )}
-              </div>
+            <li key={c.chave} className="flex">
+              <Dica texto={c.descricao} className="flex w-full">
+                <span
+                  className="flex w-full flex-col items-center rounded-xl px-1.5 py-2 text-center"
+                  style={{ ...VIDRO_FOSCO, border: `1px solid ${c.ganha ? `color-mix(in srgb, ${v.cor} 55%, var(--border))` : "var(--border)"}` }}
+                >
+                  <span style={c.ganha ? undefined : { filter: "grayscale(1)", opacity: 0.4 }}>
+                    <SeloDeConquista icone={c.icone} nivel={c.nivel} tamanho={34} parado />
+                  </span>
+                  <span className="mt-1 text-[11px] font-bold leading-tight" style={{ color: c.ganha ? "var(--text-primary)" : "var(--text-secondary)" }}>{c.titulo}</span>
+                  <span className="sr-only">{c.descricao}</span>
+                  <span className="mt-auto block w-full pt-1.5">
+                    {c.ganha ? (
+                      <span className="block text-[9px] font-bold uppercase tracking-wider" style={{ color: `color-mix(in srgb, ${v.cor} 65%, var(--text-primary))` }}>{v.rotulo}</span>
+                    ) : (
+                      <>
+                        <BarraDeProgresso completos={c.atual} total={c.meta} cor="var(--accent)" rotulo={`Avance de ${c.titulo}`} />
+                        <span className="block text-[10px] tabular-nums" style={{ color: "var(--text-muted)" }}>{c.atual} de {c.meta}</span>
+                      </>
+                    )}
+                  </span>
+                </span>
+              </Dica>
             </li>
           );
         })}

@@ -1,15 +1,17 @@
 "use client";
 
-import { Dica } from "@/components/ui/Dica";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { AnelProgresso } from "@/components/student/AnelProgresso";
 import { EsferaDaMateria } from "@/components/student/EsferaDaMateria";
+import { useArrastarParaRolar } from "@/hooks/useArrastarParaRolar";
 import { corValida } from "@/lib/brand";
 import { corLegivel } from "@/lib/cor";
 import type { ProgressoUp } from "@/lib/db/meu-progresso";
+
+const POR_LINHA = 6;
 
 // Estado de uma UP ou matéria: 0 em curso, 1 sem começar, 2 completa (o que o aluno já começou vem primeiro)
 const estado = (x: { completos: number; total: number }) => (x.total > 0 && x.completos >= x.total ? 2 : x.completos > 0 ? 0 : 1);
@@ -20,16 +22,10 @@ const corDa = (cor: string | null) => {
   return escolhida ? corLegivel(escolhida) : "var(--accent)";
 };
 
-// As UPs do curso em três colunas. Fechada, cada UP mostra o anel, os temas e um ponto por matéria; ao abrir, ocupa a
-// linha toda com as esferas das matérias. `inicial` é a UP que já nasce aberta e `aquiVas`, a do último tema visto (leva o selo «Aquí vas»)
-export function UpsDoCurso({ ups, inicial, aquiVas }: { ups: ProgressoUp[]; inicial?: string; aquiVas?: string }) {
-  const [abertas, setAbertas] = useState<Set<string>>(() => new Set(inicial ? [inicial] : []));
-  const alternar = (slug: string) =>
-    setAbertas((atual) => {
-      const novo = new Set(atual);
-      if (!novo.delete(slug)) novo.add(slug);
-      return novo;
-    });
+// As UPs do curso em linhas de até seis, todas fechadas ao abrir a página. No celular aparecem três e a ponta da quarta, e a linha
+// desliza para o lado. Tocar numa UP mostra as matérias dela logo abaixo da linha. `aquiVas` é a UP do último tema visto.
+export function UpsDoCurso({ ups, aquiVas }: { ups: ProgressoUp[]; aquiVas?: string }) {
+  const [aberta, setAberta] = useState<string | null>(null);
 
   const contagem = [0, 0, 0];
   for (const up of ups) contagem[estado(up)]++;
@@ -40,83 +36,77 @@ export function UpsDoCurso({ ups, inicial, aquiVas }: { ups: ProgressoUp[]; inic
     contagem[1] > 0 && `${contagem[1]} sin empezar`,
   ].filter(Boolean).join(" · ");
 
+  const linhas = Array.from({ length: Math.ceil(ups.length / POR_LINHA) }, (_, i) => ups.slice(i * POR_LINHA, (i + 1) * POR_LINHA));
+
   return (
     <>
       <p className="mb-3 text-xs" style={{ color: "var(--text-secondary)" }}>{resumo}</p>
-      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {ups.map((up) => {
-          const aberta = abertas.has(up.slug);
-          const idPainel = `up-${up.slug}`;
-          const materias = [...up.materias].sort((x, y) => estado(x) - estado(y));
-          return (
-            <div key={up.slug} className="sombra-cartao rounded-xl border border-[var(--border)]" style={VIDRO_FOSCO}>
-              <button
-                type="button"
-                onClick={() => alternar(up.slug)}
-                aria-expanded={aberta}
-                aria-controls={idPainel}
-                data-som="cartao"
-                className="flex w-full flex-col gap-3 rounded-xl p-3.5 text-left transition-colors hover:bg-[var(--bg-elevated)]"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="relative shrink-0">
-                    <AnelProgresso completos={up.completos} total={up.total} cor="var(--accent)" tamanho={52} espessura={1.7} trilha={0.2} />
-                    <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold tabular-nums" style={{ color: "var(--text-primary)" }}>{pct(up.completos, up.total)} %</span>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 text-sm font-bold leading-tight" style={{ color: "var(--text-primary)" }}>
-                      {up.nome}
-                      {up.slug === aquiVas && <span className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white" style={{ backgroundColor: "var(--accent)" }}>Aquí vas</span>}
-                    </span>
-                    <span className="block text-[11px] tabular-nums" style={{ color: "var(--text-secondary)" }}>{up.completos} de {up.total} temas</span>
-                  </span>
-                  <ChevronDown className={`h-4 w-4 shrink-0 motion-safe:transition-transform ${aberta ? "rotate-180" : ""}`} style={{ color: "var(--text-muted)" }} aria-hidden="true" />
-                </span>
-                {/* Um ponto por matéria, na cor dela: cheio se já começou, só o contorno se não */}
-                <span className="flex flex-wrap items-center gap-1.5" aria-label={`${up.materias.length} materias`}>
-                  {up.materias.map((m) => {
-                    const cor = corDa(m.cor);
-                    return (
-                      <Dica key={m.slug} texto={`${m.nome}: ${m.completos} de ${m.total}`}>
-                        <span
-                          className="h-2.5 w-2.5 rounded-full border"
-                          style={{ borderColor: m.completos > 0 ? cor : "var(--text-muted)", backgroundColor: m.completos > 0 ? cor : "transparent", opacity: m.completos > 0 ? 1 : 0.6 }}
-                        />
-                      </Dica>
-                    );
-                  })}
-                  <span className="ml-1 text-[11px]" style={{ color: "var(--text-muted)" }}>{up.materias.length} materia{up.materias.length !== 1 ? "s" : ""}</span>
-                </span>
-              </button>
+      <div className="flex flex-col gap-2">
+        {linhas.map((linha) => (
+          <LinhaDeUps key={linha[0].slug} ups={linha} aberta={aberta} aquiVas={aquiVas} onAlternar={(slug) => setAberta((atual) => (atual === slug ? null : slug))} />
+        ))}
+      </div>
+    </>
+  );
+}
 
-              {aberta && (
-                <ul id={idPainel} className="flex flex-wrap justify-center gap-y-1 border-t border-[var(--border)] p-2">
-                  {materias.map((m) => {
-                    const cor = corDa(m.cor);
-                    return (
-                      <li key={m.slug} className="w-1/4">
-                          <Link
-                            href={m.path}
-                            data-som="cartao"
-                            title={ROTULO_ESTADO[estado(m)]}
-                            className="group/bolha flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center no-underline transition-colors hover:bg-[var(--bg-elevated)]"
-                        >
-                          <span className="relative flex h-12 w-12 items-center justify-center" role="img" aria-label={`${m.nome}: ${m.completos} de ${m.total} temas completos, ${ROTULO_ESTADO[estado(m)].toLowerCase()}`}>
-                            <span className="absolute inset-0"><AnelProgresso completos={m.completos} total={m.total} cor={cor} tamanho={48} espessura={0.8} trilha={0.2} /></span>
-                            <EsferaDaMateria nome={m.nome} cor={cor} ativa={m.completos > 0} pequena />
-                          </span>
-                          <span className="line-clamp-2 text-[11px] font-semibold leading-tight" style={{ color: "var(--text-primary)" }}>{m.nome}</span>
-                          <span className="text-[10px] tabular-nums" style={{ color: estado(m) === 0 ? cor : "var(--text-secondary)" }}>{m.completos} de {m.total}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
+function LinhaDeUps({ ups, aberta, aquiVas, onAlternar }: { ups: ProgressoUp[]; aberta: string | null; aquiVas?: string; onAlternar: (slug: string) => void }) {
+  const fileira = useArrastarParaRolar<HTMLDivElement>();
+  const up = ups.find((u) => u.slug === aberta);
+
+  return (
+    <div className="min-w-0">
+      <div ref={fileira} className="scrollbar-none flex min-w-0 snap-x gap-2 overflow-x-auto py-1">
+        {ups.map((u) => {
+          const estaAberta = u.slug === aberta;
+          return (
+            <button
+              key={u.slug}
+              type="button"
+              onClick={() => onAlternar(u.slug)}
+              aria-expanded={estaAberta}
+              aria-controls={`up-${u.slug}`}
+              data-som="cartao"
+              className="sombra-cartao flex w-[calc((100%-1.5rem)/3.3)] shrink-0 snap-start cursor-pointer flex-col items-center gap-1 rounded-xl border px-1.5 py-2.5 text-center sm:w-[calc((100%-1.5rem)/4)] lg:w-[calc((100%-2.5rem)/6)]"
+              style={{ ...VIDRO_FOSCO, borderColor: estaAberta || u.slug === aquiVas ? "var(--accent)" : "var(--border)" }}
+            >
+              <span className="relative">
+                <AnelProgresso completos={u.completos} total={u.total} cor="var(--accent)" tamanho={44} espessura={1.7} trilha={0.2} />
+                <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums" style={{ color: "var(--text-primary)" }}>{pct(u.completos, u.total)} %</span>
+              </span>
+              <span className="line-clamp-1 text-xs font-bold" style={{ color: "var(--text-primary)" }}>{u.nome}</span>
+              <span className="text-[10px] tabular-nums" style={{ color: "var(--text-secondary)" }}>{u.completos} de {u.total} temas</span>
+              <span className="flex h-4 items-center gap-1">
+                {u.slug === aquiVas && <span className="rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white" style={{ backgroundColor: "var(--accent)" }}>Aquí vas</span>}
+                <ChevronDown className={`h-3.5 w-3.5 motion-safe:transition-transform ${estaAberta ? "rotate-180" : ""}`} style={{ color: "var(--text-muted)" }} aria-hidden="true" />
+              </span>
+            </button>
           );
         })}
       </div>
-    </>
+
+      {up && (
+        <div id={`up-${up.slug}`} className="entra mt-1 rounded-xl border border-[var(--border)] p-2" style={VIDRO_FOSCO}>
+          <p className="px-2 pt-1 text-xs font-bold" style={{ color: "var(--text-primary)" }}>{up.nome} · {up.materias.length} materia{up.materias.length !== 1 ? "s" : ""}</p>
+          <ul className="flex flex-wrap justify-center gap-y-1">
+            {[...up.materias].sort((x, y) => estado(x) - estado(y)).map((m) => {
+              const cor = corDa(m.cor);
+              return (
+                <li key={m.slug} className="w-1/4 sm:w-28">
+                  <Link href={m.path} data-som="cartao" title={ROTULO_ESTADO[estado(m)]} className="group/bolha flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center no-underline transition-colors hover:bg-[var(--bg-elevated)]">
+                    <span className="relative flex h-12 w-12 items-center justify-center" role="img" aria-label={`${m.nome}: ${m.completos} de ${m.total} temas completos, ${ROTULO_ESTADO[estado(m)].toLowerCase()}`}>
+                      <span className="absolute inset-0"><AnelProgresso completos={m.completos} total={m.total} cor={cor} tamanho={48} espessura={0.8} trilha={0.2} /></span>
+                      <EsferaDaMateria nome={m.nome} cor={cor} ativa={m.completos > 0} pequena />
+                    </span>
+                    <span className="line-clamp-2 text-[11px] font-semibold leading-tight" style={{ color: "var(--text-primary)" }}>{m.nome}</span>
+                    <span className="text-[10px] tabular-nums" style={{ color: estado(m) === 0 ? cor : "var(--text-secondary)" }}>{m.completos} de {m.total}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

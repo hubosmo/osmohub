@@ -212,7 +212,7 @@ src/components/student/
   NumeroQueSobe.tsx       → número que conta de 0 até o valor junto com o anel (anima o texto direto no DOM)
   SecaoDoPainel.tsx       → título + conteúdo de uma coluna do painel
   MiProgresoVista.tsx     → /mi-progreso (com o fundo do sistema, DashboardFundo): abas de curso (inclusive curso ainda sem temas, com EstadoVazio), card «Tu avance» estreito (título de capa, anel dos temas, barra dos cuestionarios e botão «Continuar» para o último tema) com os cuestionarios para repasar (abaixo de 70 %, com a nota contra a meta) ao lado, na mesma altura, e depois as UPs
-  UpsDoCurso.tsx          → client: UPs em três colunas; fechada mostra anel, temas e um ponto por matéria; aberta cresce na própria coluna (sem mexer nos vizinhos) com as esferas, 4 por linha (esfera pequena), (em curso primeiro, com rótulo de estado); resumo "N unidades · em curso · completas" e a UP do último tema nasce aberta
+  UpsDoCurso.tsx          → client: UPs em linhas de até 6 (no celular 3 à vista, a linha desliza), todas fechadas; tocar numa mostra as matérias logo abaixo da linha; a UP do último tema leva «Aquí vas»
   CursoDisciplinas.tsx    → grade de disciplinas de um curso
   CursosExplorer.tsx      → explorador de cursos
   DashboardCursos.tsx     → carrossel de cursos no dashboard
