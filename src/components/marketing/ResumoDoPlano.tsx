@@ -3,6 +3,7 @@ import Link from "next/link";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import type { PrecosDaPortada } from "@/lib/brand";
 import { cascata } from "@/lib/motion";
+import { MESES } from "@/lib/planes";
 import { ValorAnimado } from "./ValorAnimado";
 import { useFusao } from "./useFusao";
 import { MoleculaDoPlano } from "./MoleculaDoPlano";
@@ -12,9 +13,11 @@ const numero = new Intl.NumberFormat("es-AR");
 const FORMATOS: Record<Moeda, (n: number) => string> = { pesos: (n) => `$${numero.format(n)}`, reales: (n) => `R$ ${numero.format(n)}` };
 
 const COMO_PAGA: Record<Moeda, Record<Periodo, string>> = {
-  pesos: { mensual: "Débito automático mensual", anual: "Un solo pago, 12 meses de acceso" },
-  reales: { mensual: "Un Pix por mes", anual: "Un solo Pix, 12 meses de acceso" },
+  pesos: { mensual: "Débito automático mensual", semestral: "Un solo pago, 6 meses de acceso", anual: "Un solo pago, 12 meses de acceso" },
+  reales: { mensual: "Un Pix por mes", semestral: "Un solo Pix, 6 meses de acceso", anual: "Un solo Pix, 12 meses de acceso" },
 };
+
+const POR: Record<Periodo, string> = { mensual: " /mes", semestral: " /semestre", anual: " /año" };
 
 const BOTAO = "block w-full rounded-xl px-6 py-2 text-center text-sm font-bold uppercase tracking-wide text-white";
 
@@ -37,8 +40,8 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
   const plano = quantas < 2 ? precos.una : quantas === 2 ? precos.dos : (precos.todas ?? precos.dos);
   const valor = converter(plano[periodo]);
 
-  // Quanto se deixa de gastar: no anual, contra doze mensalidades; no mensal, o combo contra as matérias separadas
-  const poupa = periodo === "anual" ? converter(plano.mensual) * 12 - valor : converter(precos.una.mensual) * quantas - valor;
+  // Quanto se deixa de gastar: no semestral e no anual, contra as mensalidades do mesmo tempo; no mensal, o combo contra as matérias separadas
+  const poupa = periodo !== "mensual" ? converter(plano.mensual) * MESES[periodo] - valor : converter(precos.una.mensual) * quantas - valor;
   // No combo o selo é curto: o período já está no preço, logo acima
   const nota = poupa > 0 ? `Ahorrás ${formatar(poupa)}${quantas > 1 ? "" : " frente al mensual"}`
     : quantas === 1 ? `Sumá otra por +${formatar(converter(precos.dos.mensual) - converter(precos.una.mensual))} por mes` : "";
@@ -69,7 +72,7 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
               <span className="sr-only">{formatar(valor)}</span>
               {/* key: trocar de moeda não «rola» de pesos para reais */}
               <span aria-hidden="true" className="text-2xl font-bold tabular-nums"><ValorAnimado key={moeda} valor={valor} quantas={quantas} formatar={formatar} /></span>
-              <span className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>{periodo === "mensual" ? " /mes" : " /año"}</span>
+              <span className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>{POR[periodo]}</span>
             </p>
             {/* No combo a economia é a recompensa: surge depois da fusão, num selo cheio */}
             {quantas > 1 ? (

@@ -1,19 +1,20 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import type { PrecosDaPortada } from "@/lib/brand";
+import type { Plazo, PrecosDaPortada } from "@/lib/brand";
+import { descuento } from "@/lib/planes";
 import { tocarSom } from "@/lib/sons";
 import { ChaveDeOpcoes } from "./ChaveDeOpcoes";
 import { FileiraDeMaterias } from "./FileiraDeMaterias";
 import { MaoDeCartas, type CartaNaMao } from "./MaoDeCartas";
 import { ResumoDoPlano } from "./ResumoDoPlano";
 
-export type Periodo = "mensual" | "anual";
+export type Periodo = Plazo;
 export type Moeda = "pesos" | "reales";
 export type MateriaDoPlano = { nome: string; detalle: string; disponivel: boolean; capa_url: string | null; capa_url_light: string | null };
 
 // O carrinho do plano: o aluno começa sem nada, põe as matérias tocando nas capas (uma cópia voa até o carrinho),
-// escolhe mensal ou anual e a moeda, e o preço acompanha
+// escolhe mensal, semestral ou anual e a moeda, e o preço acompanha
 export function MontePlano({ precos, materias, cotacao, titulo }: { precos: PrecosDaPortada; materias: MateriaDoPlano[]; cotacao: number | null; titulo: ReactNode }) {
   const [periodo, setPeriodo] = useState<Periodo>("mensual");
   const [moeda, setMoeda] = useState<Moeda>("pesos");
@@ -38,15 +39,14 @@ export function MontePlano({ precos, materias, cotacao, titulo }: { precos: Prec
 
   const tirar = useCallback((nome: string) => setCartas((atuais) => atuais.filter((c) => c.materia.nome !== nome)), []);
 
-  const { mensual, anual } = precos.una;
-  const economia = Math.round((1 - anual / (mensual * 12)) * 100);
+  const selo = (plazo: Plazo) => `−${descuento(precos.una.mensual, precos.una[plazo], plazo)}%`;
 
   return (
     <div className="flex flex-col items-center gap-3">
       {titulo}
 
-      <div className="entra flex w-full gap-2 sm:w-auto [&>*]:min-w-0 [&>*]:flex-auto sm:[&>*]:flex-none">
-        <ChaveDeOpcoes rotulo="Forma de pago" valor={periodo} onMudar={setPeriodo} opcoes={[{ id: "mensual", nome: "Mensual" }, { id: "anual", nome: "Anual", selo: `−${economia}%` }]} />
+      <div className="entra flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row [&>*]:min-w-0">
+        <ChaveDeOpcoes rotulo="Forma de pago" valor={periodo} onMudar={setPeriodo} opcoes={[{ id: "mensual", nome: "Mensual" }, { id: "semestral", nome: "Semestral", selo: selo("semestral") }, { id: "anual", nome: "Anual", selo: selo("anual") }]} />
         {cotacao && <ChaveDeOpcoes rotulo="Moneda" valor={moeda} onMudar={setMoeda} opcoes={[{ id: "pesos", nome: "Pesos" }, { id: "reales", nome: "Reales (Pix)" }]} />}
       </div>
 

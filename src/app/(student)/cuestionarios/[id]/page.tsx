@@ -8,6 +8,8 @@ import { getResumoTentativas, type ResumoTentativas } from "@/lib/db/tentativas"
 import { TopicQuizSection } from "@/components/student/TopicQuizSection";
 import { CorDoCurso } from "@/components/student/CorDoCurso";
 import { cascata } from "@/lib/motion";
+import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
+import { ContenidoBloqueado } from "@/components/student/prueba/ContenidoBloqueado";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -19,6 +21,9 @@ export default async function CuestionarioPage({ params }: PageProps) {
 
   const cuestionario = await getCuestionario(id);
   if (!cuestionario) notFound();
+
+  const acesso = await estadoDeAcesso(cuestionario.temas.slice(0, 1).map((t) => t.path.split("/")[2]));
+  if (acesso.modo === "bloqueado") return <ContenidoBloqueado motivo={acesso.motivo} />;
 
   const user = await getSessionUser();
   const resumos: Record<string, ResumoTentativas> = user

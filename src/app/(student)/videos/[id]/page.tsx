@@ -11,6 +11,8 @@ import { TopicVideoSection } from "@/components/student/TopicVideoSection";
 import { CorDoCurso } from "@/components/student/CorDoCurso";
 import { FundoDeTela } from "@/components/student/FundoDeTela";
 import { cascata } from "@/lib/motion";
+import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
+import { ContenidoBloqueado } from "@/components/student/prueba/ContenidoBloqueado";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -29,6 +31,9 @@ export default async function VideoPage({ params }: PageProps) {
 
   const item = await getVideoDoTema(id);
   if (!item) notFound();
+
+  const acesso = await estadoDeAcesso([item.path.split("/")[2]]);
+  if (acesso.modo === "bloqueado") return <ContenidoBloqueado motivo={acesso.motivo} />;
 
   const user = await getSessionUser();
   const [progresso, videos, asistidos] = await Promise.all([

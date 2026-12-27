@@ -9,6 +9,7 @@ export const getConteudoPublico = cache(() =>
     where: { publicado: true },
     orderBy: { ordem: "asc" },
     select: {
+      slug: true,
       nome: true,
       cor_destaque: true,
       capa_url: true,

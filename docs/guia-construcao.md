@@ -428,6 +428,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Definir planos e meios de pagamento
 - [ ] Controle de acesso por disciplina, amostra grátis e acesso pelo admin (hoje todo cadastro vê tudo) — regras no [ADR 0049](decisions/0049-regras-de-acesso-ao-conteudo.md)
   - [x] Tabela de acessos e tela «Accesos» no admin
+- [x] Prova gratuita de 30 minutos e bloqueio no servidor (ADR 0050) — pronta e desligada; falta liberar os alunos atuais, aplicar a migration e ligar `PRUEBA_GRATIS`
   - [ ] Temas marcados como amostra grátis
   - [ ] Cadeados e bloqueio no servidor
 - [ ] Página de venda em `/`, depoimentos e textos legais (hoje `/` é um rascunho em português)

@@ -636,3 +636,19 @@ model Acceso {
   @@unique([email, curso_id, origem])
   @@map("accesos")
 }
+
+// Prova gratuita (ADR 0050). `chave` é o HMAC do e-mail: fica mesmo se a conta for apagada, para a prova não repetir
+model Prueba {
+  chave           String    @id
+  usuario_id      String?
+  aparelho        String?
+  red             String?
+  segundos_usados Int       @default(0)
+  ultimo_pulso    DateTime?
+  criado_em       DateTime  @default(now())
+
+  @@index([usuario_id])
+  @@index([aparelho])
+  @@index([red, criado_em])
+  @@map("pruebas")
+}

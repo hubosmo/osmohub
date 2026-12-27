@@ -3,6 +3,10 @@ import { getQuizParaSessao } from "@/lib/db/quizzes";
 import { getMateriasDosQuizzes } from "@/lib/db/materias";
 import { QuizPlayer } from "@/components/student/QuizPlayer";
 import { safeInternalPath } from "@/lib/safe-redirect";
+import { cursosDosQuizzes } from "@/lib/db/prueba";
+import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
+import { ContenidoBloqueado } from "@/components/student/prueba/ContenidoBloqueado";
+import { FOLGA_DO_CUESTIONARIO_SEG } from "@/lib/prueba";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -16,6 +20,9 @@ export default async function QuizSessionPage({ params, searchParams }: Props) {
   const quiz = await getQuizParaSessao(id);
 
   if (!quiz || quiz.questoes.length === 0) notFound();
+
+  const acesso = await estadoDeAcesso(await cursosDosQuizzes([id]), FOLGA_DO_CUESTIONARIO_SEG);
+  if (acesso.modo === "bloqueado") return <ContenidoBloqueado motivo={acesso.motivo} />;
 
   const materia = (await getMateriasDosQuizzes([id])).get(id)?.[0];
   const backUrl = safeInternalPath(back, "/cursos");

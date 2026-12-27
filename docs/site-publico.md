@@ -87,9 +87,11 @@ Decidido ([ADR 0029](decisions/0029-venda-da-oxigeno-planos-e-pagamento.md)): ve
 | | Mensal | Anual |
 |---|---|---|
 | Uma disciplina | $25.000 por mês | $199.000 uma vez |
-| As duas juntas | $40.000 por mês | $319.000 uma vez (proposto) |
+| As duas juntas | $40.000 por mês | $319.000 uma vez |
 | Cobrança | débito automático | pagamento único |
 | Acesso | enquanto estiver pago | 12 meses |
+
+**Semestral** (incluído e confirmado em 2026-12-27): $119.000 uma disciplina e $189.000 as duas, pagamento único, 6 meses de acesso (cerca de 21% menos que seis mensalidades).
 
 Crecimiento y Desarrollo tem 12 UPs e Nutrición, 8. O pacote mensal economiza $10.000 (20%) sobre as duas separadas; o anual do pacote mantém a mesma proporção do anual de uma disciplina.
 

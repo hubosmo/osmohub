@@ -5,6 +5,8 @@ import { createAuthClient } from "@/lib/supabase/server";
 import { conferirCaptcha } from "@/lib/auth/captcha";
 import { ehLimiteDeTentativas, MENSAGEM_MUITAS_TENTATIVAS } from "@/lib/auth/acesso-auth";
 import { sincronizarUsuario } from "@/lib/db/users";
+import { bloqueioLigado } from "@/lib/auth/acceso-contenido";
+import { esCorreoDesechable } from "@/lib/prueba";
 
 interface SignUpResult {
   error?: string;
@@ -16,6 +18,8 @@ export async function signUpAction(
   password: string,
   captcha = ""
 ): Promise<SignUpResult> {
+  if (bloqueioLigado() && esCorreoDesechable(email)) return { error: "Usa tu correo personal: no aceptamos correos temporales." };
+
   const verificacao = await conferirCaptcha(captcha);
   if (verificacao.error) return { error: verificacao.error };
 

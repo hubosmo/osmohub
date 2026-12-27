@@ -25,6 +25,8 @@ import { TopicPrevNext } from "@/components/student/TopicPrevNext";
 import { RevelarAoRolar } from "@/components/student/RevelarAoRolar";
 import { cascata } from "@/lib/motion";
 import { iniciarRelogio, medir } from "@/lib/perf-log";
+import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
+import { ContenidoBloqueado } from "@/components/student/prueba/ContenidoBloqueado";
 
 interface PageProps {
   params: Promise<{ curso: string; disciplina: string; area: string; topico: string }>;
@@ -38,6 +40,10 @@ export default async function TopicoPage({ params }: PageProps) {
   const userPromise = getSessionUser();
   const topico = await medir("tema: getTopicoPorSlug", () => getTopicoPorSlug(cursoSlug, disciplinaSlug, areaSlug, topicoSlug).catch(() => null));
   if (!topico) notFound();
+
+  // Antes de buscar o resto: sem acesso, o conteúdo nem sai do servidor
+  const acesso = await estadoDeAcesso([cursoSlug]);
+  if (acesso.modo === "bloqueado") return <ContenidoBloqueado motivo={acesso.motivo} />;
 
   const { area } = topico;
   const { disciplina } = area;
@@ -146,7 +152,7 @@ export default async function TopicoPage({ params }: PageProps) {
           style={{ borderColor: "var(--border)" }}
         >
           <SomDeConclusao key={topico.id} status={statusTopico} />
-          <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} acaoPdf={user ? <BotaoPdfTema topicoId={topico.id} /> : null} />
+          <TopicHeader titulo={topico.titulo} objetivo={topico.objetivo} descricaoCurta={topico.descricao_curta} status={statusTopico} partes={partesDoTopico(partesProgresso)} acaoGuardar={<SalvarTopicoSlot usuarioId={user?.id ?? null} topicoId={topico.id} />} acaoPdf={user && acesso.modo === "libre" ? <BotaoPdfTema topicoId={topico.id} /> : null} />
           <div className="entra" style={cascata(3)}>
             <TopicSections sections={sections} topico={topico} backUrl={topicoPath} resumoQuizzes={resumoQuizzes} artigoLido={progresso.artigoLido} videoAssistido={progresso.videoAssistido} videoPosicao={progresso.videoPosicaoSeg} modelos3d={modelos3d} />
           </div>

@@ -16,6 +16,7 @@ export const PRIVACIDAD: DocumentoLegal = {
         "Datos técnicos: dirección IP, tipo de navegador y dispositivo, fecha y hora de acceso y registros de errores.",
         "Si contratas un plan: datos de la compra (plan, importe, fecha y estado del pago). Los datos de la tarjeta los trata el proveedor de pago, no nosotros.",
         "Lo que nos escribas cuando nos contactas.",
+        ...(process.env.PRUEBA_GRATIS === "1" ? ["Si usas la prueba gratuita: el tiempo de uso, un identificador guardado en tu dispositivo y una huella cifrada de tu correo y de tu dirección de red. La huella se conserva aunque elimines la cuenta, solo para que la prueba no se repita."] : []),
       ],
       fecho: "No pedimos datos sensibles, como los de salud, religión u opiniones políticas.",
     },

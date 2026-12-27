@@ -16,6 +16,9 @@ const envSchema = z.object({
   // Resend: e-mail de acesso liberado (ADR 0049). Chave só de envio; sem ela sai o e-mail de senha do Supabase
   RESEND_API_KEY: z.string().min(1).optional(),
 
+  // Prova gratuita e bloqueio de conteúdo (ADR 0050). Sem "1", ninguém é bloqueado
+  PRUEBA_GRATIS: z.enum(["1"]).optional(),
+
   // Database
   DATABASE_URL: z.string().min(1),
   DIRECT_URL: z.string().min(1).optional(),

@@ -2,6 +2,10 @@ import { redirect } from "next/navigation";
 import { listarCuestionarios, getPreguntasDePractica } from "@/lib/db/cuestionarios";
 import { getMateriasDosQuizzes } from "@/lib/db/materias";
 import { filtrarPorTema } from "@/lib/practica";
+import { cursosDosQuizzes } from "@/lib/db/prueba";
+import { estadoDeAcesso } from "@/lib/auth/acceso-contenido";
+import { ContenidoBloqueado } from "@/components/student/prueba/ContenidoBloqueado";
+import { FOLGA_DO_CUESTIONARIO_SEG } from "@/lib/prueba";
 import { QuizPlayer } from "@/components/student/QuizPlayer";
 
 interface Props {
@@ -15,6 +19,9 @@ export default async function PracticaSessionPage({ searchParams }: Props) {
 
   const elegidos = filtrarPorTema(await listarCuestionarios(), { curso, up, materias });
   const ids = elegidos.map((c) => c.id);
+  const acesso = await estadoDeAcesso(await cursosDosQuizzes(ids), FOLGA_DO_CUESTIONARIO_SEG);
+  if (acesso.modo === "bloqueado") return <ContenidoBloqueado motivo={acesso.motivo} />;
+
   const [preguntas, porQuiz] = await Promise.all([getPreguntasDePractica(ids), getMateriasDosQuizzes(ids)]);
   if (preguntas.length === 0) redirect("/cuestionarios");
 

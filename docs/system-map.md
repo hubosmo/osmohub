@@ -605,3 +605,9 @@ components/student/conquistas/     → Celebrador (no StudentLayout), AvisoDeCon
 ```
 
 Nível e galeria (fase 2): `lib/niveis-aluno.ts` (limiares e cálculo), `conquistas/NivelNaSaudacao` (boas-vindas do `/dashboard`), `conquistas/NivelDoAluno` e `GaleriaDeConquistas` (`/mi-progreso`).
+
+## Prova gratuita (Oxígeno, ADR 0050)
+
+Desligada sem `PRUEBA_GRATIS=1`. `lib/auth/acceso-contenido.ts` (`estadoDeAcesso`) decide o que o aluno vê e é chamado pelas páginas de tema, vídeo, cuestionario, sessões de cuestionario e pela action do PDF. `components/student/prueba/`: `PruebaGratis` (contador e popup, no layout do aluno; pulso em `lib/actions/prueba.ts`) e `ContenidoBloqueado`. Regras em `lib/prueba.ts`, consultas em `lib/db/prueba.ts`.
+
+**`/planes`** (Oxígeno): o aluno escolhe matérias e prazo (`components/student/planes/SelectorDePlanes.tsx`, preços de `MARCA.portada.precos`, regras em `lib/planes.ts`) e o pedido abre no WhatsApp. É para onde leva o «Inscribirme» da prova.

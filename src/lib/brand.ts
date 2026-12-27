@@ -16,13 +16,16 @@ interface NomeDoNivel {
   feminino: boolean;
 }
 
+export type Plazo = "mensual" | "semestral" | "anual";
+export type PreciosPorPlazo = Record<Plazo, number>;
+
 // Preços da página inicial, em pesos argentinos (docs/decisions/0029): uma matéria, duas, ou todas (três ou mais;
 // null enquanto não houver preço decidido)
 export interface PrecosDaPortada {
   titulo: string;
-  una: { mensual: number; anual: number };
-  dos: { mensual: number; anual: number };
-  todas: { mensual: number; anual: number } | null;
+  una: PreciosPorPlazo;
+  dos: PreciosPorPlazo;
+  todas: PreciosPorPlazo | null;
   incluye: string;
 }
 
@@ -264,8 +267,8 @@ const MARCAS: Record<MarcaId, Marca> = {
       aviso: "Curso independiente de preparación. No es un sitio oficial de la Universidad Nacional de Rosario.",
       precos: {
         titulo: "elegí tu plan",
-        una: { mensual: 25000, anual: 199000 },
-        dos: { mensual: 40000, anual: 319000 },
+        una: { mensual: 25000, semestral: 119000, anual: 199000 },
+        dos: { mensual: 40000, semestral: 189000, anual: 319000 },
         todas: null,
         incluye: "Incluye videos, artículos, atlas y cuestionarios.",
       },

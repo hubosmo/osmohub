@@ -496,3 +496,7 @@ Datas do calendário de «Mi plan» ([ADR 0047](decisions/0047-calendario-e-plan
 | dias_semana | Int[] | 0 = domingo |
 | enfasis | String[] | nomes das áreas a priorizar (migration `20261226150000_calendario_enfasis`) |
 | criado_em, atualizado_em | DateTime | |
+
+## pruebas (ADR 0050)
+
+Prova gratuita: `chave` (HMAC do e-mail canônico, PK), `usuario_id`, `aparelho` (cookie), `red` (HMAC do IP), `segundos_usados`, `ultimo_pulso`, `criado_em`. RLS ligada, sem acesso de `anon`/`authenticated`. Sem relação com `users`: fica quando a conta é apagada.
