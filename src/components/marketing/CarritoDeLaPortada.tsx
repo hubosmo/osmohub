@@ -14,14 +14,16 @@ interface Props {
   mercadoPago: boolean;
 }
 
-// O carrinho da página inicial: leva ao Planes com o plano montado; quem não entrou passa antes pelo login ou cadastro
+// O carrinho da página inicial: leva ao cadastro e, dele (ou do login), ao Planes com o plano montado
 export function CarritoDeLaPortada({ precos, materias, cotacao, titulo, mercadoPago }: Props) {
   // Sempre leva o plano ao Planes (passando pelo login ou cadastro): lá o aluno paga, ou pede pelo WhatsApp o que
   // ainda não se paga no site (reais). «Pagar» só quando é pelo Mercado Pago
   const compra: Compra = ({ materias: nomes, periodo, moeda }) => {
     const slugs = nomes.flatMap((n) => materias.find((m) => m.nome === n)?.slug ?? []);
     if (slugs.length === 0) return null;
-    const ir = enlaceAlPago(slugs, periodo, moeda);
+    // Direto ao cadastro: na página inicial só está quem não entrou (com sessão, vai ao painel). Quem já tem conta
+    // usa o «Iniciar sesión» de lá, que leva o mesmo destino
+    const ir = `/cadastro?redirectTo=${encodeURIComponent(enlaceAlPago(slugs, periodo, moeda))}`;
     return mercadoPago && moeda === "pesos" ? { ir, meio: "Mercado Pago" } : { ir };
   };
 
