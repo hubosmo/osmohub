@@ -220,7 +220,7 @@ src/components/student/
   DashboardCursos.tsx     → carrossel de cursos no dashboard
   DashboardNavegar.tsx    → cards de navegação rápida
   DashboardWelcome.tsx    → boas-vindas com ícone por hora do dia
-  DisciplinaAreas.tsx     → página /[disciplina]: seletor de áreas + tópicos
+  DisciplinaAreas.tsx     → página /[disciplina]: seletor de áreas + tópicos (a área escolhida fica em `sessionStorage`, para voltar nela)
   LastTopicTracker.tsx    → rastreia último tópico acessado (banco)
   MobileIndiceBar.tsx     → índice colapsável de seções (mobile only)
   EstudiarBtn.tsx         → rótulo-botão (Estudiar, Continuar ou Repasar) com hover na cor de acento da disciplina

@@ -17,6 +17,7 @@ import {
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { FundoDeTela } from "./FundoDeTela";
 import { useImagePreload } from "@/hooks/useImagePreload";
+import { useSessionStorageValue } from "@/hooks/useStoredValue";
 import type { DadosFundo } from "@/lib/fundos";
 import { cascata } from "@/lib/motion";
 import { EstadoVazio, CLASSE_ACAO_VAZIO } from "@/components/student/EstadoVazio";
@@ -53,7 +54,8 @@ export function DisciplinaAreas({
   statusTopicos,
   destaque,
 }: Props) {
-  const [selectedAreaId, setSelectedAreaId] = useState<string>(areas[0]?.id ?? "");
+  // A área escolhida fica lembrada na aba: ao voltar de um tema, a página abre nela e não na primeira
+  const [areaGuardada, setSelectedAreaId] = useSessionStorageValue(`area:${cursoSlug}/${disciplinaSlug}`);
   const [search, setSearch] = useState("");
   const [isLight, setIsLight] = useState(false);
   const isMobile = useIsMobile();
@@ -66,7 +68,8 @@ export function DisciplinaAreas({
     return () => observer.disconnect();
   }, []);
 
-  const selectedArea = areas.find((a) => a.id === selectedAreaId) ?? areas[0];
+  const selectedArea = areas.find((a) => a.id === areaGuardada) ?? areas[0];
+  const selectedAreaId = selectedArea?.id;
   const capaDisplay = selectedArea
     ? (isLight && selectedArea.capa_url_light) ? selectedArea.capa_url_light : selectedArea.capa_url
     : null;
