@@ -147,6 +147,10 @@ export interface Marca {
     situacaoProblema: boolean;
     // Nome da disciplina escrito como nas capas da marca (components/student/TituloCapa)
     tituloCapa: boolean;
+    // Conteúdo liberado por disciplina, com a tela «Accesos» no admin (ADR 0049)
+    controleDeAcesso: boolean;
+    // Remetente dos e-mails que o app envia pelo Resend (ADR 0049). Nulo: a marca não envia
+    remetenteEmail: string | null;
     // Capa das pastas de «Mi plan» (escuro e claro). Nulo: a capa é desenhada em código (CapaPastaGerada), sem imagem
     capaMiPlan: { escuro: string; claro: string } | null;
   };
@@ -204,6 +208,8 @@ const MARCAS: Record<MarcaId, Marca> = {
       corPorCurso: false,
       situacaoProblema: false,
       tituloCapa: false,
+      controleDeAcesso: false,
+      remetenteEmail: null,
       capaMiPlan: { escuro: "/capa-mi-plan-escuro.webp", claro: "/capa-mi-plan-claro.webp" },
     },
   },
@@ -357,7 +363,7 @@ const MARCAS: Record<MarcaId, Marca> = {
         aviso: "Curso independiente. No es un sitio oficial de la UNR.",
       },
     },
-    recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true, capaMiPlan: null },
+    recursos: { corPorCurso: true, situacaoProblema: true, tituloCapa: true, controleDeAcesso: true, remetenteEmail: "Oxígeno <no-reply@oxigenocurso.com>", capaMiPlan: null },
   },
 };
 

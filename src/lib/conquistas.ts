@@ -51,6 +51,20 @@ const CATALOGO: Regra[] = [
   regra("temas-200", "200 temas completos", "Doscientos temas completos. ¡Leyenda!", "racha", "hito", 200, (m) => m.temas, true),
 ];
 
+// A entrada no primeiro nível: comemorada na primeira vez que o aluno novo sai do painel. Não entra na galeria.
+export const CHAVE_BIENVENIDA = "bienvenida";
+
+function conquistaDeBienvenida(): Conquista {
+  return {
+    chave: CHAVE_BIENVENIDA,
+    titulo: `¡Ahora eres ${MARCA.nomesDeNivel[0]}!`,
+    descricao: "Aquí empieza tu camino. Completa temas para subir de nivel.",
+    icone: "nivel",
+    nivel: VISUAL_DO_NIVEL[0],
+    marco: true,
+  };
+}
+
 const PREFIXO_UP = "up:";
 const PREFIXO_NIVEL = "nivel:";
 const PREFIXO_CURSO = "curso:";
@@ -85,7 +99,7 @@ function conquistaDeCurso(slug: string, nome: string | null): Conquista {
   };
 }
 
-// Subida de nível num curso. O primeiro nível é o de entrada e não se comemora.
+// Subida de nível num curso. O primeiro nível é o de entrada (`CHAVE_BIENVENIDA`).
 function conquistaDeNivel(slug: string, indice: number, curso: string | null): Conquista {
   return {
     chave: `${PREFIXO_NIVEL}${slug}:${indice}`,
@@ -118,6 +132,7 @@ export function chavesAlcancadas(m: MedidasDoAluno): string[] {
 
 // Textos de uma chave gravada. null = conquista que saiu do catálogo
 export function conquistaPorChave(chave: string, m: Pick<MedidasDoAluno, "ups" | "cursos">): Conquista | null {
+  if (chave === CHAVE_BIENVENIDA) return conquistaDeBienvenida();
   if (chave.startsWith(PREFIXO_UP)) {
     const id = chave.slice(PREFIXO_UP.length);
     return conquistaDeUp(id, m.ups.find((u) => u.chave === id)?.nome ?? null);

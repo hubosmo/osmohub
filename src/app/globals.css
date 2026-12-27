@@ -1006,6 +1006,34 @@ html[data-splash="visto"] .osmo-splash {
   .btn-capa:active:not(:disabled) { translate: 0 1px; scale: 0.98; }
 }
 
+/* Botão «de jogo», só na tela de vitória das conquistas: relevo com base sólida que afunda no clique */
+.btn-capa.btn-jogo {
+  --base-botao: color-mix(in srgb, var(--accent) 52%, black);
+  --relevo-botao: inset 0 2px 0 color-mix(in srgb, white 45%, transparent), inset 0 -3px 0 color-mix(in srgb, black 20%, transparent);
+  position: relative;
+  border: 2px solid var(--base-botao);
+  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 78%, white), var(--accent) 52%, color-mix(in srgb, var(--accent) 86%, black));
+  box-shadow: var(--relevo-botao), 0 6px 0 var(--base-botao), 0 11px 14px color-mix(in srgb, black 45%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 0 color-mix(in srgb, black 35%, transparent);
+}
+/* Reflexo na metade de cima, como um botão de plástico */
+.btn-capa.btn-jogo::before {
+  content: ""; position: absolute; inset: 3px 12px auto; height: 38%; border-radius: 9999px; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, white 30%, transparent), transparent);
+}
+@media (hover: hover) {
+  .btn-capa.btn-jogo:hover:not(:disabled) {
+    box-shadow: var(--relevo-botao), 0 7px 0 var(--base-botao), 0 13px 18px color-mix(in srgb, black 45%, transparent);
+  }
+}
+.btn-capa.btn-jogo:active:not(:disabled) {
+  translate: 0 5px;
+  scale: 1;
+  box-shadow: var(--relevo-botao), 0 1px 0 var(--base-botao), 0 3px 6px color-mix(in srgb, black 40%, transparent);
+}
+
 /* Easter egg do núcleo do átomo: ele inspira e solta bolhas antes de abrir o popup */
 @keyframes nucleo-inspira { 45% { scale: 0.8; } 75% { scale: 1.14; } }
 @keyframes nucleo-bolha {

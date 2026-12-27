@@ -35,3 +35,9 @@ Para a galeria não se esgotar antes dos níveis altos: 100 e 200 temas, 50 cues
 ## Pendente
 
 Sequência de dias de estudo (fase 3, exige registrar os dias).
+
+## Entrada no primeiro nível (2026-12-27)
+
+O aluno novo não começa com o emblema. Na primeira vez que sai do painel, o popup «¡Ahora eres Explorador!» (chave `bienvenida`, só para quem não tem nenhuma conquista) o apresenta às conquistas, e só então o emblema aparece nas boas-vindas.
+
+**Botão de jogo (2026-12-27):** só na tela de vitória (`PopupDeConquista`), o botão principal usa `.btn-jogo` (relevo que afunda no clique, cores de `--accent`). É uma exceção de propósito: não usar no resto da plataforma.

@@ -42,3 +42,63 @@ async function getProgressoContinuar(userId: string, topicoId: string, path: str
     siguiente: proximo ? { titulo: proximo.titulo, path: `${base}/${proximo.area.slug}/${proximo.slug}` } : null,
   };
 }
+
+// Para quem ainda não abriu nenhum tema: o primeiro publicado, na ordem em que a plataforma é percorrida,
+// no mesmo formato do card de continuar
+export async function getPrimerTema() {
+  const publicado = { publicado: true, area: { publicado: true, disciplina: { publicado: true, curso: { publicado: true } } } };
+  const t = await prisma.topico.findFirst({
+    where: publicado,
+    orderBy: [
+      { area: { disciplina: { curso: { ordem: "asc" } } } },
+      { area: { disciplina: { ordem: "asc" } } },
+      { area: { ordem: "asc" } },
+      { ordem: "asc" },
+    ],
+    select: {
+      id: true,
+      slug: true,
+      titulo: true,
+      descricao_curta: true,
+      video_ativo: true,
+      artigo_ativo: true,
+      video: { select: { id: true } },
+      artigo: { select: { id: true } },
+      quizzes: { where: { quiz: { publicado: true } }, select: { quiz_id: true }, take: 1 },
+      area: {
+        select: {
+          slug: true,
+          nome: true,
+          capa_url: true,
+          capa_url_light: true,
+          disciplina: { select: { id: true, slug: true, nome: true, curso: { select: { slug: true, nome: true } } } },
+        },
+      },
+    },
+  });
+  if (!t) return null;
+
+  const { area } = t;
+  const { disciplina } = area;
+  const total = await prisma.topico.count({ where: { publicado: true, area: { publicado: true, disciplina_id: disciplina.id } } });
+  const inicio = [
+    t.video_ativo && t.video ? "video" : null,
+    t.artigo_ativo && t.artigo ? "artículo" : null,
+    t.quizzes.length > 0 ? "cuestionario" : null,
+  ].filter((x) => x !== null);
+
+  return {
+    topicoId: t.id,
+    path: `/cursos/${disciplina.curso.slug}/${disciplina.slug}/${area.slug}/${t.slug}`,
+    titulo: t.titulo,
+    descricao: t.descricao_curta ?? null,
+    areaNome: area.nome,
+    disciplinaNome: disciplina.nome,
+    cursoNome: disciplina.curso.nome,
+    thumbnail: area.capa_url,
+    thumbnailLight: area.capa_url_light,
+    totalTopicos: total,
+    inicio,
+    progresso: { status: null, falta: [], completos: 0, total, siguiente: null },
+  };
+}

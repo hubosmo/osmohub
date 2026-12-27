@@ -123,11 +123,11 @@ export function PopupDeConquista({ conquistas, onFechar }: { conquistas: Conquis
           </ul>
 
           <motion.div
-            className="mx-auto mt-4 w-4/5 rounded-full sm:mt-5"
+            className="mx-auto mb-1.5 mt-4 w-4/5 rounded-full sm:mt-5"
             animate={reduzido ? undefined : { boxShadow: ["0 0 8px color-mix(in srgb, var(--accent) 30%, transparent)", "0 0 28px color-mix(in srgb, var(--accent) 85%, transparent)", "0 0 8px color-mix(in srgb, var(--accent) 30%, transparent)"] }}
             transition={{ duration: 1.8, repeat: Infinity }}
           >
-            <LoadingButton onClick={avancar} className="btn-capa flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-base font-bold">
+            <LoadingButton onClick={avancar} className="btn-jogo flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-base font-extrabold">
               <Trophy className="h-5 w-5" aria-hidden="true" /> {restantes > 0 ? `Ver ${restantes} más` : "¡Genial!"}
             </LoadingButton>
           </motion.div>

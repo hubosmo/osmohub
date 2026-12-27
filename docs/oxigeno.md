@@ -60,7 +60,7 @@ Os arquivos `.env*` ficam fora do Git. As chaves da Oxígeno foram coladas num c
 - Modelos em `supabase/emails/<marca>/`, gerados por `python supabase/emails/gerar.py`. Para mudar texto ou cores, editar o gerador e gerar de novo; depois colar cada arquivo em Supabase → Authentication → Emails → Templates (tabela de arquivo e assunto no `README.md` da pasta).
 - Os links usam `/auth/confirm` (ADR 0039): a **Site URL** do Supabase precisa ser `https://www.oxigenocurso.com`, sem `/` no final.
 - O logo do e-mail é `public/oxigeno/logo-email.png`, publicado no bucket `capas` em `marca/logo-email.png`. Para trocar, subir por cima no mesmo caminho (os modelos não mudam).
-- SMTP da Oxígeno: `smtp.resend.com`, porta 465, usuário `resend`, senha = chave "Sending access" do Resend (colada só no Supabase).
+- SMTP da Oxígeno: `smtp.resend.com`, porta 465, usuário `resend`, senha = chave "Sending access" do Resend (colada só no Supabase). No Resend, o espaço é o **oxigenocurso**.
 
 ## Identidade da Oxígeno
 

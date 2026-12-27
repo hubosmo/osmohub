@@ -62,6 +62,7 @@ model Curso {
   atualizado_em  DateTime @updatedAt
 
   disciplinas Disciplina[]
+  accesos      Acceso[]
 
   @@map("cursos")
 }
@@ -615,4 +616,23 @@ model ConquistaAlumno {
 
   @@id([usuario_id, chave])
   @@map("conquistas_alumno")
+}
+
+// Acesso de um aluno a uma disciplina (ADR 0049). Ligado ao e-mail (em minúsculas), para existir antes da conta.
+// `origem`: "manual" (liberado pelo admin); os provedores de pagamento terão a sua.
+model Acceso {
+  id            String   @id @default(uuid())
+  email         String
+  // Nome que o admin informa ao liberar; o do perfil é o que o aluno escolhe
+  nome          String?
+  curso_id      String
+  vence_em      DateTime
+  origem        String   @default("manual")
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  curso Curso @relation(fields: [curso_id], references: [id], onDelete: Cascade)
+
+  @@unique([email, curso_id, origem])
+  @@map("accesos")
 }

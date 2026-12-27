@@ -1,6 +1,7 @@
 # Gera os modelos de e-mail de autenticação (Supabase → Authentication → Emails → Templates).
 # Uso: python supabase/emails/gerar.py  → escreve supabase/emails/<marca>/*.html
 # Uma base só (layout em tabelas e estilos embutidos: é o que Gmail e Outlook entendem); cada e-mail muda o texto.
+import json
 import os
 
 MARCAS = {
@@ -86,7 +87,7 @@ BASE = """<!DOCTYPE html>
                   <a href="{link}" target="_blank" style="display:block;padding:14px 24px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:10px;">{botao} &rarr;</a>
                 </td>
               </tr>
-            </table>
+            </table>{extra}
             <p style="margin:28px 0 6px;font-size:12px;line-height:1.5;color:{apagado};">Si el botón no funciona, copia y pega este enlace en tu navegador:</p>
             <p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{link}" style="color:{destaque};text-decoration:underline;">{link}</a></p>
             <p style="margin:0;padding-top:20px;border-top:1px solid {borda};font-size:12px;line-height:1.5;color:{apagado};">{nota}</p>
@@ -105,7 +106,36 @@ BASE = """<!DOCTYPE html>
 </html>
 """
 
+# Segundo botão dos dois convites: quem tem o e-mail no Google entra sem criar senha. O app abre o Google sozinho
+# em /login?con=google (um e-mail não consegue iniciar o login por conta própria).
+GOOGLE = """
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:12px;">
+              <tr>
+                <td align="center" style="border-radius:10px;border:1px solid {borda};">
+                  <a href="{google}" target="_blank" style="display:block;padding:13px 24px;font-size:15px;font-weight:700;color:{cor_texto};text-decoration:none;border-radius:10px;">Entrar con Google &rarr;</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:10px 0 0;font-size:12px;line-height:1.5;text-align:center;color:{apagado};">Sin crear contraseña: elige la cuenta de Google con este mismo correo.</p>"""
+
+# Enviado pelo próprio app (Resend), não pelo Supabase: acesso liberado a quem já tem conta (ADR 0049). Sai com a
+# mesma base, num JSON que o código preenche (__TEXTO__ e __ENLACE__).
+ACESSO_LIBERADO = dict(
+    assunto="Te invitaron a {nome}",
+    titulo="¡Tu acceso está listo!",
+    botao="Entrar a {nome}",
+    nota="El enlace vence en una hora; si venció, usa «¿Olvidaste tu contraseña?». Si no esperabas este correo, puedes ignorarlo.",
+)
+
 aqui = os.path.dirname(os.path.abspath(__file__))
+for marca, m in MARCAS.items():
+    campos = {k: v.format(nome=m["nome"]) for k, v in ACESSO_LIBERADO.items()}
+    extra = GOOGLE.format(google="__GOOGLE__", **m)
+    html = BASE.format(link="__ENLACE__", texto="__TEXTO__", extra=extra, **m, **campos)
+    destino = os.path.join(aqui, "..", "..", "src", "lib", "email", f"acceso-liberado.{marca}.json")
+    with open(destino, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"assunto": campos["assunto"], "html": html}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 for marca, m in MARCAS.items():
     pasta = os.path.join(aqui, marca); os.makedirs(pasta, exist_ok=True)
     linhas = [f"# E-mails de autenticação — {m['nome']}", "",
@@ -117,7 +147,8 @@ for marca, m in MARCAS.items():
     for nome_arq, e in EMAILS.items():
         campos = {k: v.format(nome=m["nome"]) for k, v in e.items() if k != "tipo"}
         link = LINK.replace("{{{{", "{{").replace("}}}}", "}}") + e["tipo"]
-        html = BASE.format(link=link, **m, **{k: v for k, v in campos.items() if k != "nome"})
+        extra = GOOGLE.format(google="{{ .SiteURL }}/login?con=google", **m) if nome_arq == "convite" else ""
+        html = BASE.format(link=link, extra=extra, **m, **{k: v for k, v in campos.items() if k != "nome"})
         open(os.path.join(pasta, f"{nome_arq}.html"), "w", encoding="utf-8", newline="\n").write(html)
         linhas.append(f"| {abas[nome_arq]} | `{nome_arq}.html` | {campos['assunto']} |")
     open(os.path.join(pasta, "README.md"), "w", encoding="utf-8", newline="\n").write("\n".join(linhas) + "\n")

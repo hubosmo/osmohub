@@ -93,7 +93,7 @@
 [Dashboard]
   ├── DashboardWelcome  (nome + hora)
   ├── DashboardCursos   (carrossel de cursos)
-  ├── ContinuarUnidad  (último tópico do banco com o progresso; localStorage como reserva)
+  ├── ContinuarUnidad  (último tópico do banco com o progresso; localStorage como reserva; quem não abriu nenhum recebe o primeiro publicado, como «Empieza por aquí»)
   └── DashboardNavegar (links rápidos)
     ↓ clica em um curso
 [/cursos/[curso]]  →  CursoDisciplinas (grade de disciplinas)
@@ -207,7 +207,7 @@ src/components/student/
   AtlasCarousel.tsx       → galeria de imagens com slide animation
   AtlasImageViewer.tsx    → imagem standalone com legenda colapsável
   CollapsibleCaption.tsx  → legenda expansível (usada pelo AtlasImageViewer)
-  ContinuarUnidad.tsx     → card do painel com o último tema: caminho, status, o que falta ou próximo tema e progresso da UP (dados em lib/db/continuar.ts)
+  ContinuarUnidad.tsx     → card do painel com o último tema: caminho, status, o que falta ou próximo tema e progresso da UP (dados em lib/db/continuar.ts; `getPrimerTema` para o aluno novo, com selo «Tu primer tema» e «Comenzar»)
   BarraDeProgresso.tsx    → barra fina de temas completos (faixa do painel e /mi-progreso)
   ProgresoDoPainel.tsx    → busca o progresso do curso do último tema dentro de <Suspense> e mostra o card (ProgresoResumen) ao lado do ContinuarUnidad
   ProgresoResumen.tsx     → card «Tu progreso» ao lado do ContinuarUnidad (2/3 + 1/3 no computador): nome do curso em título de capa, anel com o % (número que sobe), próxima meta (`proximaMeta`, de 10 em 10 temas) e chip com o cuestionario de menor nota para repasar; leva a /mi-progreso
@@ -541,6 +541,11 @@ opcoes               → opções de uma questão (texto, imagem_url, correta)
 - Admin: `/admin/novedades` (formulário: tipo, etiqueta, título, resumo, tema; lista com excluir). Ao escolher o tema, `admin/CamposTemaNovedad` põe o título e a descrição curta dele nos campos, sem trocar texto digitado. Actions em `lib/actions/content-novedades.ts` (admin); `lib/actions/novedades.ts` → `marcarNovedadesVistasAction` (aluno).
 - Regras puras (tipos, rótulos, âncora da seção, formato de data) em `lib/novedades.ts`; consultas em `lib/db/novedades.ts`.
 - Tabelas: `novedades`, `novedades_vistas` (última abertura do sino por aluno).
+
+### Accesos (ADR 0049, só Oxígeno: `recursos.controleDeAcesso`)
+
+- Admin: `/admin/accesos` (dar acesso por e-mail, disciplinas e vencimento; buscar, reenviar convite, mudar vencimento e quitar). Componentes em `components/admin/accesos/`; actions em `lib/actions/content-accesos.ts`; consultas em `lib/db/accesos.ts`; datas em `lib/accesos.ts`; convite em `lib/auth/convidar.ts` (modelo «Invite user» do Supabase). Quem já tem conta e não tinha acesso recebe `lib/email/acceso-liberado.ts` (Resend, variável `RESEND_API_KEY`; HTML gerado por `supabase/emails/gerar.py`).
+- Ainda não há bloqueio de conteúdo: a tabela `accesos` só registra.
 
 ## Marcas: Osmo e Oxígeno (ADR 0019)
 

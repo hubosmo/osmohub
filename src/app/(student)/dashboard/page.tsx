@@ -1,6 +1,6 @@
 import { Suspense, type CSSProperties } from "react";
 import { getDashboardCursos } from "@/lib/db/cursos";
-import { getContinuarEstudio } from "@/lib/db/continuar";
+import { getContinuarEstudio, getPrimerTema } from "@/lib/db/continuar";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardWelcome } from "@/components/student/DashboardWelcome";
 import { NivelNaSaudacao } from "@/components/student/conquistas/NivelNaSaudacao";
@@ -23,6 +23,9 @@ export default async function DashboardPage() {
     getDashboardCursos().catch(() => []),
     user?.id ? getContinuarEstudio(user.id).catch(() => null) : null,
   ]);
+
+  // Quem ainda não abriu nenhum tema é levado ao primeiro
+  const primerTema = user?.id && !ultimoTopico ? await getPrimerTema().catch(() => null) : null;
 
   // Curso do último tema visto (/cursos/{curso}/...): a faixa de progresso abaixo do card de continuar é desse curso
   const cursoDoUltimo = ultimoTopico?.path.split("/")[2];
@@ -69,8 +72,8 @@ export default async function DashboardPage() {
 
         {/* Continuar última unidad, con el progreso del curso al lado (en pantalla grande) */}
         <div className={`entra order-2 flex min-w-0 flex-col [&>*]:flex-1 lg:order-3 ${user?.id && cursoDoUltimo ? "" : "lg:col-span-2"}`} style={{ "--ordem": 2 } as CSSProperties}>
-          <SecaoDoPainel titulo="Continúa donde lo dejaste">
-            <ContinuarUnidad serverData={ultimoTopico} />
+          <SecaoDoPainel titulo={primerTema ? "Empieza por aquí" : "Continúa donde lo dejaste"}>
+            <ContinuarUnidad serverData={ultimoTopico ?? primerTema} />
           </SecaoDoPainel>
         </div>
         {user?.id && cursoDoUltimo && (

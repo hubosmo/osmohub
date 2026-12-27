@@ -91,3 +91,4 @@ O que passa a valer no código. Riscos e pendências.
 | [0046](0046-mi-cuenta-foto-senha-e-dados.md) | «Mi cuenta»: foto própria, senha atual obrigatória e download dos dados | Aceita |
 | [0047](0047-calendario-e-plano-de-estudo.md) | Calendário em «Mi plan» e plano de estudo calculado | Aceita |
 | [0048](0048-conquistas-do-aluno.md) | Conquistas do aluno: catálogo no código, gravadas e comemoradas sem interromper | Aceita |
+| [0049](0049-regras-de-acesso-ao-conteudo.md) | Regras de acesso ao conteúdo (Oxígeno): amostra, cadeado e liberação por e-mail | Aceita |

@@ -13,6 +13,9 @@ const envSchema = z.object({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
+  // Resend: e-mail de acesso liberado (ADR 0049). Chave só de envio; sem ela sai o e-mail de senha do Supabase
+  RESEND_API_KEY: z.string().min(1).optional(),
+
   // Database
   DATABASE_URL: z.string().min(1),
   DIRECT_URL: z.string().min(1).optional(),

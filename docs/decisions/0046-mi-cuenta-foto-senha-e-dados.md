@@ -17,7 +17,7 @@ Segunda versão da página (ADR 0045). A foto enviada não pode pesar no Storage
 **Senha**
 
 - Em «Mi cuenta» a troca exige a senha atual, conferida num cliente descartável (`lib/auth/conferir-senha.ts`). Erros contam no limite do login (ADR 0044). Os outros aparelhos saem. A senha atual também é conferida ao sair do campo (`comprobarContrasenaAction`), no mesmo limite, e os campos têm o olho para mostrar.
-- `/redefinir-senha` só aceita quem acabou de vir do link de recuperação: o callback grava um cookie assinado, válido por 30 minutos. Antes, qualquer sessão aberta trocava a senha sem saber a atual.
+- `/redefinir-senha` só aceita quem acabou de vir do link de recuperação: o callback e a confirmação do link (`/auth/confirm`, [ADR 0039](0039-link-de-email-com-token-hash.md)) gravam um cookie assinado, válido por 30 minutos (`gravarMarcaDeRecuperacao`; todo caminho novo até essa tela tem de chamá-la). Antes, qualquer sessão aberta trocava a senha sem saber a atual.
 - Isso protege o nosso site. Quem tiver o token da sessão ainda pode chamar a API do Supabase direto; só a opção do painel que exige a senha atual fecha isso.
 
 **Excluir conta**

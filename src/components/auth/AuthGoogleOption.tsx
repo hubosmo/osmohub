@@ -15,15 +15,6 @@ export function AuthGoogleOption({ label }: { label: string }) {
   const [abrindo, setAbrindo] = useState(false);
   const [erro, setErro] = useState("");
 
-  // Voltar do Google pelo botão do navegador restaura a página como estava: liberar o botão de novo
-  useEffect(() => {
-    const liberar = () => setAbrindo(false);
-    window.addEventListener("pageshow", liberar);
-    return () => window.removeEventListener("pageshow", liberar);
-  }, []);
-
-  if (!LIGADO) return null;
-
   async function entrar() {
     setErro("");
     setAbrindo(true);
@@ -41,6 +32,26 @@ export function AuthGoogleOption({ label }: { label: string }) {
     setErro("No pudimos abrir Google. Intenta nuevamente.");
     setAbrindo(false);
   }
+
+  // Voltar do Google pelo botão do navegador restaura a página como estava: liberar o botão de novo
+  useEffect(() => {
+    const liberar = () => setAbrindo(false);
+    window.addEventListener("pageshow", liberar);
+    return () => window.removeEventListener("pageshow", liberar);
+  }, []);
+
+  // O botão «Entrar con Google» dos e-mails de convite chega em /login?con=google: abre o Google direto.
+  // O parâmetro sai do endereço antes, para o «voltar» não abrir de novo
+  useEffect(() => {
+    if (!LIGADO || new URLSearchParams(window.location.search).get("con") !== "google") return;
+    const relogio = setTimeout(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      void entrar();
+    }, 0);
+    return () => clearTimeout(relogio);
+  }, []);
+
+  if (!LIGADO) return null;
 
   return (
     <>

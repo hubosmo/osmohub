@@ -426,7 +426,10 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 ## Fase 14 — Site público e venda ([proposta](site-publico.md), [ADR 0029](decisions/0029-venda-da-oxigeno-planos-e-pagamento.md))
 
 - [x] Definir planos e meios de pagamento
-- [ ] Controle de acesso por disciplina, amostra grátis e acesso pelo admin (hoje todo cadastro vê tudo)
+- [ ] Controle de acesso por disciplina, amostra grátis e acesso pelo admin (hoje todo cadastro vê tudo) — regras no [ADR 0049](decisions/0049-regras-de-acesso-ao-conteudo.md)
+  - [x] Tabela de acessos e tela «Accesos» no admin
+  - [ ] Temas marcados como amostra grátis
+  - [ ] Cadeados e bloqueio no servidor
 - [ ] Página de venda em `/`, depoimentos e textos legais (hoje `/` é um rascunho em português)
 - [ ] Mercado Pago (assinatura e pagamento único), «Mi suscripción» e botão de arrependimento
 - [ ] Pix pelo Asaas para alunos do Brasil

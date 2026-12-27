@@ -14,9 +14,10 @@ import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { StatusBadge } from "./StatusBadge";
 import type { ProgressoContinuar } from "@/lib/progresso";
 
-type DadosContinuar = LastTopicData & { progresso?: ProgressoContinuar };
+// `inicio`: aluno que ainda não abriu nenhum tema; traz o que o primeiro tema tem (vídeo, artigo, cuestionario)
+type DadosContinuar = LastTopicData & { progresso?: ProgressoContinuar; inicio?: string[] };
 
-// Card do último tema visto. O progresso só vem do servidor; o localStorage é o reserva sem ele.
+// Card do último tema visto (ou do primeiro, para quem está começando). O progresso só vem do servidor; o localStorage é o reserva sem ele.
 export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | null }) {
   const isClient = useIsClient();
   const [rawLocal] = useLocalStorageValue("osmo_last_topic");
@@ -74,10 +75,10 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
 
   const src = (!isDark && topic.thumbnailLight) ? topic.thumbnailLight : topic.thumbnail;
 
-  const { progresso } = topic;
+  const { progresso, inicio } = topic;
   const siguiente = progresso?.siguiente ?? null;
   const destino = siguiente?.path ?? topic.path;
-  const acao = progresso?.status !== "completa" ? "Continuar" : siguiente ? "Siguiente tema" : "Repasar";
+  const acao = inicio ? "Comenzar" : progresso?.status !== "completa" ? "Continuar" : siguiente ? "Siguiente tema" : "Repasar";
 
   const rodape = (
     <div className="flex items-center gap-3">
@@ -137,6 +138,12 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
               <p className="text-sm sm:text-base font-bold leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
                 {topic.titulo}
               </p>
+              {inicio && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                  Tu primer tema
+                </span>
+              )}
               {progresso?.status && (
                 <span className={progresso.status === "completa" ? "inline-flex selo-salta" : "inline-flex"}>
                   <StatusBadge status={progresso.status} compacto />
@@ -148,7 +155,11 @@ export function ContinuarUnidad({ serverData }: { serverData?: DadosContinuar | 
                 {topic.descricao}
               </p>
             )}
-            {siguiente ? (
+            {inicio && inicio.length > 0 ? (
+              <p className="text-xs mt-2 line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+                Incluye: <strong style={{ color: "var(--text-primary)" }}>{new Intl.ListFormat("es").format(inicio)}</strong>
+              </p>
+            ) : siguiente ? (
               <p className="text-xs mt-2 line-clamp-2" style={{ color: "var(--text-secondary)" }}>
                 Sigue: <strong style={{ color: "var(--text-primary)" }}>{siguiente.titulo}</strong>
               </p>

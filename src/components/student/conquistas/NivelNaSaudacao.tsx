@@ -11,7 +11,8 @@ export async function NivelNaSaudacao({ userId, cursoSlug }: { userId: string; c
     getChavesDeConquista(userId).catch(() => []),
   ]);
   const curso = cursos.filter((c) => c.total > 0).sort((a, b) => b.completos / b.total - a.completos / a.total)[0];
-  if (!curso) return null;
+  // Aluno novo: o emblema só aparece depois do popup de entrada (ADR 0048)
+  if (!curso || chaves.length === 0) return null;
 
   const nivel = nivelDoAluno(curso.completos, curso.total, nivelGravado(chaves, curso.slug));
   return <SeloDoNivel nivel={nivel} curso={curso.nome} href={`/mi-progreso?curso=${curso.slug}`} />;

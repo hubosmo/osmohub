@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { marcarConquistasVistas, revisarConquistas } from "@/lib/actions/conquistas";
 import { EVENTO_PROGRESSO, assinarOcupado, estaOcupado } from "@/lib/conquistas-cliente";
 import type { Conquista } from "@/lib/conquistas";
@@ -17,13 +18,14 @@ const ESPERA_MS = 1500;
 export function Celebrador() {
   const [fila, setFila] = useState<Conquista[]>([]);
   const ocupado = useSyncExternalStore(assinarOcupado, estaOcupado, () => false);
+  const foraDoPainel = usePathname() !== "/dashboard";
 
   useEffect(() => {
     let relogio: ReturnType<typeof setTimeout>;
     const agendar = () => {
       clearTimeout(relogio);
       relogio = setTimeout(() => {
-        void revisarConquistas().then(setFila).catch(() => {});
+        void revisarConquistas(foraDoPainel).then(setFila).catch(() => {});
       }, ESPERA_MS);
     };
     agendar();
@@ -32,7 +34,7 @@ export function Celebrador() {
       clearTimeout(relogio);
       window.removeEventListener(EVENTO_PROGRESSO, agendar);
     };
-  }, []);
+  }, [foraDoPainel]);
 
   const visiveis = ocupado ? [] : fila;
   const grande = visiveis.length > 1 || visiveis[0]?.marco === true;

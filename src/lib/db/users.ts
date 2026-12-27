@@ -4,11 +4,16 @@ import { prisma } from "@/lib/db/prisma";
 // não dependem disso, e o próximo login tenta de novo.
 export async function sincronizarUsuario(user: { id: string; email: string; nome: string }): Promise<void> {
   try {
+    const antes = await prisma.user.findUnique({ where: { id: user.id }, select: { email: true } });
     await prisma.user.upsert({
       where: { id: user.id },
       create: { id: user.id, email: user.email, nome: user.nome },
       update: { email: user.email },
     });
+    // O acesso é ligado ao e-mail (ADR 0049): quem troca o e-mail leva os seus
+    if (antes && antes.email.toLowerCase() !== user.email.toLowerCase()) {
+      await prisma.acceso.updateMany({ where: { email: antes.email.toLowerCase() }, data: { email: user.email.toLowerCase() } });
+    }
   } catch (error) {
     console.error("[sincronizarUsuario] falha ao sincronizar com o banco:", error);
   }

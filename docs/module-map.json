@@ -932,6 +932,30 @@
       ],
       "notes": "Biblioteca, vínculo com o tópico, editor de pontos e navegação do aluno prontos. Pendente: verificar no navegador com um GLB real; reordenar pontos (ADR 0017)."
     },
+    "admin.accesos": {
+      "status": "in_progress",
+      "description": "Acessos por disciplina: o admin libera por e-mail, com vencimento e convite (ADR 0049, só Oxígeno)",
+      "files": [
+        "src/app/(admin)/admin/accesos/page.tsx",
+        "src/components/admin/accesos/FormularioAcceso.tsx",
+        "src/components/admin/accesos/ListaDeAccesos.tsx",
+        "src/lib/actions/content-accesos.ts",
+        "src/lib/db/accesos.ts",
+        "src/lib/accesos.ts",
+        "src/lib/auth/convidar.ts",
+        "src/lib/email/acceso-liberado.ts",
+        "src/lib/email/acceso-liberado.oxigeno.json"
+      ],
+      "depends_on": [
+        "layout.admin",
+        "foundation.prisma"
+      ],
+      "used_by": [],
+      "tables": [
+        "accesos"
+      ],
+      "notes": "Etapa 1 (tabela e tela). Faltam: temas de amostra grátis e cadeados com bloqueio no servidor."
+    },
     "admin.novedades": {
       "status": "in_progress",
       "description": "Novedades: feed manual de novidades de conteúdo (admin publica, aluno vê no sino do header e em /novedades)",

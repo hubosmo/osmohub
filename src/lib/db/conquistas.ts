@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { getMeuProgresso, type ProgressoCurso } from "@/lib/db/meu-progresso";
-import { chavesAlcancadas, conquistaPorChave, montarGaleria, type Conquista, type ConquistaDaGaleria, type MedidasDoAluno } from "@/lib/conquistas";
+import { CHAVE_BIENVENIDA, chavesAlcancadas, conquistaPorChave, montarGaleria, type Conquista, type ConquistaDaGaleria, type MedidasDoAluno } from "@/lib/conquistas";
 import { PONTUACAO_APROVACAO } from "@/lib/progresso";
 
 async function medirAluno(usuarioId: string, cursosProntos?: ProgressoCurso[]): Promise<MedidasDoAluno> {
@@ -28,9 +28,13 @@ export async function getChavesDeConquista(usuarioId: string): Promise<string[]>
 }
 
 // Grava o que o aluno acabou de alcançar e devolve tudo o que ainda não foi comemorado, na ordem em que foi ganho
-export async function revisarConquistasDoAluno(usuarioId: string): Promise<Conquista[]> {
+// `foraDoPainel`: o aluno sem nenhuma conquista ganha a de entrada quando começa a navegar
+export async function revisarConquistasDoAluno(usuarioId: string, foraDoPainel: boolean): Promise<Conquista[]> {
   const medidas = await medirAluno(usuarioId);
   const chaves = chavesAlcancadas(medidas);
+  if (foraDoPainel && chaves.length === 0 && (await prisma.conquistaAlumno.count({ where: { usuario_id: usuarioId } })) === 0) {
+    chaves.push(CHAVE_BIENVENIDA);
+  }
   if (chaves.length > 0) {
     await prisma.conquistaAlumno.createMany({
       data: chaves.map((chave) => ({ usuario_id: usuarioId, chave })),

@@ -100,7 +100,7 @@ Doze mensalidades somam $300.000: o anual economiza $101.000 (34%) e compensa a 
 - Cancelou o mensal: o acesso vai até o fim do período já pago.
 - Cobrança recusada: 3 dias de tolerância antes de bloquear.
 - Quem já paga na Kiwify recebe o acesso pelo admin, sem cobrar de novo.
-- Conta grátis vê um tema completo por disciplina, como amostra.
+- Amostra, conteúdo bloqueado, liberação manual por e-mail e vencimento: decididos em [ADR 0049](decisions/0049-regras-de-acesso-ao-conteudo.md).
 
 ### Meios de pagamento
 
