@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { avisoAutentico } from "@/lib/pagos/mercadopago";
 import { confirmarPagamentoMercadoPago } from "@/lib/pagos/confirmar";
+import { sincronizarPelaCobranca, sincronizarSuscripcion } from "@/lib/pagos/suscripcion";
 
 // Aviso do Mercado Pago (webhook). Responde 200 rápido; o pagamento é conferido na API antes de qualquer liberação
 export async function POST(request: NextRequest) {
@@ -11,9 +12,11 @@ export async function POST(request: NextRequest) {
 
   if (!avisoAutentico(request.headers, dataId)) return NextResponse.json({ ok: false }, { status: 401 });
 
-  if (tipo === "payment" && dataId) {
+  if (dataId && (tipo === "payment" || tipo === "subscription_preapproval" || tipo === "subscription_authorized_payment")) {
     try {
-      await confirmarPagamentoMercadoPago(dataId);
+      if (tipo === "payment") await confirmarPagamentoMercadoPago(dataId);
+      else if (tipo === "subscription_preapproval") await sincronizarSuscripcion(dataId);
+      else await sincronizarPelaCobranca(dataId);
     } catch (e) {
       // 500: o Mercado Pago tenta de novo mais tarde
       console.error("[pagos/mercadopago]", e instanceof Error ? e.message : e);

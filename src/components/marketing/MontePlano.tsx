@@ -18,7 +18,8 @@ export type MateriaDoPlano = { slug?: string; nome: string; detalle: string; dis
 // Sem `compra` (ou se ela não tem o que oferecer), «Comprar» leva ao cadastro. Com ela: abre um link fora (o pedido
 // pelo WhatsApp), vai a uma página do site (da página inicial ao Planes, para pagar) ou paga agora
 export type PedidoDeCompra = { materias: string[]; periodo: Periodo; moeda: Moeda; valor: string };
-export type AcaoDeCompra = { href: string } | { ir: string; meio: string } | { pagar: () => Promise<{ url?: string; erro?: string }>; meio: string };
+// `ir` sem `meio`: a página do site onde se compra, mas o pagamento ainda é combinado (botão «Comprar»)
+export type AcaoDeCompra = { href: string } | { ir: string; meio?: string } | { pagar: () => Promise<{ url?: string; erro?: string }>; meio: string };
 export type Compra = (pedido: PedidoDeCompra) => AcaoDeCompra | null;
 // O plano com que o carrinho abre (o que o aluno montou na página inicial antes de entrar)
 export type PlanoInicial = { materias: string[]; periodo: Periodo; moeda: Moeda };

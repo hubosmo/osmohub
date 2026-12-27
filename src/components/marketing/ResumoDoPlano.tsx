@@ -57,7 +57,8 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
     setPagando(true);
     const r: { url?: string; erro?: string } = await iniciar().catch(() => ({ erro: "No pudimos iniciar el pago. Intenta nuevamente." }));
     if (r.url) return window.location.assign(r.url);
-    setErro(r.erro ?? "No pudimos iniciar el pago. Intenta nuevamente.");
+    // Sem endereço e sem erro: quem chamou seguiu por outro caminho (a janela do débito automático)
+    if (r.erro) setErro(r.erro);
     setPagando(false);
   }
 
@@ -105,14 +106,14 @@ export function ResumoDoPlano({ precos, escolhidas, periodo, moeda, cotacao, mao
         ) : acao && "pagar" in acao ? (
           <LoadingButton loading={pagando} loadingText="Abriendo el pago…" onClick={() => void pagar(acao.pagar)} className={`${BOTAO} !rounded-xl !py-2`}>Pagar</LoadingButton>
         ) : acao && "ir" in acao ? (
-          <Link href={acao.ir} data-som="clique" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>Pagar</Link>
+          <Link href={acao.ir} data-som="clique" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>{acao.meio ? "Pagar" : "Comprar"}</Link>
         ) : acao ? (
           <a href={acao.href} target="_blank" rel="noopener noreferrer" data-som="clique" className={`btn-capa ${BOTAO} no-underline`} style={{ backgroundColor: "var(--accent)" }}>Comprar</a>
         ) : (
           <Link href="/cadastro" className={`btn-capa ${BOTAO}`} style={{ backgroundColor: "var(--accent)" }}>Comprar</Link>
         )}
       </div>
-      <p className="col-span-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{erro || (acao && "meio" in acao ? `${COMO_PAGA[moeda][periodo]} · ${acao.meio}` : acao ? "Se abre WhatsApp con tu pedido" : COMO_PAGA[moeda][periodo])}</p>
+      <p className="col-span-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{erro || (acao && "meio" in acao ? (acao.meio ? `${COMO_PAGA[moeda][periodo]} · ${acao.meio}` : COMO_PAGA[moeda][periodo]) : acao ? "Se abre WhatsApp con tu pedido" : COMO_PAGA[moeda][periodo])}</p>
     </div>
   );
 }

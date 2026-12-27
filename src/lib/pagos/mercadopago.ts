@@ -46,6 +46,53 @@ export type PagamentoMP = { id: number; status: string; external_reference: stri
 
 export const buscarPagamento = (id: string) => chamar<PagamentoMP>(`/v1/payments/${encodeURIComponent(id)}`);
 
+// ── Débito automático mensal (Suscripciones, `/preapproval`) ──────────────────────────────────────────────────
+// O aluno autoriza na página do Mercado Pago (status «pending» até lá). O e-mail precisa ser o da conta do Mercado
+// Pago que paga: se não bater, o Mercado Pago recusa a cobrança
+
+export type NovaAssinatura = { suscripcionId: string; titulo: string; valor: number; emailPagador: string };
+
+export async function criarAssinatura({ suscripcionId, titulo, valor, emailPagador }: NovaAssinatura): Promise<{ id: string; url: string }> {
+  const site = seguro(env.NEXT_PUBLIC_APP_URL);
+  // `back_url` é obrigatório. No computador de quem desenvolve (sem HTTPS) a volta fica na página do Mercado Pago
+  const volta = site ? `${site}/planes/pago?suscripcion=${suscripcionId}` : "https://www.mercadopago.com.ar/subscriptions";
+  const r = await chamar<{ id: string; init_point: string }>("/preapproval", {
+    method: "POST",
+    headers: { "X-Idempotency-Key": suscripcionId },
+    body: JSON.stringify({
+      reason: titulo.slice(0, 60),
+      external_reference: suscripcionId,
+      payer_email: emailPagador,
+      auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: valor, currency_id: "ARS" },
+      back_url: volta,
+      status: "pending",
+    }),
+  });
+  return { id: r.id, url: r.init_point };
+}
+
+export type AssinaturaMP = { id: string; status: string; external_reference: string | null };
+export type CobrancaMP = {
+  id: number;
+  preapproval_id: string;
+  status: string;
+  transaction_amount: number;
+  currency_id: string;
+  payment?: { id: number; status: string } | null;
+};
+
+export const buscarAssinatura = (id: string) => chamar<AssinaturaMP>(`/preapproval/${encodeURIComponent(id)}`);
+export const buscarCobranca = (id: string) => chamar<CobrancaMP>(`/authorized_payments/${encodeURIComponent(id)}`);
+
+export async function cobrancasDaAssinatura(id: string): Promise<CobrancaMP[]> {
+  const r = await chamar<{ results?: CobrancaMP[] }>(`/authorized_payments/search?preapproval_id=${encodeURIComponent(id)}&limit=100`);
+  return r.results ?? [];
+}
+
+export async function cancelarAssinatura(id: string): Promise<void> {
+  await chamar(`/preapproval/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
+}
+
 // Assinatura do aviso: HMAC-SHA256 do modelo «id:<data.id>;request-id:<x-request-id>;ts:<ts>;» com a chave secreta.
 // Sem a chave configurada, deixa passar: o pagamento é sempre conferido de novo na API, com o nosso token
 export function avisoAutentico(cabecalhos: Headers, dataId: string | null): boolean {

@@ -5,13 +5,15 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { pagoDoAluno } from "@/lib/db/pagos";
 import { confirmarPagamentoMercadoPago } from "@/lib/pagos/confirmar";
+import { suscripcionDoAluno } from "@/lib/db/suscripciones";
+import { sincronizarSuscripcion } from "@/lib/pagos/suscripcion";
 import { AguardarPago } from "@/components/student/planes/AguardarPago";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 
 export const metadata: Metadata = { title: "Tu pago" };
 
 interface Props {
-  searchParams: Promise<{ pago?: string; payment_id?: string }>;
+  searchParams: Promise<{ pago?: string; payment_id?: string; suscripcion?: string }>;
 }
 
 const ESTADOS = {
@@ -20,11 +22,29 @@ const ESTADOS = {
   fallido: { Icone: CircleX, cor: "var(--error)", titulo: "El pago no se completó", texto: "No se hizo ningún cobro. Puedes intentarlo de nuevo." },
 };
 
+const DA_SUSCRIPCION = {
+  aprobado: { titulo: "¡Suscripción activa!", texto: "Tu acceso ya está activo. El próximo cobro es automático, dentro de un mes." },
+  pendiente: { titulo: "Estamos confirmando tu suscripción", texto: "Mercado Pago está procesando el primer cobro. Esta página se actualiza sola." },
+  fallido: { titulo: "La suscripción no se completó", texto: "No se hizo ningún cobro. Revisa que el correo sea el de tu cuenta de Mercado Pago e intenta de nuevo." },
+};
+
+const UUID = z.string().uuid();
+
 // Volta do Mercado Pago. Confere o pagamento na API (não confia nos parâmetros da URL) e mostra como ficou
 export default async function PagoPage({ searchParams }: Props) {
-  const { pago: pagoId, payment_id } = await searchParams;
+  const { pago: pagoId, payment_id, suscripcion: suscripcionId } = await searchParams;
   const user = await getSessionUser();
-  if (!user || !pagoId || !z.string().uuid().safeParse(pagoId).success) return <Estado estado="fallido" />;
+
+  // Débito automático: sincroniza com o Mercado Pago (a assinatura e as cobranças) e mostra como ficou
+  if (user && suscripcionId && UUID.safeParse(suscripcionId).success) {
+    const antes = await suscripcionDoAluno(suscripcionId, user.id);
+    if (antes?.preapproval_id) await sincronizarSuscripcion(antes.preapproval_id).catch((e) => console.error("[planes/pago]", e instanceof Error ? e.message : e));
+    const s = antes && (await suscripcionDoAluno(suscripcionId, user.id));
+    const estado = !s || s.status === "cancelada" ? "fallido" : s.cobrado ? "aprobado" : "pendiente";
+    return <Estado estado={estado} textos={DA_SUSCRIPCION[estado]} />;
+  }
+
+  if (!user || !pagoId || !UUID.safeParse(pagoId).success) return <Estado estado="fallido" />;
 
   if (payment_id && /^\d+$/.test(payment_id)) await confirmarPagamentoMercadoPago(payment_id).catch((e) => console.error("[planes/pago]", e instanceof Error ? e.message : e));
   const pago = await pagoDoAluno(pagoId, user.id);
@@ -33,8 +53,9 @@ export default async function PagoPage({ searchParams }: Props) {
   return <Estado estado={estado} />;
 }
 
-function Estado({ estado }: { estado: keyof typeof ESTADOS }) {
-  const { Icone, cor, titulo, texto } = ESTADOS[estado];
+function Estado({ estado, textos }: { estado: keyof typeof ESTADOS; textos?: { titulo: string; texto: string } }) {
+  const { Icone, cor } = ESTADOS[estado];
+  const { titulo, texto } = textos ?? ESTADOS[estado];
   return (
     <div className="mx-auto max-w-md py-12">
       <div className="entra flex flex-col items-center gap-3 rounded-3xl border px-6 py-10 text-center" style={{ ...VIDRO_FOSCO, borderColor: `color-mix(in srgb, ${cor} 55%, var(--border))` }}>

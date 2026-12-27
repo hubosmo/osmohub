@@ -40,50 +40,50 @@ enum Role {
 // ─── ESTRUTURA DE CONTEÚDO ─────────────────────────────
 
 model Curso {
-  id             String   @id @default(uuid())
-  slug           String   @unique
-  nome           String
-  descricao      String?
-  capa_url       String?
-  capa_url_light String?
-  icone          String?
-  cor_destaque   String?
+  id                     String   @id @default(uuid())
+  slug                   String   @unique
+  nome                   String
+  descricao              String?
+  capa_url               String?
+  capa_url_light         String?
+  icone                  String?
+  cor_destaque           String?
   // Fundo das páginas do curso/disciplina, por tema e aparelho; desfoque em px (0 = imagem como foi enviada)
   fundo_url              String?
   fundo_url_light        String?
   fundo_mobile_url       String?
   fundo_mobile_url_light String?
-  fundo_desfoque         Int     @default(0)
+  fundo_desfoque         Int      @default(0)
   // Como as disciplinas (UPs) aparecem dentro dele: "lista" ou "stories" (capas verticais)
-  exibicao_disciplinas String @default("lista")
-  ordem          Int      @default(0)
-  publicado      Boolean  @default(false)
-  criado_em      DateTime @default(now())
-  atualizado_em  DateTime @updatedAt
+  exibicao_disciplinas   String   @default("lista")
+  ordem                  Int      @default(0)
+  publicado              Boolean  @default(false)
+  criado_em              DateTime @default(now())
+  atualizado_em          DateTime @updatedAt
 
   disciplinas Disciplina[]
-  accesos      Acceso[]
+  accesos     Acceso[]
 
   @@map("cursos")
 }
 
 model Disciplina {
-  id             String   @id @default(uuid())
-  curso_id       String
-  slug           String
-  nome           String
-  descricao      String?
-  capa_url       String?
-  capa_url_light String?
+  id                      String   @id @default(uuid())
+  curso_id                String
+  slug                    String
+  nome                    String
+  descricao               String?
+  capa_url                String?
+  capa_url_light          String?
   // Capa 9:16, usada quando o curso mostra as disciplinas como stories
   capa_vertical_url       String?
   capa_vertical_url_light String?
-  icone          String?
-  cor_destaque   String?
-  ordem          Int      @default(0)
-  publicado      Boolean  @default(false)
-  criado_em      DateTime @default(now())
-  atualizado_em  DateTime @updatedAt
+  icone                   String?
+  cor_destaque            String?
+  ordem                   Int      @default(0)
+  publicado               Boolean  @default(false)
+  criado_em               DateTime @default(now())
+  atualizado_em           DateTime @updatedAt
 
   curso      Curso       @relation(fields: [curso_id], references: [id])
   areas      Area[]
@@ -94,25 +94,25 @@ model Disciplina {
 }
 
 model Area {
-  id             String   @id @default(uuid())
-  disciplina_id  String
-  slug           String
-  nome           String
-  descricao      String?
-  capa_url       String?
-  capa_url_light String?
+  id                     String   @id @default(uuid())
+  disciplina_id          String
+  slug                   String
+  nome                   String
+  descricao              String?
+  capa_url               String?
+  capa_url_light         String?
   // Cor da área: na Oxígeno pinta a interface dentro dela (Anatomía Normal, Química Biológica...)
-  cor_destaque   String?
+  cor_destaque           String?
   // Fundo da área e dos temas dela; vazio usa o do curso/disciplina
   fundo_url              String?
   fundo_url_light        String?
   fundo_mobile_url       String?
   fundo_mobile_url_light String?
-  fundo_desfoque         Int     @default(0)
-  ordem          Int      @default(0)
-  publicado      Boolean  @default(false)
-  criado_em      DateTime @default(now())
-  atualizado_em  DateTime @updatedAt
+  fundo_desfoque         Int      @default(0)
+  ordem                  Int      @default(0)
+  publicado              Boolean  @default(false)
+  criado_em              DateTime @default(now())
+  atualizado_em          DateTime @updatedAt
 
   disciplina Disciplina @relation(fields: [disciplina_id], references: [id])
   topicos    Topico[]
@@ -656,21 +656,45 @@ model Prueba {
 // Pagamentos (ADR 0051). Sem relação com `users`: o comprovante fica mesmo se a conta for apagada.
 // `referencia`: preferência (Mercado Pago) ou cobrança (Asaas); `pagamento_id`: o pagamento confirmado no provedor
 model Pago {
-  id            String    @id @default(uuid())
-  usuario_id    String
-  email         String
-  provedor      String
-  referencia    String?
-  pagamento_id  String?
-  cursos        String[]
-  plazo         String
-  moeda         String
-  valor         Int
-  status        String    @default("pendiente")
-  aplicado_em   DateTime?
-  criado_em     DateTime  @default(now())
-  atualizado_em DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  usuario_id     String
+  email          String
+  provedor       String
+  // Preferência do Checkout Pro, ou «ap:<id>» da cobrança mensal da assinatura (única: o aviso repetido não cria outra)
+  referencia     String?   @unique
+  pagamento_id   String?
+  suscripcion_id String?
+  cursos         String[]
+  plazo          String
+  moeda          String
+  valor          Int
+  status         String    @default("pendiente")
+  aplicado_em    DateTime?
+  criado_em      DateTime  @default(now())
+  atualizado_em  DateTime  @updatedAt
 
   @@index([usuario_id])
   @@map("pagos")
+}
+
+// Débito automático mensal (assinatura do Mercado Pago, ADR 0051). Cada cobrança aprovada vira uma linha em `pagos`
+// e soma um mês ao acesso. Cancelada, não cobra mais e o acesso vale até o fim do que já foi pago
+model Suscripcion {
+  id             String   @id @default(uuid())
+  usuario_id     String
+  // E-mail da conta na plataforma (o do acesso) e o da conta do Mercado Pago que paga (precisam bater lá)
+  email          String
+  email_pagador  String
+  provedor       String
+  preapproval_id String?  @unique
+  cursos         String[]
+  moeda          String
+  valor          Int
+  // pendiente, activa, pausada, cancelada
+  status         String   @default("pendiente")
+  criado_em      DateTime @default(now())
+  atualizado_em  DateTime @updatedAt
+
+  @@index([usuario_id])
+  @@map("suscripciones")
 }

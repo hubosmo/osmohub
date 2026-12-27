@@ -11,7 +11,8 @@ Data: 2026-12-28. Status: Aceita (em construção). Complementa o ADR 0029 (plan
 - A liberação acontece uma vez só (`aplicado_em`, numa transação). Os meses são somados a partir do acesso que ainda vale, de qualquer origem, numa linha de `accesos` com `origem = "pago"`.
 - Valor menor ou outra moeda: o pagamento fica como `revisar` e não libera nada.
 - Avisos do Mercado Pago: a assinatura `x-signature` é conferida quando `MERCADOPAGO_WEBHOOK_SECRET` existe (HMAC-SHA256 de `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`). Mesmo sem ela, nada é liberado sem a confirmação na API.
-- **Compra pela página inicial:** o «Pagar» do carrinho público leva a `/planes?materias=<slugs>&plazo=…&moneda=…` (`enlaceAlPago`, em `lib/planes.ts`). A compra exige conta, porque o acesso fica no e-mail dela: quem não entrou passa pelo login (o proxy guarda a página com a busca em `redirectTo`) ou pelo cadastro, e chega ao Planes com o carrinho montado. O destino passa pelo login com senha, pelo Google (`next` do `/auth/callback`) e pela confirmação do e-mail (`destino_inicial` nos dados da conta, gravado no cadastro e apagado ao confirmar: o link do e-mail abre o site publicado e pode ser aberto em outro aparelho). Tudo passa por `safeInternalPath`.
+- **Compra pela página inicial:** o botão do carrinho público («Pagar» em pesos, «Comprar» em reais) sempre leva a `/planes?materias=<slugs>&plazo=…&moneda=…` (`enlaceAlPago`, em `lib/planes.ts`). A compra exige conta, porque o acesso fica no e-mail dela: quem não entrou passa pelo login (o proxy guarda a página com a busca em `redirectTo`) ou pelo cadastro, e chega ao Planes com o carrinho montado. O destino passa pelo login com senha, pelo Google (`next` do `/auth/callback`) e pela confirmação do e-mail (`destino_inicial` nos dados da conta, gravado no cadastro e apagado ao confirmar: o link do e-mail abre o site publicado e pode ser aberto em outro aparelho). Tudo passa por `safeInternalPath`.
+- **Débito automático mensal** (Suscripciones, `/preapproval` sem plano, status `pending`): o Mercado Pago só aprova a cobrança se `payer_email` for o e-mail da conta dele que paga, então o aluno confirma esse e-mail antes (vem preenchido com o da conta da plataforma). A assinatura fica em `suscripciones`; cada cobrança aprovada vira uma linha em `pagos` (`referencia = "ap:<id>"`, única) e soma um mês. Cobrança que falha não tira nada: o acesso só não é renovado. Uma assinatura vigente por aluno. Cancelar (botão em «Tu suscripción», sem perguntar motivo) para as cobranças na hora e o acesso vale até o fim do que já foi pago.
 - `pagos` não tem relação com `users` e não é apagada com a conta: é o comprovante da venda.
 
 ## Variáveis
@@ -23,7 +24,7 @@ Data: 2026-12-28. Status: Aceita (em construção). Complementa o ADR 0029 (plan
 - [x] Tabela `pagos`, liberação automática, pagamento único em pesos, aviso e página de volta.
 - [x] Compra pela página inicial, passando pelo login ou cadastro.
 - [ ] Passar de `/checkout/preferences` para a API de Orders (`POST /v1/orders`, aviso do tipo `order`): o Mercado Pago marca a de preferências como descontinuada, sem data publicada.
-- [ ] Mensal no Mercado Pago (assinatura) e cancelar na Planes.
+- [x] Mensal no Mercado Pago (débito automático) e cancelar na Planes.
 - [ ] Asaas: Pix único e mensal (provavelmente com CPF do aluno).
 - [ ] Reembolso e contracargo: hoje só mudam o status do pagamento; o acesso é tirado à mão em Accesos.
 - [ ] Botões de arrependimento e de baixa (Disposição 954/2025).

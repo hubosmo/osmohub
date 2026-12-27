@@ -2,9 +2,8 @@
 
 import { getSessionUser } from "@/lib/auth/session";
 import { MARCA } from "@/lib/brand";
-import { getConteudoPublico } from "@/lib/db/portada";
 import { criarPago, guardarReferencia } from "@/lib/db/pagos";
-import { estaPronta } from "@/components/marketing/montar-materias";
+import { cursosDoPedido } from "@/lib/pagos/pedido";
 import { criarPreferencia, mercadoPagoLigado } from "@/lib/pagos/mercadopago";
 import { precioDe, type Plazo } from "@/lib/planes";
 
@@ -17,11 +16,9 @@ export async function pagarConMercadoPago(slugs: string[], plazo: Plazo): Promis
   const precos = MARCA.portada.precos;
   if (!MARCA.recursos.controleDeAcesso || !precos || !mercadoPagoLigado()) return { erro: ERRO };
   if (plazo !== "semestral" && plazo !== "anual") return { erro: ERRO };
-  if (!Array.isArray(slugs) || slugs.length === 0 || slugs.some((s) => typeof s !== "string")) return { erro: "Elige al menos una materia." };
-
-  // Só se vende matéria publicada e com alguma unidade pronta, como no carrinho
-  const cursos = (await getConteudoPublico()).filter((c) => slugs.includes(c.slug) && c.disciplinas.some(estaPronta));
-  if (cursos.length !== new Set(slugs).size) return { erro: "Una de las materias todavía no está disponible." };
+  const pedido = await cursosDoPedido(slugs);
+  if ("erro" in pedido) return pedido;
+  const { cursos } = pedido;
   const valor = precioDe(precos, cursos.length, plazo);
   if (!valor) return { erro: "Escríbenos para armar este plan." };
 

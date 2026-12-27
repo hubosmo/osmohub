@@ -500,6 +500,10 @@ Datas do calendário de «Mi plan» ([ADR 0047](decisions/0047-calendario-e-plan
 ## pruebas (ADR 0050)
 
 Prova gratuita: `chave` (HMAC do e-mail canônico, PK), `usuario_id`, `aparelho` (cookie), `red` (HMAC do IP), `segundos_usados`, `ultimo_pulso`, `criado_em`. RLS ligada, sem acesso de `anon`/`authenticated`. Sem relação com `users`: fica quando a conta é apagada.
+
+## suscripciones (ADR 0051)
+
+Débito automático mensal: `id` (vai como `external_reference` do `/preapproval`), `usuario_id`, `email` (o da conta, que recebe o acesso), `email_pagador` (o da conta do Mercado Pago, que precisa bater lá), `provedor`, `preapproval_id` (único), `cursos`, `moeda`, `valor` (mensal), `status` (`pendiente`, `activa`, `pausada`, `cancelada`). Cada cobrança aprovada vira uma linha em `pagos` com `plazo = "mensual"`. RLS ligada, sem acesso de `anon`/`authenticated`; sem relação com `users`.
 ## pagos (ADR 0051)
 
-Uma compra: `id` (vai como `external_reference`), `usuario_id`, `email`, `provedor` (`mercadopago` | `asaas`), `referencia` (preferência ou cobrança), `pagamento_id`, `cursos` (slugs), `plazo`, `moeda` (`ARS` | `BRL`), `valor`, `status` (`pendiente`, `aprobado`, `rechazado`, `cancelado`, `reembolsado`, `contracargo`, `revisar`), `aplicado_em` (quando o acesso foi liberado). RLS ligada, sem acesso de `anon`/`authenticated`. Sem relação com `users`: fica quando a conta é apagada.
+Uma compra: `id` (vai como `external_reference`), `usuario_id`, `email`, `provedor` (`mercadopago` | `asaas`), `referencia` (preferência, cobrança, ou `ap:<id>` da cobrança mensal da assinatura; única), `pagamento_id`, `suscripcion_id` (a cobrança mensal de qual assinatura), `cursos` (slugs), `plazo`, `moeda` (`ARS` | `BRL`), `valor`, `status` (`pendiente`, `aprobado`, `rechazado`, `cancelado`, `reembolsado`, `contracargo`, `revisar`), `aplicado_em` (quando o acesso foi liberado). RLS ligada, sem acesso de `anon`/`authenticated`. Sem relação com `users`: fica quando a conta é apagada.

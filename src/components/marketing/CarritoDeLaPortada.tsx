@@ -10,17 +10,19 @@ interface Props {
   materias: MateriaDoPlano[];
   cotacao: number | null;
   titulo: ReactNode;
-  // Mercado Pago configurado: semestral e anual em pesos se pagam no site
+  // Mercado Pago configurado: tudo em pesos se paga no site
   mercadoPago: boolean;
 }
 
-// O carrinho da página inicial. O que já se paga no site (pesos, semestral ou anual) leva ao Planes com o plano
-// montado: quem não entrou passa antes pelo login ou cadastro. O resto continua levando ao cadastro
+// O carrinho da página inicial: leva ao Planes com o plano montado; quem não entrou passa antes pelo login ou cadastro
 export function CarritoDeLaPortada({ precos, materias, cotacao, titulo, mercadoPago }: Props) {
+  // Sempre leva o plano ao Planes (passando pelo login ou cadastro): lá o aluno paga, ou pede pelo WhatsApp o que
+  // ainda não se paga no site (reais). «Pagar» só quando é pelo Mercado Pago
   const compra: Compra = ({ materias: nomes, periodo, moeda }) => {
-    if (!mercadoPago || moeda !== "pesos" || periodo === "mensual") return null;
     const slugs = nomes.flatMap((n) => materias.find((m) => m.nome === n)?.slug ?? []);
-    return slugs.length > 0 ? { ir: enlaceAlPago(slugs, periodo, moeda), meio: "Mercado Pago" } : null;
+    if (slugs.length === 0) return null;
+    const ir = enlaceAlPago(slugs, periodo, moeda);
+    return mercadoPago && moeda === "pesos" ? { ir, meio: "Mercado Pago" } : { ir };
   };
 
   return <MontePlano precos={precos} materias={materias} cotacao={cotacao} titulo={titulo} compra={compra} />;
