@@ -75,19 +75,24 @@ function montarPasos(secoes: SecoesDoTour) {
   });
 }
 
+// Uma vez por navegador. A marca é gravada assim que o recorrido abre, com o id deste carregamento da página: recarregar
+// no meio não repete, e enquanto a página não recarrega ele segue aberto até o aluno fechar. O id fica fora do
+// componente para não mudar se ele for montado de novo (antes mudava, e o recorrido sumia sozinho no meio)
+const VISITA = `aberto:${Math.random().toString(36).slice(2)}`;
+
 export function TopicTour({ secoes }: { secoes: SecoesDoTour }) {
-  const STEPS = useMemo(() => montarPasos(secoes), [secoes]);
+  // Depende dos valores, não do objeto: a página se atualiza no servidor durante o recorrido (artigo lido, vídeo
+  // assistido) e cada atualização traz um objeto novo, o que fazia o passo atual rolar de novo
+  const { objetivo, video, atlas, atlas3d, cuestionario } = secoes;
+  const STEPS = useMemo(() => montarPasos({ objetivo, video, atlas, atlas3d, cuestionario }), [objetivo, video, atlas, atlas3d, cuestionario]);
   const isClient = useIsClient();
   const [tourSeen, markTourSeen] = useLocalStorageValue(TOUR_KEY);
-  // Uma vez por navegador. A marca é gravada assim que o recorrido abre, com o id desta montagem: recarregar ou sair
-  // do tema no meio não repete, e aqui ele segue aberto até o aluno fechar
-  const [VISITA] = useState(() => `aberto:${Math.random().toString(36).slice(2)}`);
   const [fechado, setFechado] = useState(false);
   const visible = isClient && !fechado && (tourSeen === null || tourSeen === VISITA);
 
   useEffect(() => {
     if (isClient && tourSeen === null) markTourSeen(VISITA);
-  }, [isClient, tourSeen, markTourSeen, VISITA]);
+  }, [isClient, tourSeen, markTourSeen]);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<TargetRect | null>(null);
   const [vp, setVp] = useState({ w: 0, h: 0 });
@@ -113,6 +118,9 @@ export function TopicTour({ secoes }: { secoes: SecoesDoTour }) {
     const radius = parseFloat(window.getComputedStyle(el).borderRadius) || 0;
     const vh = window.innerHeight;
     const vw = window.innerWidth;
+    // A seção ainda não chegou à tela: sem destaque, o cartão fica no canto (antes ele era desenhado fora da tela e
+    // sobrava só o escurecimento)
+    if (r.bottom <= BREADCRUMB_H || r.top >= vh) { setRect(null); return; }
     const top    = Math.round(Math.max(0, r.top));
     const left   = Math.round(Math.max(0, r.left));
     const bottom = Math.round(Math.min(vh, r.bottom));
@@ -149,6 +157,7 @@ export function TopicTour({ secoes }: { secoes: SecoesDoTour }) {
   useEffect(() => {
     if (!visible) return;
     if (!isMobile) unlockScroll();
+    const inicio = window.scrollY;
     const id = STEPS[step].targetId;
     if (id) {
       const el = document.getElementById(id);
@@ -166,11 +175,25 @@ export function TopicTour({ secoes }: { secoes: SecoesDoTour }) {
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    if (scrollTimer.current) clearTimeout(scrollTimer.current);
-    scrollTimer.current = setTimeout(() => {
+    // Mede quando a rolagem termina: de um passo no meio da página até o fim ela leva mais que um tempo fixo, e a
+    // medida antes da hora punha o cartão fora da tela. Sem o evento `scrollend` (navegadores antigos), 1 s no máximo
+    let medido = false;
+    const medir = () => {
+      if (medido) return;
+      medido = true;
+      window.removeEventListener("scrollend", medir);
       if (!isMobile) lockScroll();
-      requestAnimationFrame(() => syncRect(step));
-    }, 450);
+      requestAnimationFrame(() => { syncRect(step); requestAnimationFrame(() => syncRect(step)); });
+    };
+    window.addEventListener("scrollend", medir, { once: true });
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(medir, 1000);
+    // Já estava no lugar (nada a rolar): o `scrollend` não vem
+    const parado = setTimeout(() => { if (!medido && Math.abs(window.scrollY - inicio) < 1) medir(); }, 120);
+    return () => {
+      window.removeEventListener("scrollend", medir);
+      clearTimeout(parado);
+    };
   }, [step, visible, syncRect, isMobile, STEPS]);
 
   // On mobile: keep rect in sync while user scrolls (no scroll lock)
@@ -257,6 +280,9 @@ export function TopicTour({ secoes }: { secoes: SecoesDoTour }) {
       arrowDir   = null;
     }
   }
+
+  // Garantia final: o cartão sempre dentro da tela
+  if (vp.h > 0) dialogTop = clamp(dialogTop, BREADCRUMB_H + 8, Math.max(BREADCRUMB_H + 8, vp.h - CARD_H_EST - 8));
 
   const dialogStyle: React.CSSProperties =
     !isMobile && spot && vp.w > 0
