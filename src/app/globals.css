@@ -947,14 +947,13 @@ html[data-splash="visto"] .osmo-splash {
 @media (prefers-reduced-motion: no-preference) {
   .desconto-ativo { animation: desconto-chama 0.75s cubic-bezier(0.23, 1, 0.32, 1), desconto-anel 0.8s ease-out 0.2s 2; }
 }
-/* Aba do vídeo complementar (clase animada...) ainda não aberta: a cada 2,6 s um anel se abre em volta e o ícone
-   brilha, para o aluno notar que existe. Para quando ele abre a aba (AbasDeVideo) ou passa o mouse */
-@keyframes aba-chama-anel { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 80%, transparent); } 35%, 100% { box-shadow: 0 0 0 12px transparent; } }
-@keyframes aba-chama-icone { 0%, 40%, 100% { scale: 1; rotate: 0deg; } 12% { scale: 1.4; rotate: -18deg; } 24% { scale: 0.95; rotate: 10deg; } 32% { scale: 1.05; rotate: -4deg; } }
+/* Aba do vídeo complementar (clase animada...) ainda não aberta: quando as abas chegam à tela (AbasDeVideo marca
+   data-chamar), um anel se abre duas vezes em volta e o ícone dá um giro, para o aluno notar que existe. Uma vez só */
+@keyframes aba-chama-anel { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 80%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@keyframes aba-chama-icone { 0%, 100% { scale: 1; rotate: 0deg; } 30% { scale: 1.4; rotate: -18deg; } 60% { scale: 0.95; rotate: 10deg; } 80% { scale: 1.05; rotate: -4deg; } }
 @media (prefers-reduced-motion: no-preference) {
-  .aba-chama { animation: aba-chama-anel 2.6s ease-out 0.8s infinite; }
-  .aba-chama svg { animation: aba-chama-icone 2.6s ease-out 0.8s infinite; }
-  .aba-chama:hover, .aba-chama:hover svg { animation: none; }
+  [data-chamar] .aba-chama { animation: aba-chama-anel 1s ease-out 0.3s 2; }
+  [data-chamar] .aba-chama svg { animation: aba-chama-icone 0.9s ease-out 0.3s; }
 }
 /* Data de hoje ou de amanhã no painel: o quadrinho treme ao entrar */
 @keyframes alerta-data { 0%, 45%, 100% { rotate: 0deg; } 8%, 24% { rotate: -7deg; } 16%, 32% { rotate: 7deg; } 38% { rotate: -3deg; } }

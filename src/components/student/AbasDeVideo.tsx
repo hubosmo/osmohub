@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type AbaDeVideo = {
   id: string;
@@ -12,12 +12,25 @@ export type AbaDeVideo = {
 };
 
 // Seletor entre o vídeo principal e os complementares do tema. Só a aba escolhida fica montada,
-// então só há um player (e um rastreador de "vídeo assistido") por vez. A aba complementar chama a atenção
-// (anel que pulsa e ícone que brilha) até o aluno abrir ela uma vez
+// então só há um player (e um rastreador de "vídeo assistido") por vez. A aba complementar ainda não aberta chama a
+// atenção uma vez, quando as abas chegam à tela (anel que pulsa e ícone que gira; desenho em globals.css)
 export function AbasDeVideo({ abas }: { abas: AbaDeVideo[] }) {
   const [ativaId, setAtivaId] = useState(abas[0].id);
   const [abertas, setAbertas] = useState<string[]>([abas[0].id]);
   const ativa = abas.find((a) => a.id === ativaId) ?? abas[0];
+  const lista = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = lista.current;
+    if (!el) return;
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      el.dataset.chamar = "";
+      observador.disconnect();
+    }, { rootMargin: "0px 0px -80px 0px" });
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
 
   function abrir(id: string) {
     setAtivaId(id);
@@ -26,7 +39,7 @@ export function AbasDeVideo({ abas }: { abas: AbaDeVideo[] }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="tablist" aria-label="Versión del video" className="flex flex-wrap gap-2">
+      <div ref={lista} role="tablist" aria-label="Versión del video" className="flex flex-wrap gap-2">
         {abas.map((aba) => {
           const escolhida = aba.id === ativa.id;
           const chama = aba.destaque && !abertas.includes(aba.id);
