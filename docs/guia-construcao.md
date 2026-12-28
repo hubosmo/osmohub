@@ -428,6 +428,7 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Definir planos e meios de pagamento
 - [ ] Controle de acesso por disciplina, amostra grátis e acesso pelo admin (hoje todo cadastro vê tudo) — regras no [ADR 0049](decisions/0049-regras-de-acesso-ao-conteudo.md)
   - [x] Tabela de acessos e tela «Accesos» no admin
+- [x] Painel «Finanzas» no admin (receita, recorrente, vencimentos, bajas, conversão, pagos) e admin no celular (Dashboard, Finanzas e Accesos; conteúdo fica para o computador)
 - [x] Prova gratuita de 30 minutos e bloqueio no servidor (ADR 0050) — pronta e desligada; falta liberar os alunos atuais, aplicar a migration e ligar `PRUEBA_GRATIS`
 - [x] Pagamento único em pesos pelo Mercado Pago, com liberação automática do acesso (ADR 0051)
 - [x] Mensal em pesos por débito automático (assinatura do Mercado Pago) e botão de cancelar em «Tu suscripción»; Pix e arrependimento pendentes

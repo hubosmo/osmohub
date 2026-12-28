@@ -225,10 +225,12 @@
     },
     "layout.admin": {
       "status": "done",
-      "description": "Layout do painel admin com sidebar admin",
+      "description": "Layout do painel admin com sidebar admin; no celular, barra com gaveta (Dashboard, Finanzas e Accesos adaptados)",
       "files": [
         "src/components/layout/AdminLayout.tsx",
         "src/components/layout/AdminSidebar.tsx",
+        "src/components/layout/AdminMenuMovil.tsx",
+        "src/components/layout/admin-nav.ts",
         "src/app/(admin)/layout.tsx"
       ],
       "depends_on": [
@@ -983,6 +985,37 @@
         "accesos"
       ],
       "notes": "Etapa 1 (tabela e tela). Faltam: temas de amostra grátis e cadeados com bloqueio no servidor."
+    },
+    "admin.finanzas": {
+      "status": "done",
+      "description": "Painel financeiro do admin (Oxígeno): receita do período e variação, recorrente do débito automático, alunos ativos, vencimentos, bajas, conversão da prova gratuita e pagos. Adaptado ao celular",
+      "files": [
+        "src/app/(admin)/admin/finanzas/page.tsx",
+        "src/lib/db/finanzas.ts",
+        "src/components/admin/DashboardNegocio.tsx",
+        "src/components/admin/finanzas/Resumen.tsx",
+        "src/components/admin/finanzas/GraficoMensual.tsx",
+        "src/components/admin/finanzas/Desglose.tsx",
+        "src/components/admin/finanzas/ListaVencimientos.tsx",
+        "src/components/admin/finanzas/ListaPagos.tsx",
+        "src/components/admin/finanzas/Indicadores.tsx",
+        "src/components/admin/finanzas/Seccion.tsx",
+        "src/components/admin/finanzas/formato.ts"
+      ],
+      "depends_on": [
+        "layout.admin",
+        "admin.accesos",
+        "foundation.prisma"
+      ],
+      "used_by": [],
+      "tables": [
+        "pagos",
+        "accesos",
+        "suscripciones",
+        "pruebas",
+        "users"
+      ],
+      "notes": "Valores brutos (sem a taxa do Mercado Pago). Líquido exige guardar a taxa na confirmação (migration)."
     },
     "admin.novedades": {
       "status": "in_progress",

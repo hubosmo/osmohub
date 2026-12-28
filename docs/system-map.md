@@ -72,7 +72,9 @@
 │       query: back, time, attempts, exclude
 │
 └── /admin
-    ├── /admin                           ← painel inicial
+    ├── /admin                           ← painel inicial: números do negócio (Oxígeno) e do conteúdo
+    ├── /admin/finanzas                  ← painel financeiro (Oxígeno): receita, recorrente, vencimentos, bajas, conversão, pagos
+    ├── /admin/accesos                   ← acessos por e-mail (Oxígeno)
     ├── /admin/content                   ← árvore de conteúdo (ContentTree)
     ├── /admin/quizzes                   ← lista de quizzes
     └── /admin/quizzes/[id]              ← builder do quiz (QuizPanel)
@@ -181,8 +183,10 @@ src/components/layout/
     MobileDrawer.tsx     → gaveta mobile com acordeão de cursos e disciplinas, tema, usuário e logout
     nav-links.ts         → OTHER_NAV (inclui VIDEOS), isCursosActive, isPathActive
   Sidebar.tsx           → sidebar colapsável desktop
-  AdminLayout.tsx       → layout admin (sidebar + conteúdo)
-  AdminSidebar.tsx      → menu lateral do admin, recolhível (ícones só; escolha salva em localStorage "osmo-admin-sidebar")
+  AdminLayout.tsx       → layout admin (sidebar + conteúdo; no celular, barra com AdminMenuMovil)
+  AdminSidebar.tsx      → menu lateral do admin, recolhível (ícones só; escolha salva em localStorage "osmo-admin-sidebar"); some no celular
+  AdminMenuMovil.tsx    → admin no celular: botão de menu e gaveta (páginas do celular, «Mejor en la computadora», tema, volver, cerrar sesión)
+  admin-nav.ts          → ADMIN_NAV (com `movil`: Dashboard, Finanzas e Accesos são as páginas adaptadas ao celular) e itemAtivo
   ThemeToggle.tsx       → botão dark/light
   TopLoader.tsx         → barra de progresso de navegação
   PageTransition.tsx    → fade-in entre páginas (sem AnimatePresence, ver ADR 0007)
@@ -281,6 +285,8 @@ src/components/student/
 ### Admin
 ```
 src/components/admin/
+  DashboardNegocio.tsx      → cartões do topo do /admin (alunos ativos, receita do mês, vencem na semana, pagos a revisar)
+  finanzas/                 → página /admin/finanzas: Resumen, GraficoMensual (barras CSS), Desglose (por plano/matéria), ListaVencimientos (filtro 7/30 dias, vencidos, e-mail de lembrete), ListaPagos, Indicadores, Seccion, formato.ts
   AdminNavGuard.tsx         → bloqueia navegação com mudanças não salvas
   AdminSaveForm.tsx         → form wrapper com submit automático (avisa `stores/admin-salvando` enquanto salva)
   ExcluirConteudoButton.tsx → "Eliminar" dos painéis: modal com o que vai junto e confirmação pelo nome (ADR 0020)
@@ -545,7 +551,7 @@ opcoes               → opções de uma questão (texto, imagem_url, correta)
 
 ### Accesos (ADR 0049, só Oxígeno: `recursos.controleDeAcesso`)
 
-- Admin: `/admin/accesos` (dar acesso por e-mail, disciplinas e vencimento; buscar, reenviar convite, mudar vencimento e quitar). Componentes em `components/admin/accesos/`; actions em `lib/actions/content-accesos.ts`; consultas em `lib/db/accesos.ts`; datas em `lib/accesos.ts`; convite em `lib/auth/convidar.ts` (modelo «Invite user» do Supabase). Quem já tem conta e não tinha acesso recebe `lib/email/acceso-liberado.ts` (Resend, variável `RESEND_API_KEY`; HTML gerado por `supabase/emails/gerar.py`).
+- Admin: `/admin/accesos` (dar acesso por e-mail, disciplinas e vencimento; buscar, reenviar convite, mudar vencimento e quitar). Componentes em `components/admin/accesos/`; painel financeiro em `/admin/finanzas` com consultas em `lib/db/finanzas.ts` (valores brutos, pesos e reais separados); actions em `lib/actions/content-accesos.ts`; consultas em `lib/db/accesos.ts`; datas em `lib/accesos.ts`; convite em `lib/auth/convidar.ts` (modelo «Invite user» do Supabase). Quem já tem conta e não tinha acesso recebe `lib/email/acceso-liberado.ts` (Resend, variável `RESEND_API_KEY`; HTML gerado por `supabase/emails/gerar.py`).
 - Ainda não há bloqueio de conteúdo: a tabela `accesos` só registra.
 
 ## Marcas: Osmo e Oxígeno (ADR 0019)

@@ -11,7 +11,7 @@ import { cambiarVencimiento, quitarAcceso, reenviarInvitacion, type RespuestaAcc
 
 export type FilaAcceso = { id: string; email: string; nome: string | null; curso: string; vence: string; venceDia: string; vencido: boolean; temConta: boolean };
 
-const BOTAO = "btn-capa flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg";
+const BOTAO = "btn-capa flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg";
 const FALLA: RespuestaAcceso = { ok: false, mensaje: "No se pudo completar. Intenta de nuevo." };
 
 function Etiqueta({ color, children }: { color: string; children: React.ReactNode }) {
@@ -52,7 +52,7 @@ export function ListaDeAccesos({ accesos, hoy }: { accesos: FilaAcceso[]; hoy: s
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre o correo…" aria-label="Buscar por nombre o correo" className={`${CAMPO} max-w-xs`} style={ESTILO_CAMPO} />
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre o correo…" aria-label="Buscar por nombre o correo" className={`${CAMPO} w-full sm:max-w-xs`} style={ESTILO_CAMPO} />
         {respuesta && <p role="status" className="text-sm" style={{ color: respuesta.ok ? "var(--success)" : "var(--error)" }}>{respuesta.mensaje}</p>}
       </div>
 
@@ -60,7 +60,8 @@ export function ListaDeAccesos({ accesos, hoy }: { accesos: FilaAcceso[]; hoy: s
         <div key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-4 py-3" style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}>
           <div className="min-w-0 flex-1 basis-56">
             <p className="truncate text-sm font-semibold" style={{ color: "var(--text-primary)" }}>{a.nome ?? a.email}</p>
-            <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{a.nome ? `${a.email} · ` : ""}{a.curso} · vence el {a.vence}</p>
+            {a.nome && <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{a.email}</p>}
+            <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{a.curso} · vence el {a.vence}</p>
           </div>
           {a.vencido ? <Etiqueta color="var(--error)">Vencido</Etiqueta> : a.temConta ? <Etiqueta color="var(--success)">Con cuenta</Etiqueta> : <Etiqueta color="var(--text-secondary)">Sin cuenta todavía</Etiqueta>}
           <div className="flex items-center gap-1">

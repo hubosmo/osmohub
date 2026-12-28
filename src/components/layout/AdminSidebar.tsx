@@ -2,24 +2,16 @@
 
 import { Dica } from "@/components/ui/Dica";
 import Link from "next/link";
-import { ArrowLeft, BookMarked, Box, HelpCircle, KeyRound, LayoutDashboard, LayoutPanelLeft, Megaphone, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import { MARCA } from "@/lib/brand";
-
-const ADMIN_NAV = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/content", label: "Contenido", icon: LayoutPanelLeft },
-  { href: "/admin/quizzes", label: "Quizzes", icon: HelpCircle },
-  { href: "/admin/modelos-3d", label: "Modelos 3D", icon: Box },
-  { href: "/admin/glosario", label: "Glosario", icon: BookMarked },
-  { href: "/admin/novedades", label: "Novedades", icon: Megaphone },
-  ...(MARCA.recursos.controleDeAcesso ? [{ href: "/admin/accesos", label: "Accesos", icon: KeyRound }] : []),
-  // "Simulaciones" (/admin/simulaciones) e "Usuarios" (/admin/usuarios) voltam ao menu quando as páginas existirem
-];
+import { ADMIN_NAV, itemAtivo } from "./admin-nav";
 
 // Menu lateral do admin, recolhível: no modo recolhido mostra só os ícones (o nome vira dica ao passar o mouse).
-// A escolha fica salva no navegador (ADR 0013).
+// A escolha fica salva no navegador (ADR 0013). No celular some e o menu vira a gaveta de AdminMenuMovil.
 export function AdminSidebar() {
+  const pathname = usePathname();
   const [guardado, guardar] = useLocalStorageValue("osmo-admin-sidebar");
   const recogido = guardado === "recogido";
 
@@ -27,7 +19,7 @@ export function AdminSidebar() {
 
   return (
     <aside
-      className="flex shrink-0 flex-col border-r border-border bg-bg-surface transition-[width] duration-200"
+      className="hidden shrink-0 flex-col border-r md:flex border-border bg-bg-surface transition-[width] duration-200"
       style={{ width: recogido ? "4rem" : "15rem" }}
     >
       <div className={`flex h-16 items-center border-b border-border ${recogido ? "justify-center px-0" : "px-6"}`}>
@@ -42,7 +34,8 @@ export function AdminSidebar() {
             <Link
               href={href}
               aria-label={label}
-              className={`${itemClase} text-text-secondary hover:bg-bg-elevated hover:text-text-primary`}
+              aria-current={itemAtivo(pathname, href) ? "page" : undefined}
+              className={`${itemClase} ${itemAtivo(pathname, href) ? "bg-bg-elevated text-text-primary" : "text-text-secondary"} hover:bg-bg-elevated hover:text-text-primary`}
             >
               <Icon className="h-5 w-5 shrink-0" />
               {!recogido && label}

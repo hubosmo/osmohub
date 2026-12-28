@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpen, Layers, FolderOpen, FileText, Users } from "lucide-react";
 import { getStatsAdmin } from "@/lib/db/admin";
 import { MARCA, nomeDoNivel, novoNivel } from "@/lib/brand";
+import { DashboardNegocio } from "@/components/admin/DashboardNegocio";
 
 export const metadata = { title: "Dashboard Admin" };
 
@@ -20,17 +21,25 @@ export default async function AdminPage() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
+    <div className="mx-auto max-w-5xl">
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-xl font-bold md:text-2xl" style={{ color: "var(--text-primary)" }}>
           Panel de administración
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          Gestiona el contenido de la plataforma {MARCA.nome}
+          {MARCA.recursos.controleDeAcesso ? `Cómo va ${MARCA.nome} hoy` : `Gestiona el contenido de la plataforma ${MARCA.nome}`}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 mb-8">
+      {/* O negócio primeiro (só na marca que vende); o conteúdo embaixo */}
+      {MARCA.recursos.controleDeAcesso && (
+        <section className="mb-8 flex flex-col gap-3">
+          <DashboardNegocio />
+        </section>
+      )}
+
+      <h2 className="mb-3 text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>Contenido</h2>
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-3 lg:grid-cols-5 mb-8">
         {cards.map(({ label, value, icon: Icon, href, color }) => {
           const conteudo = (
             <>
@@ -38,18 +47,18 @@ export default async function AdminPage() {
                 <Icon className="h-5 w-5" style={{ color }} />
               </div>
               <div>
-                <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{value}</p>
-                <p className="text-xs" style={{ color: "var(--text-muted)" }}>{label}</p>
+                <p className="text-xl font-bold md:text-2xl" style={{ color: "var(--text-primary)" }}>{value}</p>
+                <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{label}</p>
               </div>
             </>
           );
           const estilo = { backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)" };
           return href ? (
-            <Link key={label} href={href} className="flex flex-col gap-3 rounded-xl p-5 transition-shadow hover:shadow-md" style={estilo}>
+            <Link key={label} href={href} className="flex flex-col gap-2 rounded-xl p-3 transition-shadow hover:shadow-md md:gap-3 md:p-5" style={estilo}>
               {conteudo}
             </Link>
           ) : (
-            <div key={label} className="flex flex-col gap-3 rounded-xl p-5" style={estilo}>
+            <div key={label} className="flex flex-col gap-2 rounded-xl p-3 md:gap-3 md:p-5" style={estilo}>
               {conteudo}
             </div>
           );
