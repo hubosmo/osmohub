@@ -108,7 +108,7 @@ export default async function TopicoPage({ params }: PageProps) {
   return (
     // Escapa o padding do StudentLayout (px-4 lg:px-8 py-6)
     <div className="-mx-4 lg:-mx-8 -mt-6">
-      <TopicTour incluirAtlas3d={modelos3d.length > 0} />
+      <TopicTour secoes={{ objetivo: !!topico.objetivo, video: partesProgresso.temVideo, atlas: !!hasImages, atlas3d: modelos3d.length > 0, cuestionario: hasQuiz }} />
       <LastTopicTracker data={{
         topicoId: topico.id,
         path: topicoPath,

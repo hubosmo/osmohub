@@ -57,19 +57,37 @@ const PASO_ATLAS_3D = {
   targetId: "atlas3d-tour",
 };
 
-// El paso del atlas 3D solo existe cuando el tema tiene modelos; va justo después del atlas de imágenes
-function montarPasos(incluirAtlas3d: boolean) {
-  if (!incluirAtlas3d) return PASOS_BASE;
+// O que o tema tem: cada passo só entra se a seção dele existir (sem isso, o passo escurece a tela e fala de uma
+// seção ausente). «Completa tu tema» sempre existe
+export type SecoesDoTour = { objetivo: boolean; video: boolean; atlas: boolean; atlas3d: boolean; cuestionario: boolean };
+
+const SECAO_DO_PASSO: Record<string, keyof SecoesDoTour | null> = {
+  objetivo: "objetivo", "video-tour": "video", "atlas-tour": "atlas", "atlas3d-tour": "atlas3d", "cuestionario-tour": "cuestionario", continua: null,
+};
+
+// O passo do atlas 3D vai logo depois do atlas de imagens
+function montarPasos(secoes: SecoesDoTour) {
   const i = PASOS_BASE.findIndex((p) => p.targetId === "atlas-tour");
-  const pos = i === -1 ? PASOS_BASE.findIndex((p) => p.targetId === "cuestionario-tour") : i + 1;
-  return [...PASOS_BASE.slice(0, pos), PASO_ATLAS_3D, ...PASOS_BASE.slice(pos)];
+  const todos = [...PASOS_BASE.slice(0, i + 1), PASO_ATLAS_3D, ...PASOS_BASE.slice(i + 1)];
+  return todos.filter((p) => {
+    const secao = SECAO_DO_PASSO[p.targetId];
+    return secao === null || secao === undefined || secoes[secao];
+  });
 }
 
-export function TopicTour({ incluirAtlas3d = false }: { incluirAtlas3d?: boolean }) {
-  const STEPS = useMemo(() => montarPasos(incluirAtlas3d), [incluirAtlas3d]);
+export function TopicTour({ secoes }: { secoes: SecoesDoTour }) {
+  const STEPS = useMemo(() => montarPasos(secoes), [secoes]);
   const isClient = useIsClient();
   const [tourSeen, markTourSeen] = useLocalStorageValue(TOUR_KEY);
-  const visible = isClient && tourSeen === null;
+  // Uma vez por navegador. A marca é gravada assim que o recorrido abre, com o id desta montagem: recarregar ou sair
+  // do tema no meio não repete, e aqui ele segue aberto até o aluno fechar
+  const [VISITA] = useState(() => `aberto:${Math.random().toString(36).slice(2)}`);
+  const [fechado, setFechado] = useState(false);
+  const visible = isClient && !fechado && (tourSeen === null || tourSeen === VISITA);
+
+  useEffect(() => {
+    if (isClient && tourSeen === null) markTourSeen(VISITA);
+  }, [isClient, tourSeen, markTourSeen, VISITA]);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<TargetRect | null>(null);
   const [vp, setVp] = useState({ w: 0, h: 0 });
@@ -174,6 +192,7 @@ export function TopicTour({ incluirAtlas3d = false }: { incluirAtlas3d?: boolean
   function dismiss() {
     if (scrollTimer.current) clearTimeout(scrollTimer.current);
     unlockScroll();
+    setFechado(true);
     markTourSeen("1");
   }
 

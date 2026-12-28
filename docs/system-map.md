@@ -23,7 +23,7 @@
 | **Página de tópico** | Vídeo, Artigo (Tiptap), Atlas (imagens + carrossel), Tabelas, Cuestionario (card + configuração de sessão) |
 | **Quiz — aluno** | Sessão em tela cheia (`QuizPlayer`): timer em contagem regressiva, 1 ou 2 tentativas, navegação para questões já respondidas, filtro por termo, tela de resultado personalizada, retorno ao tópico de origem |
 | **Quiz — admin** | `/admin/quizzes` (lista) e `/admin/quizzes/[id]` (builder: questões, opções, imagens, termos, publicar), vínculo N:N a tópicos (`QuizLinker`) |
-| **Tour de onboarding** | TopicTour (5 passos, +1 de Atlas 3D quando o tópico tem modelos, localStorage, estilo Kenhub) |
+| **Tour de onboarding** | TopicTour (um passo por seção que o tema tem, mais «Completa tu tema»; uma vez por navegador, marcado em localStorage assim que abre; estilo Kenhub) |
 | **Admin — conteúdo** | CRUD Cursos, Disciplinas, Áreas, Tópicos, Atlas, Tabelas, Vídeo (embed), Artigo |
 | **Hooks/utils** | useIsMobile, LastTopicTracker, MobileIndiceBar, TopicSearch |
 
@@ -110,7 +110,7 @@
   └── Lista de tópicos com badges (vídeo, artigo, duração)
     ↓ clica em tópico
 [/cursos/[curso]/[disciplina]/[area]/[topico]]  →  TopicoPage
-  ├── TopicTour (1ª visita — floating card 5 passos, +Atlas 3D se houver modelos)
+  ├── TopicTour (1ª visita no navegador — floating card, só com os passos das seções que o tema tem)
   ├── LastTopicTracker (salva no banco para ContinuarUnidad)
   ├── Breadcrumb sticky (top:0)
   ├── MobileIndiceBar (índice de seções — mobile)
