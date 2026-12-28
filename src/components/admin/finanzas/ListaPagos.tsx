@@ -2,12 +2,14 @@ import type { PagoResumo } from "@/lib/db/finanzas";
 import { Etiqueta, Vacio } from "./Seccion";
 import { PLAZO, dinero, fecha } from "./formato";
 
-const STATUS: Record<string, { rotulo: string; cor: string }> = {
+export const STATUS: Record<string, { rotulo: string; cor: string }> = {
   aprobado: { rotulo: "Aprobado", cor: "var(--success)" },
   pendiente: { rotulo: "Pendiente", cor: "var(--warning)" },
   revisar: { rotulo: "Revisar", cor: "var(--error)" },
   reembolsado: { rotulo: "Reembolsado", cor: "var(--text-muted)" },
   contracargo: { rotulo: "Contracargo", cor: "var(--error)" },
+  rechazado: { rotulo: "Rechazado", cor: "var(--text-muted)" },
+  cancelado: { rotulo: "Cancelado", cor: "var(--text-muted)" },
 };
 
 // Cartões empilhados (cabem no celular): aluno, matérias e plano à esquerda; valor e situação à direita

@@ -74,6 +74,8 @@
 └── /admin
     ├── /admin                           ← painel inicial: números do negócio (Oxígeno) e do conteúdo
     ├── /admin/finanzas                  ← painel financeiro (Oxígeno): receita, recorrente, vencimentos, bajas, conversão, pagos
+    ├── /admin/finanzas/pagos            ← todos os pagamentos: filtros no endereço (estado, periodo, moneda, plan, q, mostrar), soma do filtrado, «Cargar más» de 50
+    ├── /admin/finanzas/pagos/csv        ← GET: CSV do que está filtrado («;» e BOM UTF-8, até 10.000 linhas); confere o admin na própria rota
     ├── /admin/accesos                   ← acessos por e-mail (Oxígeno)
     ├── /admin/content                   ← árvore de conteúdo (ContentTree)
     ├── /admin/quizzes                   ← lista de quizzes
@@ -286,6 +288,7 @@ src/components/student/
 ```
 src/components/admin/
   DashboardNegocio.tsx      → cartões do topo do /admin (alunos ativos, receita do mês, vencem na semana, pagos a revisar)
+  pagos/                    → FiltrosPagos (busca, selects, bolhas de estado, Exportar CSV) e TablaPagos (tabela no computador, cartões no celular); filtros em lib/pagos-filtros.ts, consulta em lib/db/pagos-lista.ts
   EsqueletoAdmin.tsx        → esqueleto de carregamento (loading.tsx) de Finanzas e Accesos
   finanzas/                 → página /admin/finanzas (consultas em lib/db/finanzas.ts e finanzas-alunos.ts, somas no banco): Atencion (revisar em lista; pagos sem terminar recolhidos), Resumen, GraficoMensual (barras CSS), Desglose (por plano/matéria), ListaVencimientos (filtro 7/30 dias, vencidos, «Solo deben renovar», mostra 8 e leva a Accesos para o resto, e-mail de lembrete), Desglose com top 5 e «Ver todas», ListaPagos, Indicadores, Seccion, formato.ts
   AdminNavGuard.tsx         → bloqueia navegação com mudanças não salvas

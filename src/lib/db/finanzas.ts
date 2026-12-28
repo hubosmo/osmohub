@@ -26,7 +26,7 @@ const DEVOLVIDO = ["reembolsado", "contracargo"];
 const DIA = 86_400_000;
 
 // Primeiro dia do mês (na Argentina) `voltar` meses antes do mês de `agora`
-function inicioDoMes(agora: Date, voltar: number): Date {
+export function inicioDoMes(agora: Date, voltar: number): Date {
   const [a, m] = diaNaArgentina(agora).split("-").map(Number);
   const d = new Date(Date.UTC(a, m - 1 - voltar, 1));
   return new Date(`${d.toISOString().slice(0, 7)}-01T00:00:00-03:00`);

@@ -76,7 +76,7 @@ export default async function FinanzasPage({ searchParams }: { searchParams: Pro
         <Indicadores painel={painel} />
       </Seccion>
 
-      <Seccion titulo="Últimos pagos">
+      <Seccion titulo="Últimos pagos" acao={<Link href="/admin/finanzas/pagos" className="text-sm font-semibold" style={{ color: "var(--accent)" }}>Ver todos →</Link>}>
         <ListaPagos pagos={painel.ultimos} vacio="Todavía no hay pagos aprobados." />
       </Seccion>
     </div>
