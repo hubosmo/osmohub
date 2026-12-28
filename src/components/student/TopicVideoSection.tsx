@@ -37,7 +37,11 @@ type VideoExtraProps = VideoProps & { tipo: string };
 
 type Props = { video: VideoProps | null; extras?: VideoExtraProps[]; playerId?: string; topicoId?: string; jaAssistido?: boolean; posicaoInicial?: number };
 
-// Sem vídeo complementar, mostra só o player; com ele, o aluno escolhe entre as versões
+// Texto de verdade, não só tags vazias que o editor deixa (ex.: «<p></p>»)
+const temTexto = (html: string | null) => !!html && html.replace(/<[^>]*>|&nbsp;/g, "").trim().length > 0;
+
+// Sem vídeo complementar, mostra só o player; com ele, o aluno escolhe entre as versões. O complementar sem texto
+// próprio usa o do vídeo principal: em geral é o mesmo tema
 export function TopicVideoSection({ video, extras = [], playerId, topicoId, jaAssistido = false, posicaoInicial = 0 }: Props) {
   const principal = <PlayerDoVideo video={video} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} posicaoInicial={posicaoInicial} guardarPosicao />;
   if (!video || extras.length === 0) return principal;
@@ -51,7 +55,7 @@ export function TopicVideoSection({ video, extras = [], playerId, topicoId, jaAs
           rotulo: rotuloDoVideoExtra(extra.tipo),
           icone: <Sparkles className="h-4 w-4" aria-hidden="true" />,
           destaque: true,
-          conteudo: <PlayerDoVideo video={extra} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} />,
+          conteudo: <PlayerDoVideo video={temTexto(extra.descricao) ? extra : { ...extra, descricao: video.descricao }} playerId={playerId} topicoId={topicoId} jaAssistido={jaAssistido} />,
         })),
       ]}
     />
