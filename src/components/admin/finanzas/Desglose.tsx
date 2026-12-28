@@ -1,16 +1,20 @@
+import { ChevronDown } from "lucide-react";
 import type { Linha } from "@/lib/db/finanzas";
 import { Vacio } from "./Seccion";
 import { dinero } from "./formato";
 
-// Lista com barra proporcional: quanto cada plano ou matéria trouxe no período
-export function Desglose({ linhas, rotulo, vacio }: { linhas: Linha[]; rotulo?: (nome: string) => string; vacio: string }) {
+type Props = { linhas: Linha[]; rotulo?: (nome: string) => string; vacio: string; limite?: number; rotuloMais?: string };
+
+// Lista com barra proporcional: quanto cada plano ou matéria trouxe no período. Com `limite`, as primeiras ficam à
+// vista e o resto abre em «Ver todas» (sem JavaScript: <details>)
+export function Desglose({ linhas, rotulo, vacio, limite, rotuloMais = "" }: Props) {
   const total = linhas.reduce((a, l) => a + l.valor.ARS, 0);
   const temReais = linhas.some((l) => l.valor.BRL > 0);
   if (linhas.every((l) => l.cantidad === 0)) return <Vacio>{vacio}</Vacio>;
+  const visiveis = limite ? linhas.slice(0, limite) : linhas;
+  const resto = limite ? linhas.slice(limite) : [];
 
-  return (
-    <ul className="flex flex-col gap-3">
-      {linhas.map((l) => {
+  const item = (l: Linha) => {
         const parte = total > 0 ? Math.round((l.valor.ARS / total) * 100) : 0;
         return (
           <li key={l.nome} className="flex flex-col gap-1">
@@ -31,7 +35,21 @@ export function Desglose({ linhas, rotulo, vacio }: { linhas: Linha[]; rotulo?: 
             </div>
           </li>
         );
-      })}
-    </ul>
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3">{visiveis.map(item)}</ul>
+      {resto.length > 0 && (
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--accent)" }}>
+            <span className="group-open:hidden">Ver todas las {rotuloMais} ({linhas.length})</span>
+            <span className="hidden group-open:inline">Ver menos</span>
+            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <ul className="mt-3 flex flex-col gap-3">{resto.map(item)}</ul>
+        </details>
+      )}
+    </div>
   );
 }

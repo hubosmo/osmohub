@@ -52,9 +52,9 @@ export async function DashboardNegocio() {
         href="/admin/finanzas"
         icone={AlertTriangle}
         rotulo="Pagos a revisar"
-        valor={String(painel.atencion.length)}
-        detalle={painel.atencion.length ? "Pendientes o en revisión" : "Todo en orden"}
-        alerta={painel.atencion.some((p) => p.status === "revisar")}
+        valor={String(painel.revisar.length)}
+        detalle={painel.pendientes.total ? `${painel.pendientes.total} sin terminar esta semana` : painel.revisar.length ? "Monto o moneda distintos" : "Todo en orden"}
+        alerta={painel.revisar.length > 0}
       />
     </div>
   );

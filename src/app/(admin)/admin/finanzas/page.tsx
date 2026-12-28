@@ -8,6 +8,7 @@ import { Desglose } from "@/components/admin/finanzas/Desglose";
 import { ListaVencimientos } from "@/components/admin/finanzas/ListaVencimientos";
 import { ListaPagos } from "@/components/admin/finanzas/ListaPagos";
 import { Indicadores } from "@/components/admin/finanzas/Indicadores";
+import { Atencion } from "@/components/admin/finanzas/Atencion";
 import { Seccion } from "@/components/admin/finanzas/Seccion";
 import { PLAZO } from "@/components/admin/finanzas/formato";
 
@@ -51,11 +52,7 @@ export default async function FinanzasPage({ searchParams }: { searchParams: Pro
 
       <Resumen painel={painel} rotuloAnterior={ANTERIOR[periodo]} />
 
-      {painel.atencion.length > 0 && (
-        <Seccion titulo="Requieren atención" detalle="Pagos en revisión (monto o moneda distintos) y pendientes de los últimos 7 días">
-          <ListaPagos pagos={painel.atencion} vacio="" />
-        </Seccion>
-      )}
+      <Atencion revisar={painel.revisar} pendientes={painel.pendientes} />
 
       <Seccion titulo="Vencimientos" detalle="Quién vence pronto y si se renueva solo. El sobre abre un correo listo para recordarle">
         <ListaVencimientos proximos={painel.vencimientos} vencidos={painel.vencidos} agora={agora.getTime()} />
@@ -71,7 +68,7 @@ export default async function FinanzasPage({ searchParams }: { searchParams: Pro
           <Desglose linhas={painel.porPlazo} rotulo={(id) => PLAZO[id] ?? id} vacio="Sin ventas en este período." />
         </Seccion>
         <Seccion titulo="Por materia" detalle="Un pago de varias materias se reparte entre ellas">
-          <Desglose linhas={painel.porMateria} vacio="Sin ventas en este período." />
+          <Desglose linhas={painel.porMateria} vacio="Sin ventas en este período." limite={5} rotuloMais="materias" />
         </Seccion>
       </div>
 

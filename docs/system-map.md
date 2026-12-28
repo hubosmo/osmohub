@@ -286,7 +286,8 @@ src/components/student/
 ```
 src/components/admin/
   DashboardNegocio.tsx      → cartões do topo do /admin (alunos ativos, receita do mês, vencem na semana, pagos a revisar)
-  finanzas/                 → página /admin/finanzas: Resumen, GraficoMensual (barras CSS), Desglose (por plano/matéria), ListaVencimientos (filtro 7/30 dias, vencidos, e-mail de lembrete), ListaPagos, Indicadores, Seccion, formato.ts
+  EsqueletoAdmin.tsx        → esqueleto de carregamento (loading.tsx) de Finanzas e Accesos
+  finanzas/                 → página /admin/finanzas (consultas em lib/db/finanzas.ts e finanzas-alunos.ts, somas no banco): Atencion (revisar em lista; pagos sem terminar recolhidos), Resumen, GraficoMensual (barras CSS), Desglose (por plano/matéria), ListaVencimientos (filtro 7/30 dias, vencidos, «Solo deben renovar», mostra 8 e leva a Accesos para o resto, e-mail de lembrete), Desglose com top 5 e «Ver todas», ListaPagos, Indicadores, Seccion, formato.ts
   AdminNavGuard.tsx         → bloqueia navegação com mudanças não salvas
   AdminSaveForm.tsx         → form wrapper com submit automático (avisa `stores/admin-salvando` enquanto salva)
   ExcluirConteudoButton.tsx → "Eliminar" dos painéis: modal com o que vai junto e confirmação pelo nome (ADR 0020)

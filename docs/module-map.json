@@ -995,8 +995,13 @@
       "description": "Painel financeiro do admin (Oxígeno): receita do período e variação, recorrente do débito automático, alunos ativos, vencimentos, bajas, conversão da prova gratuita e pagos. Adaptado ao celular",
       "files": [
         "src/app/(admin)/admin/finanzas/page.tsx",
+        "src/app/(admin)/admin/finanzas/loading.tsx",
+        "src/app/(admin)/admin/accesos/loading.tsx",
         "src/lib/db/finanzas.ts",
+        "src/lib/db/finanzas-alunos.ts",
         "src/components/admin/DashboardNegocio.tsx",
+        "src/components/admin/EsqueletoAdmin.tsx",
+        "src/components/admin/finanzas/Atencion.tsx",
         "src/components/admin/finanzas/Resumen.tsx",
         "src/components/admin/finanzas/GraficoMensual.tsx",
         "src/components/admin/finanzas/Desglose.tsx",
@@ -1019,7 +1024,7 @@
         "pruebas",
         "users"
       ],
-      "notes": "Valores brutos (sem a taxa do Mercado Pago). Líquido exige guardar a taxa na confirmação (migration)."
+      "notes": "Somas e contagens no banco (groupBy e SQL); só as listas da tela trazem linhas. Valores brutos (sem a taxa do Mercado Pago). Líquido exige guardar a taxa na confirmação (migration)."
     },
     "admin.novedades": {
       "status": "in_progress",

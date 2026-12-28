@@ -13,14 +13,14 @@ function Numero({ valor, rotulo, detalle, cor = "var(--text-primary)" }: { valor
 
 // Bajas do período e conversão da prova gratuita em compra
 export function Indicadores({ painel }: { painel: PainelFinanzas }) {
-  const { bajas, prueba, moedas } = painel;
+  const { bajas, prueba, moedas, vencidos } = painel;
   const conversao = prueba.iniciadas > 0 ? Math.round((prueba.compraron / prueba.iniciadas) * 100) : null;
   const devolvido = moedas.ARS.devuelto + moedas.BRL.devuelto;
 
   return (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
       <Numero valor={String(bajas.suscripciones)} rotulo="Débitos cancelados" detalle="Dejan de cobrarse; el acceso sigue hasta lo pagado" cor={bajas.suscripciones ? "var(--error)" : undefined} />
-      <Numero valor={String(bajas.sinRenovar)} rotulo="Vencieron sin renovar" detalle="Alumnos que perdieron todo acceso" cor={bajas.sinRenovar ? "var(--warning)" : undefined} />
+      <Numero valor={String(vencidos.total)} rotulo="Vencieron sin renovar" detalle="Alumnos que perdieron todo acceso" cor={vencidos.total ? "var(--warning)" : undefined} />
       <Numero
         valor={conversao === null ? "—" : `${conversao}%`}
         rotulo="Prueba gratis → compra"
