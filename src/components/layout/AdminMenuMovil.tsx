@@ -10,7 +10,7 @@ import { logoutAction } from "@/lib/actions/auth";
 import { MARCA } from "@/lib/brand";
 import { OVERLAY, SMOOTH } from "@/lib/motion";
 import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
-import { ADMIN_NAV, itemAtivo, type ItemAdmin } from "./admin-nav";
+import { GRUPOS_ADMIN, itemAtivo, type ItemAdmin } from "./admin-nav";
 
 const ITEM = "canto-pilula flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors";
 
@@ -83,15 +83,16 @@ export function AdminMenuMovil() {
               </div>
 
               <nav className="rolagem-sistema flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
-                {ADMIN_NAV.filter((i) => i.movil).map((item) => (
-                  <ItemDoMenu key={item.href} item={item} ativo={itemAtivo(pathname, item.href)} onClick={fechar} />
-                ))}
-
-                <p className="mt-4 flex items-center gap-1.5 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                  <Monitor className="h-3.5 w-3.5" aria-hidden="true" /> Mejor en la computadora
-                </p>
-                {ADMIN_NAV.filter((i) => !i.movil).map((item) => (
-                  <ItemDoMenu key={item.href} item={item} ativo={itemAtivo(pathname, item.href)} onClick={fechar} />
+                {GRUPOS_ADMIN.map((grupo, g) => (
+                  <div key={grupo.titulo} className={`flex flex-col gap-0.5 ${g ? "mt-4" : ""}`}>
+                    <p className="flex items-center gap-1.5 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                      {grupo.titulo}
+                      {g > 0 && <span className="flex items-center gap-1 font-normal normal-case tracking-normal"><Monitor className="h-3.5 w-3.5" aria-hidden="true" /> mejor en la computadora</span>}
+                    </p>
+                    {grupo.itens.map((item) => (
+                      <ItemDoMenu key={item.href} item={item} ativo={itemAtivo(pathname, item.href)} onClick={fechar} />
+                    ))}
+                  </div>
                 ))}
               </nav>
 

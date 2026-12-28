@@ -63,7 +63,7 @@ export default async function FinanzasPage({ searchParams }: { searchParams: Pro
         {temReais && <GraficoMensual meses={painel.meses} moeda="BRL" />}
       </Seccion>
 
-      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
         <Seccion titulo="Por plan" detalle={`Qué duración se vende más (${nomePeriodo})`}>
           <Desglose linhas={painel.porPlazo} rotulo={(id) => PLAZO[id] ?? id} vacio="Sin ventas en este período." />
         </Seccion>

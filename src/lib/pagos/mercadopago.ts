@@ -1,8 +1,11 @@
 // Mercado Pago (Argentina, pesos), por REST (ADR 0051). Só no servidor.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
+import { MARCA } from "@/lib/brand";
 
 const API = "https://api.mercadopago.com";
+// Nome na fatura do cartão: a marca em maiúsculas, sem acento (o Mercado Pago aceita até 13 caracteres)
+const NA_FATURA = MARCA.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 13);
 
 export const mercadoPagoLigado = (): boolean => !!env.MERCADOPAGO_ACCESS_TOKEN;
 
@@ -34,7 +37,7 @@ export async function criarPreferencia({ pagoId, titulo, valor, email }: Prefere
       payer: { email },
       external_reference: pagoId,
       metadata: { pago_id: pagoId },
-      statement_descriptor: "OXIGENO",
+      statement_descriptor: NA_FATURA,
       ...(volta ? { back_urls: { success: volta, pending: volta, failure: volta }, auto_return: "approved" } : {}),
       ...(site ? { notification_url: `${site}/api/pagos/mercadopago` } : {}),
     }),

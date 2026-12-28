@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useLocalStorageValue } from "@/hooks/useStoredValue";
 import { MARCA } from "@/lib/brand";
-import { ADMIN_NAV, itemAtivo } from "./admin-nav";
+import { GRUPOS_ADMIN, itemAtivo } from "./admin-nav";
 
 // Menu lateral do admin, recolhível: no modo recolhido mostra só os ícones (o nome vira dica ao passar o mouse).
 // A escolha fica salva no navegador (ADR 0013). No celular some e o menu vira a gaveta de AdminMenuMovil.
@@ -29,7 +29,13 @@ export function AdminSidebar() {
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2 pt-4">
-        {ADMIN_NAV.map(({ href, label, icon: Icon }) => (
+        {GRUPOS_ADMIN.map((grupo, g) => (
+          <div key={grupo.titulo} className={`flex flex-col gap-1 ${g ? "mt-4" : ""}`}>
+            {/* Recolhido, o título vira uma linha */}
+            {recogido
+              ? g > 0 && <div className="mx-2 mb-1 border-t border-border" />
+              : <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">{grupo.titulo}</p>}
+            {grupo.itens.map(({ href, label, icon: Icon }) => (
           <Dica key={href} texto={recogido ? label : undefined} lado="direita" className="block">
             <Link
               href={href}
@@ -41,6 +47,8 @@ export function AdminSidebar() {
               {!recogido && label}
             </Link>
           </Dica>
+            ))}
+          </div>
         ))}
       </nav>
 

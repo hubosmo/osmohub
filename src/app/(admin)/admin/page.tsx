@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Layers, FolderOpen, FileText, Users } from "lucide-react";
+import { BookOpen, ChevronRight, Layers, FolderOpen, FileText, Users } from "lucide-react";
 import { getStatsAdmin } from "@/lib/db/admin";
 import { MARCA, nomeDoNivel, novoNivel } from "@/lib/brand";
 import { DashboardNegocio } from "@/components/admin/DashboardNegocio";
@@ -31,13 +31,22 @@ export default async function AdminPage() {
         </p>
       </div>
 
-      {/* O negócio primeiro (só na marca que vende); o conteúdo embaixo */}
-      {MARCA.recursos.controleDeAcesso && (
-        <section className="mb-8 flex flex-col gap-3">
+      {/* Na marca que vende: o negócio, e o conteúdo numa linha. Na outra, só o conteúdo, como sempre foi */}
+      {MARCA.recursos.controleDeAcesso ? (
+        <div className="flex flex-col gap-4 md:gap-5">
           <DashboardNegocio />
-        </section>
-      )}
-
+          <Link
+            href="/admin/content"
+            className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm transition-shadow hover:shadow-md"
+            style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
+          >
+            <span className="shrink-0 font-semibold" style={{ color: "var(--text-primary)" }}>Contenido</span>
+            <span className="min-w-0 flex-1 truncate">{cards.filter((c) => c.href).map((c) => `${c.value} ${c.label}`).join(" · ")}</span>
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+      <>
       <h2 className="mb-3 text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>Contenido</h2>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-3 lg:grid-cols-5 mb-8">
         {cards.map(({ label, value, icon: Icon, href, color }) => {
@@ -94,6 +103,8 @@ export default async function AdminPage() {
           </Link>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }
