@@ -1,39 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 
-export type AccesoAdmin = {
-  id: string;
-  email: string;
-  nome: string | null;
-  curso: string;
-  venceEm: Date;
-  vencido: boolean;
-  temConta: boolean;
-};
-
 export async function listarCursosParaAcesso(): Promise<{ id: string; nome: string }[]> {
   return prisma.curso.findMany({ select: { id: true, nome: true }, orderBy: [{ ordem: "asc" }, { nome: "asc" }] });
-}
-
-export async function listarAccesos(): Promise<AccesoAdmin[]> {
-  const linhas = await prisma.acceso.findMany({
-    select: { id: true, email: true, nome: true, vence_em: true, curso: { select: { nome: true } } },
-    orderBy: [{ criado_em: "desc" }, { email: "asc" }],
-  });
-  const contas = await prisma.user.findMany({
-    where: { email: { in: linhas.map((l) => l.email), mode: "insensitive" } },
-    select: { email: true },
-  });
-  const comConta = new Set(contas.map((c) => c.email.toLowerCase()));
-  const agora = new Date();
-  return linhas.map((l) => ({
-    id: l.id,
-    email: l.email,
-    nome: l.nome,
-    curso: l.curso.nome,
-    venceEm: l.vence_em,
-    vencido: l.vence_em < agora,
-    temConta: comConta.has(l.email),
-  }));
 }
 
 export async function nombresDeCursos(ids: string[]): Promise<string[]> {
@@ -68,8 +36,10 @@ export async function cambiarVencimientoDb(id: string, venceEm: Date): Promise<v
   await prisma.acceso.update({ where: { id }, data: { vence_em: venceEm } });
 }
 
+// Quitar a matéria do aluno: apaga as linhas dela de todas as origens (manual e paga), senão a outra seguiria valendo
 export async function quitarAccesoDb(id: string): Promise<void> {
-  await prisma.acceso.deleteMany({ where: { id } });
+  const linha = await prisma.acceso.findUnique({ where: { id }, select: { email: true, curso_id: true } });
+  if (linha) await prisma.acceso.deleteMany({ where: { email: linha.email, curso_id: linha.curso_id } });
 }
 
 export async function destinatarioDoAcceso(id: string): Promise<{ email: string; nome: string | null } | null> {

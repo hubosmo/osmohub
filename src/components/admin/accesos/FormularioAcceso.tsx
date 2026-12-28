@@ -29,7 +29,8 @@ export function FormularioAcceso({ cursos, hoy }: { cursos: { id: string; nome: 
   }
 
   return (
-    <form onSubmit={enviar} className="mb-6 flex flex-col gap-4 rounded-xl p-4 md:mb-8 md:p-5" style={{ border: "1px solid var(--border)", backgroundColor: "var(--bg-surface)" }}>
+    // Dentro do modal de «Dar acceso» (BotonDarAcceso); depois de salvar ele continua aberto, mostrando o resultado do convite
+    <form onSubmit={enviar} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
         Nombre del alumno (opcional)
         <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} placeholder="Nombre y apellido" autoComplete="off" className={CAMPO} style={ESTILO_CAMPO} />
@@ -59,7 +60,7 @@ export function FormularioAcceso({ cursos, hoy }: { cursos: { id: string; nome: 
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
-        <LoadingButton type="submit" loading={enviando} loadingText="Guardando…" className="w-full px-5 py-2.5 sm:w-auto">Dar acceso</LoadingButton>
+        <LoadingButton type="submit" loading={enviando} loadingText="Guardando…" className="py-2.5">Dar acceso</LoadingButton>
         {respuesta && <p role="status" className="text-sm" style={{ color: respuesta.ok ? "var(--success)" : "var(--error)" }}>{respuesta.mensaje}</p>}
       </div>
     </form>
