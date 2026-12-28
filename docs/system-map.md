@@ -201,7 +201,7 @@ src/components/
                  + LoadingButton (botão de ação primário/secundário com estado de loading)
                  + vidro-fosco (estilo VIDRO_FOSCO: boas-vindas do dashboard, menu lateral do celular e barras de navegação do aluno)
                  + Modal (fundo, animação, clique fora, Escape e role=dialog; usado pelos 4 modais)
-  auth/        → AuthShell (fundo com o desfoque .fundo-desfocado, o mesmo da página pública, painéis, logo e rodapé das 3 telas de auth), AuthInput, AuthGoogleOption (divisor "o" + botão Google), useAuthTheme (paleta própria das telas de auth)
+  auth/        → AuthShell (fundo com o desfoque .fundo-desfocado, o mesmo da página pública, painéis, logo e rodapé das 3 telas de auth; botão «Inicio» no canto e logo levam à página inicial), AuthInput, AuthGoogleOption (divisor "o" + botão Google), useAuthTheme (paleta própria das telas de auth)
   brand/       → BrandLogo (logo da marca ativa), OsmoLogo, OxigenoLogo (+ oxigeno-contornos.ts, gerado), IconeDaMarca (ícones gerados), OrbitalDecor, GoogleIcon, SplashScreen
   providers/   → ThemeProvider, UserProvider, QueryProvider
   simulations/ → vazia (pendente)

@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { VIDRO_FOSCO } from "@/components/ui/vidro-fosco";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { MARCA } from "@/lib/brand";
 import { OrbitalDecor } from "@/components/brand/OrbitalDecor";
@@ -62,6 +65,16 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
         </>
       )}
 
+      {/* ── VOLTAR À PÁGINA INICIAL (pública): sem isto, quem chega ao login não tinha como ir ao site ── */}
+      <Link
+        href="/"
+        data-som="clique"
+        className="absolute top-4 left-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] px-3 text-xs font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        style={{ ...VIDRO_FOSCO, color: textSub }}
+      >
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Inicio
+      </Link>
+
       {/* ── TOGGLE DE TEMA ── */}
       <div className="absolute top-4 right-4 z-10">
         <ThemeToggle />
@@ -79,7 +92,9 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
           }}
         />}
         <div className="relative z-10 flex flex-col items-center gap-5">
-          <BrandLogo width={400} idPrefix={`${logoId}-left`} animated={animatedLogo} />
+          <Link href="/" aria-label={`Ir al inicio de ${MARCA.nome}`}>
+            <BrandLogo width={400} idPrefix={`${logoId}-left`} animated={animatedLogo} />
+          </Link>
           {login.decoracao === "oxigeno" && <LinhaAtomo atraso={animatedLogo ? 1.9 : 0.2} />}
           <p
             className="tracking-[0.35em] text-xs font-semibold uppercase"
@@ -106,7 +121,9 @@ export function AuthShell({ logoId, animatedLogo = false, alignContent = "center
 
         {/* Logo mobile — pt-16 garante espaço acima do ThemeToggle (top-4 ≈ 52px) */}
         <div className="lg:hidden w-full flex flex-col items-center gap-2 pt-16 pb-5">
-          <BrandLogo width={160} idPrefix={`${logoId}-mobile`} animated={animatedLogo} />
+          <Link href="/" aria-label={`Ir al inicio de ${MARCA.nome}`}>
+            <BrandLogo width={160} idPrefix={`${logoId}-mobile`} animated={animatedLogo} />
+          </Link>
           {login.decoracao === "oxigeno" && <LinhaAtomo largura={240} atraso={animatedLogo ? 1.9 : 0.2} />}
         </div>
 
