@@ -431,10 +431,10 @@ Fase 6 → Fase 7 → Fase 3.3 (completo) → Fase 8 → Fase 9 → Fase 10 → 
 - [x] Painel «Finanzas» no admin (receita, recorrente, vencimentos, bajas, conversão, pagos) e admin no celular (Dashboard, Finanzas e Accesos; conteúdo fica para o computador)
 - [x] Prova gratuita de 30 minutos e bloqueio no servidor (ADR 0050) — pronta e desligada; falta liberar os alunos atuais, aplicar a migration e ligar `PRUEBA_GRATIS`
 - [x] Pagamento único em pesos pelo Mercado Pago, com liberação automática do acesso (ADR 0051)
-- [x] Mensal em pesos por débito automático (assinatura do Mercado Pago) e botão de cancelar em «Tu suscripción»; Pix e arrependimento pendentes
+- [x] Mensal em pesos por débito automático (assinatura do Mercado Pago) e botão de cancelar em «Tu suscripción»; arrependimento pendente
   - [ ] Temas marcados como amostra grátis
   - [ ] Cadeados e bloqueio no servidor
 - [ ] Página de venda em `/`, depoimentos e textos legais (hoje `/` é um rascunho em português)
 - [ ] Mercado Pago (assinatura e pagamento único), «Mi suscripción» e botão de arrependimento
-- [ ] Pix pelo Asaas para alunos do Brasil
+- [x] Pix pelo Asaas para alunos do Brasil (qualquer prazo; CPF de quem paga; QR na janela, ADR 0051)
 - [ ] Medição de conversão

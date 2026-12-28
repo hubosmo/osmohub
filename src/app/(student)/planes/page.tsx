@@ -13,6 +13,7 @@ import { formatarVencimento } from "@/lib/accesos";
 import { getCotacaoDoReal } from "@/lib/cotacao";
 import { MARCA } from "@/lib/brand";
 import { mercadoPagoLigado } from "@/lib/pagos/mercadopago";
+import { asaasLigado } from "@/lib/pagos/asaas";
 import { planDelEnlace } from "@/lib/planes";
 
 export const metadata: Metadata = { title: "Planes" };
@@ -75,7 +76,7 @@ export default async function PlanesPage({ searchParams }: PageProps) {
       </section>
 
       <section aria-label={precos.titulo}>
-        <CarritoDelAlumno precos={precos} materias={materias} inicial={inicial} cotacao={cotacao} correo={user?.email ?? ""} comoCapa={MARCA.recursos.tituloCapa} mercadoPago={mercadoPagoLigado()} />
+        <CarritoDelAlumno precos={precos} materias={materias} inicial={inicial} cotacao={cotacao} correo={user?.email ?? ""} comoCapa={MARCA.recursos.tituloCapa} mercadoPago={mercadoPagoLigado()} pix={asaasLigado()} />
       </section>
     </div>
   );

@@ -22,6 +22,9 @@ const envSchema = z.object({
   // Mercado Pago (ADR 0051): token da aplicação (de teste ou de produção) e a chave secreta dos avisos
   MERCADOPAGO_ACCESS_TOKEN: z.string().min(1).optional(),
   MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
+  // Asaas (Pix em reais, ADR 0051): chave da API ($aact_hmlg_ = sandbox, $aact_prod_ = produção) e o token dos avisos
+  ASAAS_API_KEY: z.string().min(1).optional(),
+  ASAAS_WEBHOOK_TOKEN: z.string().min(1).optional(),
 
   // Database
   DATABASE_URL: z.string().min(1),

@@ -72,7 +72,7 @@
 │       query: back, time, attempts, exclude
 │
 └── /admin
-    ├── /admin                           ← painel inicial: números do negócio (Oxígeno) e do conteúdo
+    ├── /admin                           ← painel inicial: negócio e atividade recente (Oxígeno, conteúdo numa linha); só conteúdo na Osmo
     ├── /admin/finanzas                  ← painel financeiro (Oxígeno): receita, recorrente, vencimentos, bajas, conversão, pagos
     ├── /admin/finanzas/pagos            ← todos os pagamentos: filtros no endereço (estado, periodo, moneda, plan, q, mostrar), soma do filtrado, «Cargar más» de 50
     ├── /admin/finanzas/pagos/csv        ← GET: CSV do que está filtrado («;» e BOM UTF-8, até 10.000 linhas); confere o admin na própria rota
@@ -188,7 +188,7 @@ src/components/layout/
   AdminLayout.tsx       → layout admin (sidebar + conteúdo; no celular, barra com AdminMenuMovil)
   AdminSidebar.tsx      → menu lateral do admin, recolhível (ícones só; escolha salva em localStorage "osmo-admin-sidebar"); some no celular
   AdminMenuMovil.tsx    → admin no celular: botão de menu e gaveta (páginas do celular, «Mejor en la computadora», tema, volver, cerrar sesión)
-  admin-nav.ts          → ADMIN_NAV (com `movil`: Dashboard, Finanzas e Accesos são as páginas adaptadas ao celular) e itemAtivo
+  admin-nav.ts          → ADMIN_NAV (com `movil`: Dashboard, Finanzas e Accesos são as páginas adaptadas ao celular), GRUPOS_ADMIN («Administración» e «Contenido», os dois grupos do menu) e itemAtivo
   ThemeToggle.tsx       → botão dark/light
   TopLoader.tsx         → barra de progresso de navegação
   PageTransition.tsx    → fade-in entre páginas (sem AnimatePresence, ver ADR 0007)
@@ -287,7 +287,8 @@ src/components/student/
 ### Admin
 ```
 src/components/admin/
-  DashboardNegocio.tsx      → cartões do topo do /admin (alunos ativos, receita do mês, vencem na semana, pagos a revisar)
+  DashboardNegocio.tsx      → /admin da marca que vende: cartões (alunos ativos, receita do mês, vencem na semana, pagos a revisar), «Actividad reciente», «Cuentas» (registradas, com e sem plano) e atalhos; consulta leve em lib/db/dashboard-negocio.ts
+  ActividadReciente.tsx     → linha do tempo: pagamentos, contas novas, acessos manuais, débitos cancelados e acessos vencidos
   pagos/                    → FiltrosPagos (busca, selects, bolhas de estado, Exportar CSV) e TablaPagos (tabela no computador, cartões no celular); filtros em lib/pagos-filtros.ts, consulta em lib/db/pagos-lista.ts
   EsqueletoAdmin.tsx        → esqueleto de carregamento (loading.tsx) de Finanzas e Accesos
   finanzas/                 → página /admin/finanzas (consultas em lib/db/finanzas.ts e finanzas-alunos.ts, somas no banco): Atencion (revisar em lista; pagos sem terminar recolhidos), Resumen, GraficoMensual (barras CSS), Desglose (por plano/matéria), ListaVencimientos (filtro 7/30 dias, vencidos, «Solo deben renovar», mostra 8 e leva a Accesos para o resto, e-mail de lembrete), Desglose com top 5 e «Ver todas», ListaPagos, Indicadores, Seccion, formato.ts
@@ -625,5 +626,7 @@ Desligada sem `PRUEBA_GRATIS=1`. `lib/auth/acceso-contenido.ts` (`estadoDeAcesso
 ## Pagamentos (ADR 0051)
 
 `pagarConMercadoPago` (`lib/actions/pagos.ts`) cria a linha em `pagos` (`lib/db/pagos.ts`) e a preferência do Checkout Pro (`lib/pagos/mercadopago.ts`) e devolve o endereço de pagamento; o carrinho da Planes usa isso em pesos, semestral ou anual, quando `MERCADOPAGO_ACCESS_TOKEN` existe. `/api/pagos/mercadopago` recebe o aviso e `/planes/pago` é a volta; os dois chamam `confirmarPagamentoMercadoPago` (`lib/pagos/confirmar.ts`), que confere na API e chama `aplicarConfirmacao` (libera o acesso com `origem = "pago"`, uma vez só).
+
+Em reais, com `ASAAS_API_KEY`, o carrinho abre `PagarConPix` (`components/student/planes/`): o aluno informa o CPF (validado em `lib/cpf.ts`), `pagarConPix` (`lib/actions/pagos-pix.ts`) calcula o valor pela cotação do dia, busca ou cria o cliente no Asaas, cria a cobrança Pix e devolve o QR e o copia e cola (`lib/pagos/asaas.ts`). A janela chama `estadoDoPix` a cada 5 s; ele e o aviso `/api/pagos/asaas` (token em `asaas-access-token`) chamam `confirmarCobrancaAsaas` (`lib/pagos/confirmar.ts`), que confere na API e chama `aplicarConfirmacao`.
 
 Mensal em pesos é débito automático: o carrinho abre `ConfirmarSuscripcion` (o aluno confere o e-mail da conta do Mercado Pago) e `suscribirseConMercadoPago` (`lib/actions/suscripciones.ts`) cria a linha em `suscripciones` (`lib/db/suscripciones.ts`) e o `/preapproval`. O aviso (`subscription_preapproval` e `subscription_authorized_payment`) e a volta (`/planes/pago?suscripcion=`) chamam `sincronizarSuscripcion` (`lib/pagos/suscripcion.ts`): atualiza o status e cada cobrança aprovada vira um `pagos` mensal aplicado uma vez. Em «Tu suscripción», `SuscripcionMensual` mostra o débito vigente com o botão «Cancelar suscripción» (`cancelarSuscripcion`). `lib/pagos/pedido.ts` confere as matérias do pedido para as duas actions.

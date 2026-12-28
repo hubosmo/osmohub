@@ -9,7 +9,7 @@ export function Atencion({ revisar, pendientes }: Pick<PainelFinanzas, "revisar"
   if (revisar.length === 0 && pendientes.total === 0) return null;
 
   return (
-    <Seccion titulo="Requieren atención" detalle={revisar.length ? "Pagos aprobados con un monto o una moneda distintos a los del pedido: revisa en Mercado Pago" : undefined}>
+    <Seccion titulo="Requieren atención" detalle={revisar.length ? "Pagos aprobados con un monto o una moneda distintos a los del pedido: revisa en Mercado Pago o Asaas" : undefined}>
       {revisar.length > 0 && <ListaPagos pagos={revisar} vacio="" />}
       {pendientes.total > 0 && (
         <details className="group rounded-lg" style={{ border: "1px solid var(--border)" }}>

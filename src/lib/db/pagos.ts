@@ -17,7 +17,7 @@ export async function guardarReferencia(id: string, referencia: string): Promise
 }
 
 export async function pagoDoAluno(id: string, usuarioId: string) {
-  return prisma.pago.findFirst({ where: { id, usuario_id: usuarioId }, select: { id: true, status: true, cursos: true, plazo: true, valor: true, moeda: true } });
+  return prisma.pago.findFirst({ where: { id, usuario_id: usuarioId }, select: { id: true, status: true, cursos: true, plazo: true, valor: true, moeda: true, provedor: true, referencia: true } });
 }
 
 export type Confirmacao = { pagoId: string; pagamentoId: string; aprovado: boolean; status: string; valor: number; moeda: string };

@@ -6,8 +6,10 @@ import { PLAZO, dinero } from "@/components/admin/finanzas/formato";
 const dataHora = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 const situacao = (s: string) => STATUS[s] ?? { rotulo: s, cor: "var(--text-muted)" };
 const plano = (p: FilaPago) => `${PLAZO[p.plazo] ?? p.plazo}${p.debito ? " · débito" : ""}`;
+const PROVEDOR: Record<string, { sigla: string; nome: string }> = { mercadopago: { sigla: "MP", nome: "Mercado Pago" }, asaas: { sigla: "Asaas", nome: "Asaas" } };
+const provedor = (p: FilaPago) => PROVEDOR[p.provedor] ?? { sigla: p.provedor, nome: p.provedor };
 
-// Tabela no computador; no celular cada pagamento vira um cartão. O id do Mercado Pago fica à vista para conferir lá
+// Tabela no computador; no celular cada pagamento vira um cartão. O id no provedor fica à vista para conferir lá
 export function TablaPagos({ pagos }: { pagos: FilaPago[] }) {
   return (
     <>
@@ -39,7 +41,7 @@ export function TablaPagos({ pagos }: { pagos: FilaPago[] }) {
                   <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>{dinero(p.valor, p.moeda)}</td>
                   <td className="px-4 py-3">
                     <Etiqueta cor={st.cor}>{st.rotulo}</Etiqueta>
-                    {p.pagamentoId && <p className="mt-1 text-[11px] tabular-nums" style={{ color: "var(--text-muted)" }} title="Número de operación en Mercado Pago">MP {p.pagamentoId}</p>}
+                    {p.pagamentoId && <p className="mt-1 text-[11px] tabular-nums" style={{ color: "var(--text-muted)" }} title={`Número de operación en ${provedor(p).nome}`}>{provedor(p).sigla} {p.pagamentoId}</p>}
                   </td>
                 </tr>
               );
@@ -64,7 +66,7 @@ export function TablaPagos({ pagos }: { pagos: FilaPago[] }) {
               <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums" style={{ color: "var(--text-muted)" }}>
                 <Etiqueta cor={st.cor}>{st.rotulo}</Etiqueta>
                 <span>{dataHora.format(p.fecha)}</span>
-                {p.pagamentoId && <span>MP {p.pagamentoId}</span>}
+                {p.pagamentoId && <span>{provedor(p).sigla} {p.pagamentoId}</span>}
               </div>
             </li>
           );

@@ -15,7 +15,7 @@ export function precioDe(precos: PrecosDaPortada, materias: number, plazo: Plazo
 export const enPesos = (valor: number): string => `$${valor.toLocaleString("es-AR")}`;
 
 export type Moneda = "pesos" | "reales";
-const PLAZOS: Plazo[] = ["mensual", "semestral", "anual"];
+export const PLAZOS: Plazo[] =["mensual", "semestral", "anual"];
 
 // O plano montado na página inicial, levado ao Planes pelo endereço (passa pelo login ou cadastro, ADR 0051)
 export function enlaceAlPago(slugs: string[], plazo: Plazo, moneda: Moneda): string {
